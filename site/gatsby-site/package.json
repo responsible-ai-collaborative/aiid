@@ -18,7 +18,7 @@
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/react-fontawesome": "^3.5.0",
-    "@google-cloud/translate": "^9.4.2",
+    "@google-cloud/translate": "^10.3.0",
     "@googlemaps/google-maps-services-js": "^3.4.2",
     "@graphql-tools/executor-http": "^3.6.0",
     "@graphql-tools/schema": "^10.1.5",
