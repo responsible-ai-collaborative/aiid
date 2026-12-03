@@ -32,12 +32,7 @@ export const Head = (props) => {
 
 export const pageQuery = graphql`
   query ($namespace: String!) {
-    allMongodbAiidprodClassifications(
-      filter: {
-        namespace: { eq: $namespace }
-        incidents: { elemMatch: { incident_id: { lt: 1000 } } }
-      }
-    ) {
+    allMongodbAiidprodClassifications(filter: { namespace: { eq: $namespace } }) {
       nodes {
         namespace
         attributes {
