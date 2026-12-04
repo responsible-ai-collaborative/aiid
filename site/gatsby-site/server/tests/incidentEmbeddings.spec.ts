@@ -97,10 +97,9 @@ describe('embedding provider profiles and validation', () => {
 
   it.each([
     ['nvidia/nemotron-3.5-embed-1b', 'your data : where, Data : when'],
-    ['nvidia/nemotron-3.5-embed-1b:free', 'your data : where, Data : when'],
-    ['nvidia/nemotron-3.5-embed-8b', 'your data: where, Data: when'],
+    ['nvidia/nemotron-3.5-embed-8b', 'your data : where, Data : when'],
     ['vendor/new-model', 'your data: where, Data: when'],
-  ])('spaces "data:" only for the 3.5 1b model (%s)', async (model, expected) => {
+  ])('spaces "data:" only for Nemotron 3.5 (%s)', async (model, expected) => {
     process.env.EMBEDDING_MODEL = model;
     const fetchMock = jest
       .fn()
