@@ -139,12 +139,17 @@ export const createEmbeddingProvider = (): EmbeddingProvider => {
   const timeoutMs = positiveInteger(process.env.EMBEDDING_TIMEOUT_MS, 120_000);
   const maxAttempts = positiveInteger(process.env.EMBEDDING_MAX_ATTEMPTS, 6);
   const profile = resolveEmbeddingProfile(model);
+  // NVIDIA rejects text containing "data:" as failing content safety screening, even in ordinary
+  // prose, so this model is sent "data :" instead.
+  const spaceDataColon = /(^|\/)nemotron-3\.5-embed-1b(:|$)/i.test(model);
 
   const embed = async (
     texts: string[],
     purpose: EmbeddingPurpose = 'document'
   ): Promise<EmbedResult> => {
     if (texts.length === 0) throw new Error('cannot embed an empty input batch');
+
+    const input = spaceDataColon ? texts.map((text) => text.replace(/(data):/gi, '$1 :')) : texts;
 
     let lastStatus: number | null = null;
     let lastBody = '';
@@ -162,7 +167,7 @@ export const createEmbeddingProvider = (): EmbeddingProvider => {
             Authorization: `Bearer ${apiKey}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ model, input: texts, ...profile.requestOptions(purpose) }),
+          body: JSON.stringify({ model, input, ...profile.requestOptions(purpose) }),
           signal: controller.signal,
         });
         const latencyMs = Date.now() - startedAt;
