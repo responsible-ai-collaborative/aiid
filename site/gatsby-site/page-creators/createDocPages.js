@@ -1,5 +1,7 @@
 const path = require('path');
 
+const config = require('../config');
+
 const createPrismicDocPages = async (graphql, createPage, { reporter }) => {
   const result = await graphql(
     `
@@ -48,6 +50,10 @@ const createPrismicDocPages = async (graphql, createPage, { reporter }) => {
 
   const usedSlugs = [];
 
+  // Pages that moved to another site are redirected (see gatsby-node.js), so skip any Prismic doc
+  // still published at one of their old paths.
+  const movedSlugs = config.movedPages.map(([fromPath]) => fromPath);
+
   // MDX files with `preferMdx: true` in their frontmatter take precedence over
   // Prismic documents that use the same slug.
   const mdxPreferredSlugs = result.data.allFile.nodes
@@ -58,6 +64,11 @@ const createPrismicDocPages = async (graphql, createPage, { reporter }) => {
   if (result.data.allPrismicDoc.edges.length > 0) {
     result.data.allPrismicDoc.edges.forEach((node) => {
       if (node?.node?.data?.slug) {
+        if (movedSlugs.includes(node.node.data.slug.replace(/\/$/, ''))) {
+          reporter.info(`Skipping the Prismic document for moved page ${node.node.data.slug}`);
+          return;
+        }
+
         if (mdxPreferredSlugs.includes(node.node.data.slug)) {
           reporter.info(
             `MDX file with preferMdx overrides the Prismic document for slug ${node.node.data.slug}`

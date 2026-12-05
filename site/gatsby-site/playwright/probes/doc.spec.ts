@@ -5,26 +5,26 @@ test.describe('Docs', () => {
 
   test('Should load mdx document in English', async ({ page, skipOnEmptyEnvironment }) => {
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/research/4-related-work');
+    await page.goto('/research/3-history');
 
-    await expect(page.locator('.titleWrapper h1')).toHaveText('Related Work');
+    await expect(page.locator('.titleWrapper h1')).toHaveText('Initial Collection Methodology');
 
     const div = await page.locator("[data-testid='doc-content']");
     const textContent = await div.textContent();
-    expect(textContent).toContain('While formal AI incident research is relatively new, a number of people have been collecting what could be considered incidents. These include,');
+    expect(textContent).toContain('The aviation industry in the United States is required by law to report incidents and accidents to the Federal Aviation Administration.');
 
   });
 
   test('Should load mdx doc in spanish', async ({ page, skipOnEmptyEnvironment, skipIfLanguageUnavailable }) => {
     await skipIfLanguageUnavailable('es');
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/es/research/4-related-work');
+    await page.goto('/es/research/3-history');
 
-    await expect(page.locator('.titleWrapper h1')).toHaveText('Trabajo Relacionado');
+    await expect(page.locator('.titleWrapper h1')).toHaveText('Metodología de recolección inicial');
 
     const div = await page.locator("[data-testid='doc-content']");
     const textContent = await div.textContent();
-    expect(textContent).toContain('Si bien la investigación formal sobre incidentes de IA es relativamente nueva, varias personas han estado recopilando lo que podría considerarse incidentes. Entre ellos se incluyen:');
+    expect(textContent).toContain('La industria de la aviación en los Estados Unidos está obligada por ley a informar incidentes y accidentes a la Administración Federal de Aviación.');
 
   });
 
@@ -32,26 +32,26 @@ test.describe('Docs', () => {
     await skipIfLanguageUnavailable('fr');
     
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/fr/research/4-related-work');
+    await page.goto('/fr/research/3-history');
 
-    await expect(page.locator('.titleWrapper h1')).toHaveText('Travaux connexes');
+    await expect(page.locator('.titleWrapper h1')).toHaveText('Méthodologie de collecte initiale');
 
     const div = await page.locator("[data-testid='doc-content']");
     const textContent = await div.textContent();
-    expect(textContent).toContain("Bien que la recherche formelle sur les incidents liés à l'IA soit relativement récente, plusieurs personnes ont collecté ce qui pourrait être considéré comme des incidents. Parmi ceux-ci, on trouve :");
+    expect(textContent).toContain("L'industrie aéronautique aux États-Unis est tenue par la loi de signaler les incidents et les accidents à la Federal Aviation Administration.");
 
   });
 
   test('Should load mdx doc in japanese', async ({ page, skipOnEmptyEnvironment, skipIfLanguageUnavailable }) => {
     await skipIfLanguageUnavailable('ja');
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/ja/research/4-related-work');
+    await page.goto('/ja/research/3-history');
 
-    await expect(page.locator('.titleWrapper h1')).toHaveText('関連研究');
+    await expect(page.locator('.titleWrapper h1')).toHaveText('初期収集方法論');
 
     const div = await page.locator("[data-testid='doc-content']");
     const textContent = await div.textContent();
-    expect(textContent).toContain('AIインシデントに関する正式な研究は比較的新しい分野ですが、インシデントと見なし得る事例を収集してきた人々が数多く存在します。以下がその例です。');
+    expect(textContent).toContain('アメリカの航空産業は法律により、インシデントや事故を連邦航空局に報告することが義務付けられています。');
 
   });
 

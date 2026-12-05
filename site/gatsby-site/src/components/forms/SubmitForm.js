@@ -384,7 +384,7 @@ const SubmitForm = () => {
               Fields beginning with an asterisk (*) are required. Please carefully check your
               entries for content issues (e.g., accidental copy and paste of advertisements). For
               details on the database ingestion process, please check the{' '}
-              <Link to="/research/1-criteria/">research pages</Link> or{' '}
+              <Link to="https://docs.incidentdatabase.ai/editors-guide/">research pages</Link> or{' '}
               <Link to="/contact">contact us with questions</Link>.
             </Trans>
           </>
@@ -395,7 +395,7 @@ const SubmitForm = () => {
             Fields beginning with an asterisk (*) are required. Please carefully check your entries
             for content issues (e.g., accidental copy and paste of advertisements). For details on
             the database ingestion process, please check the{' '}
-            <Link to="/research/1-criteria/">research pages</Link> or{' '}
+            <Link to="https://docs.incidentdatabase.ai/editors-guide/">research pages</Link> or{' '}
             <Link to="/contact">contact us with questions</Link>.
           </Trans>
         )}
