@@ -12,7 +12,7 @@ import { SourceDomainSubtitle, HeaderTitle } from './shared';
 import { Trans, useTranslation } from 'react-i18next';
 import TranslationBadge from 'components/i18n/TranslationBadge';
 import Card from 'elements/Card';
-import { VIEW_TYPES } from 'utils/discover';
+import { VIEW_TYPES, hitText } from 'utils/discover';
 
 export default function Details({ item, toggleFilterByIncidentId, viewType }) {
   const localizePath = useLocalizePath();
@@ -56,10 +56,7 @@ export default function Details({ item, toggleFilterByIncidentId, viewType }) {
           {item.is_translated && (
             <TranslationBadge originalLanguage={item.language} className="align-self-start mb-2" />
           )}
-          <ReportText
-            text={viewType === VIEW_TYPES.INCIDENTS ? item.incident_description : item.text}
-            maxUiChars={400}
-          />
+          <ReportText text={hitText(item, viewType)} maxUiChars={400} />
         </Card.Text>
 
         <div className="align-bottom">
