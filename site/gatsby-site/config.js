@@ -113,6 +113,7 @@ const config = {
         items: [
           { title: 'About', url: '/about' },
           { title: 'Related Databases', url: 'https://bib.incidentdatabase.ai/#tracker-directory' },
+          { title: 'Leaderboard', url: '/summaries/leaderboard' },
           { title: 'Contact and Follow', url: '/contact' },
         ],
       },

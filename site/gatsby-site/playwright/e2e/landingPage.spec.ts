@@ -140,6 +140,12 @@ test.describe('The Landing page', () => {
       'href',
       'https://bib.incidentdatabase.ai/#tracker-directory'
     );
+
+    // SEE: #4047
+    await expect(footer.getByRole('link', { name: 'Leaderboard' })).toHaveAttribute(
+      'href',
+      '/summaries/leaderboard/'
+    );
   });
 
   test('Should load sidebar', async ({ page, skipOnEmptyEnvironment }) => {
