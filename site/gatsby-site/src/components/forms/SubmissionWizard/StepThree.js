@@ -21,6 +21,7 @@ import {
 import { debounce } from 'debounce';
 import UsersInputGroup from '../UsersInputGroup';
 import SubmissionButton from './SubmissionButton';
+import { writeStoredJSON } from 'utils/storage';
 
 const StepThree = (props) => {
   const [data, setData] = useState(props.data);
@@ -260,7 +261,7 @@ const FormDetails = ({
 
   const saveInLocalStorage = useRef(
     debounce((values) => {
-      localStorage.setItem('formValues', JSON.stringify(values));
+      writeStoredJSON('formValues', values);
       setSavingInLocalStorage(false);
     }, 1000)
   ).current;
