@@ -277,22 +277,22 @@ const FormDetails = ({
       <Form>
         {data.incident_ids.length == 0 && (
           <>
-            {isRole('incident_editor') && (
-              <FieldContainer>
-                <TextInputGroup
-                  name="incident_title"
-                  label={t('Incident Title', { ns: 'variants' })}
-                  icon={faTenge}
-                  placeholder={t('Incident Title', { ns: 'variants' })}
-                  schema={schema}
-                  handleChange={handleChange}
-                  handleBlur={handleBlur}
-                  touched={touched}
-                  values={values}
-                  errors={errors}
-                />
-              </FieldContainer>
-            )}
+            {/* Every submitter can propose a title for the new incident; editors review it in the
+                submission queue before it is published. SEE: #4197 */}
+            <FieldContainer>
+              <TextInputGroup
+                name="incident_title"
+                label={t('Incident Title', { ns: 'variants' })}
+                icon={faTenge}
+                placeholder={t('Incident Title', { ns: 'variants' })}
+                schema={schema}
+                handleChange={handleChange}
+                handleBlur={handleBlur}
+                touched={touched}
+                values={values}
+                errors={errors}
+              />
+            </FieldContainer>
 
             <FieldContainer>
               <TextInputGroup

@@ -99,7 +99,8 @@ test.describe('The Submit form', () => {
 
         await page.locator('[data-cy="to-step-3"]').click();
 
-        await expect(page.locator('[name="incident_title"]')).not.toBeVisible();
+        // Any submitter can propose the new incident's title, not only editors. SEE: #4197
+        await page.locator('[name="incident_title"]').fill('YouTube Kids Showed Inappropriate Videos');
 
         await page.locator('[name="description"]').fill('Description');
 
@@ -118,6 +119,7 @@ test.describe('The Submit form', () => {
                     text
                     authors
                     incident_ids
+                    incident_title
                     incident_editors {
                         userId
                     }
@@ -131,6 +133,7 @@ test.describe('The Submit form', () => {
             text: parseNews.text,
             authors: ["Valentina Palladino"],
             incident_ids: [],
+            incident_title: 'YouTube Kids Showed Inappropriate Videos',
             incident_editors: [],
         });
     });
