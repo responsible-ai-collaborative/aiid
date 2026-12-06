@@ -69,9 +69,56 @@ test.describe('Login', () => {
 
       await page.goto(magicLink);
 
+      await page.locator('[data-cy="magic-link-btn"]').click();
+
       await page.waitForURL(redirectTo, { timeout: 7000 });
     }
   );
+
+  // Email security scanners open the links in a message in a browser that runs
+  // scripts. Such a visit must not use up the sign-in token. SEE: src/pages/magic-link.js
+  test('Should leave a sign-in link usable after a visit that does not click Continue',
+    async ({ browser, skipOnEmptyEnvironment }) => {
+      const redirectTo = '/cite/1/';
+
+      const magicLink = await generateMagicLink('test.user@incidentdatabase.ai', redirectTo);
+
+      const scanner = await browser.newContext();
+
+      const scannerPage = await scanner.newPage();
+
+      await scannerPage.goto(magicLink);
+
+      await expect(scannerPage.locator('[data-cy="magic-link-btn"]')).toBeVisible();
+
+      // Longer than the five-second automatic redirect the page once had
+      await scannerPage.waitForTimeout(6000);
+
+      await expect(scannerPage).toHaveURL(/\/magic-link/);
+
+      await scanner.close();
+
+      const reader = await browser.newContext();
+
+      const readerPage = await reader.newPage();
+
+      await readerPage.goto(magicLink);
+
+      await readerPage.locator('[data-cy="magic-link-btn"]').click();
+
+      await readerPage.waitForURL(redirectTo, { timeout: 10000 });
+
+      await reader.close();
+    }
+  );
+
+  test('Should offer a new sign-in link when a link has expired or been used', async ({ page }) => {
+    await page.goto('/auth-error/?error=Verification');
+
+    await expect(page.getByText('The verification token has expired or has already been used.')).toBeVisible();
+
+    await expect(page.locator('[data-cy="request-new-link"]')).toHaveAttribute('href', '/login/');
+  });
 
   test('Should disable Login button if email address is not valid', async ({ page }) => {
     await page.goto(url);
