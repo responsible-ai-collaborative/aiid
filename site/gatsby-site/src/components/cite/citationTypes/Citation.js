@@ -5,24 +5,10 @@ import { Button, Tooltip } from 'flowbite-react';
 import useToastContext, { SEVERITY } from 'hooks/useToast';
 import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { getFormattedName } from '../../../utils/typography';
+import { getCitationAuthor } from '../../../utils/cite';
 
 const Citation = ({ nodes, incidentDate, incident_id, incidentTitle, editors }) => {
-  const docs = [...nodes];
-
-  // Sort the docs according to their submit date
-  docs.sort(function (a, b) {
-    if (a['epoch_date_submitted'] < b['epoch_date_submitted']) {
-      return -1;
-    }
-    if (a['epoch_date_submitted'] > b['epoch_date_submitted']) {
-      return 1;
-    }
-    return 0;
-  });
-
-  // Only return the earliest submitter
-  let submitterCite = getFormattedName(docs[0]['submitters'][0]);
+  const submitterCite = getCitationAuthor(nodes);
 
   const [retrievalString, setRetrievalString] = useState('');
 
@@ -53,7 +39,7 @@ const Citation = ({ nodes, incidentDate, incident_id, incidentTitle, editors }) 
   // `escapeValue: false` globally (plugins/gatsby-theme-i18n-react-i18next), so
   // escaping has to be re-enabled here or those values become stored XSS. The literal
   // markup in the template above is part of the translation string and is not escaped.
-  const text = t(
+  const citation = t(
     '{{submitterCite}}. ({{incidentDate}}) Incident Number {{incidentId}}: {{incidentTitle}}. in {{editorLastName}}, {{editorFirstNameInitial}} (ed.) <i>Artificial Intelligence Incident Database.</i> Responsible AI Collaborative. {{retrievalString}}',
     {
       submitterCite,
@@ -66,6 +52,10 @@ const Citation = ({ nodes, incidentDate, incident_id, incidentTitle, editors }) 
       interpolation: { escapeValue: true },
     }
   );
+
+  // With no author to credit, the citation opens with its date. Every translation of
+  // the template above starts with "{{submitterCite}}. ". SEE: getCitationAuthor
+  const text = submitterCite ? citation : citation.replace(/^\.\s+/, '');
 
   return (
     <>
