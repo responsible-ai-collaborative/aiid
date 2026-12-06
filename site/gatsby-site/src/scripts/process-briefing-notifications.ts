@@ -6,6 +6,15 @@ import * as prismic from '@prismicio/client';
 import { UserCacheManager } from "../../server/fields/userCacheManager";
 import { handleNotificationError, markNotificationsAsProcessed } from '../utils/notificationUtils';
 import { Collection } from "mongodb";
+import { isNotifiableIssueReport } from "../../server/fields/common";
+
+const ISSUE_REPORT_DESCRIPTION_MAX_LENGTH = 500;
+
+// "YYYY-MM-DD", whether the stored value is a Date or an ISO string.
+const toDateString = (value: unknown): string => {
+  const date = new Date(value as string | Date);
+  return isNaN(date.getTime()) ? '' : date.toISOString().split('T')[0];
+};
 
 async function notificationsToBriefingIncidents(context: Context) {
   let result = 0;
@@ -40,7 +49,16 @@ async function notificationsToBriefingIncidents(context: Context) {
 
   const incidentIds = pendingBriefingNotificationsToNewIncidents
     .map(n => n.incident_id)
-    .filter((id): id is number => id !== undefined); // Filter out undefined values
+    .filter((id): id is number => id !== undefined && id !== null); // Filter out undefined values
+
+  // Briefing notifications without an incident are for issue reports published since the last
+  // briefing (SEE: createNotificationsOnNewIssueReport), so each one appears in a single briefing.
+  const issueReportNumbers = [...new Set(
+    pendingBriefingNotificationsToNewIncidents
+      .filter(n => typeof n.incident_id !== 'number')
+      .map(n => n.report_number)
+      .filter((n): n is number => typeof n === 'number')
+  )];
 
   await markNotificationsAsProcessed(notificationsCollection, pendingBriefingNotificationsToNewIncidents);
 
@@ -91,6 +109,26 @@ async function notificationsToBriefingIncidents(context: Context) {
       reportImageUrl
     }
   }).filter(incident => incident !== null);
+
+  // A report deleted, made quiet, or linked to an incident since it was published is left out.
+  const issueReports = issueReportNumbers.length > 0
+    ? await reportsCollection.find({ report_number: { $in: issueReportNumbers } }).sort({ report_number: 1 }).toArray()
+    : [];
+
+  const issueReportList = issueReports.filter(isNotifiableIssueReport).map(r => {
+    const text = r.description || r.plain_text || '';
+    return {
+      id: r.report_number,
+      title: r.title,
+      url: `${config.SITE_URL}/reports/${r.report_number}`,
+      date: toDateString(r.date_published),
+      source: r.source_domain ?? '',
+      description: text.length > ISSUE_REPORT_DESCRIPTION_MAX_LENGTH
+        ? `${text.slice(0, ISSUE_REPORT_DESCRIPTION_MAX_LENGTH).trimEnd()}…`
+        : text,
+      reportImageUrl: r.image_url,
+    };
+  });
 
   // Initialize the Prismic client
   const prismicClient = await prismic.createClient(config.GATSBY_PRISMIC_REPO_NAME, {
@@ -196,14 +234,14 @@ async function notificationsToBriefingIncidents(context: Context) {
     updates = [];
   }
 
-  const hasContentToSend = incidentList.length > 0 || updatedIncidents.length > 0 || newBlogPosts.length > 0 || updates.length > 0;
+  const hasContentToSend = incidentList.length > 0 || issueReportList.length > 0 || updatedIncidents.length > 0 || newBlogPosts.length > 0 || updates.length > 0;
   const shouldSendEmail = recipients.length > 0 && hasContentToSend;
 
   if (shouldSendEmail) {
     result = recipients.length;
   }
 
-  console.log(`Found ${incidentList.length} incidents, ${updatedIncidents.length} recently updated incidents, ${newBlogPosts.length} new blog posts, and ${updates.length} updates to send to ${recipients.length} users found between ${lastWeekDate} - ${nowDate}`);
+  console.log(`Found ${incidentList.length} incidents, ${issueReportList.length} issue reports, ${updatedIncidents.length} recently updated incidents, ${newBlogPosts.length} new blog posts, and ${updates.length} updates to send to ${recipients.length} users found between ${lastWeekDate} - ${nowDate}`);
 
   try {
     if (shouldSendEmail) {
@@ -212,6 +250,7 @@ async function notificationsToBriefingIncidents(context: Context) {
         subject: "Your AI Incident Briefing",
         dynamicData: {
           newIncidents: incidentList,
+          newIssueReports: issueReportList,
           updatedIncidents: updatedIncidents,
           newBlogPosts: newBlogPosts,
           updates: updates

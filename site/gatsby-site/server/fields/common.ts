@@ -86,6 +86,38 @@ export interface UserAdminData {
     userId?: string;
 }
 
+// Whether a report counts as a new issue report in notification emails: an issue report that is
+// not a variant (it has a title, URL, and source, the test new incident reports must pass) and is
+// not quiet, since quiet reports are kept out of the homepage's Latest Reports. SEE: #4123
+export const isNotifiableIssueReport = (report: Pick<DBReport, 'is_incident_report' | 'quiet' | 'title' | 'url' | 'source_domain'>): boolean =>
+    !report.is_incident_report &&
+    !report.quiet &&
+    !!report.title && !!report.url && !!report.source_domain;
+
+// Queues a newly published issue report for the update emails sent to new-incident subscribers
+// and for the next AI Incident Briefing, the same two places a new incident goes.
+export const createNotificationsOnNewIssueReport = async (report: Pick<DBReport, 'report_number' | 'is_incident_report' | 'quiet' | 'title' | 'url' | 'source_domain'>, context: Context): Promise<void> => {
+
+    if (!isNotifiableIssueReport(report)) return;
+
+    const notificationsCollection = context.client.db('customData').collection<DBNotification>("notifications");
+
+    await notificationsCollection.insertMany([
+        {
+            type: 'new-issue-report',
+            report_number: report.report_number,
+            processed: false,
+            created_at: new Date(),
+        },
+        {
+            type: 'ai-briefing',
+            report_number: report.report_number,
+            processed: false,
+            created_at: new Date(),
+        },
+    ]);
+}
+
 export const createNotificationsOnNewIncident = async (fullDocument: DBIncident, context: Context): Promise<void> => {
 
     const incidentId = fullDocument.incident_id;
