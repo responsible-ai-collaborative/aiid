@@ -95,6 +95,24 @@ describe('embedding provider profiles and validation', () => {
     expect(resolveEmbeddingProfile('vendor/new-model').id).toBe('openai-compatible-v1');
   });
 
+  it.each([
+    ['nvidia/nemotron-3.5-embed-1b', 'your data : where, Data : when'],
+    ['nvidia/nemotron-3.5-embed-8b', 'your data : where, Data : when'],
+    ['vendor/new-model', 'your data: where, Data: when'],
+  ])('spaces "data:" only for Nemotron 3.5 (%s)', async (model, expected) => {
+    process.env.EMBEDDING_MODEL = model;
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ data: [{ index: 0, embedding: [0.1] }] }), { status: 200 })
+      );
+    global.fetch = fetchMock;
+
+    await createEmbeddingProvider().embed(['your data: where, Data: when']);
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).input).toEqual([expected]);
+  });
+
   it('rejects duplicate response indices', async () => {
     process.env.EMBEDDING_MODEL = 'vendor/new-model';
     global.fetch = jest.fn().mockResolvedValue(

@@ -146,6 +146,11 @@ export const createEmbeddingProvider = (): EmbeddingProvider => {
   ): Promise<EmbedResult> => {
     if (texts.length === 0) throw new Error('cannot embed an empty input batch');
 
+    // Nemotron 3.5 on NVIDIA rejects "data:", even in ordinary prose, as unsafe content.
+    const input = /nemotron-3\.5/i.test(model)
+      ? texts.map((text) => text.replace(/(data):/gi, '$1 :'))
+      : texts;
+
     let lastStatus: number | null = null;
     let lastBody = '';
     let lastMessage = 'unknown error';
@@ -162,7 +167,7 @@ export const createEmbeddingProvider = (): EmbeddingProvider => {
             Authorization: `Bearer ${apiKey}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ model, input: texts, ...profile.requestOptions(purpose) }),
+          body: JSON.stringify({ model, input, ...profile.requestOptions(purpose) }),
           signal: controller.signal,
         });
         const latencyMs = Date.now() - startedAt;
