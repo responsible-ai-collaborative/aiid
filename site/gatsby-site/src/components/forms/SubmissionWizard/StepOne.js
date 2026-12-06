@@ -31,6 +31,7 @@ import { arrayToList } from 'utils/typography';
 import { debounce } from 'debounce';
 import SubmissionButton from './SubmissionButton';
 import TextCharacterCount, { TEXT_MAX_CHARACTERS } from '../TextCharacterCount';
+import { writeStoredJSON } from 'utils/storage';
 
 /**
  * Date Downloaded defaults to today. The default is part of the form's initial
@@ -164,7 +165,7 @@ const FormDetails = ({
 
   const saveInLocalStorage = useRef(
     debounce((values) => {
-      localStorage.setItem('formValues', JSON.stringify(values));
+      writeStoredJSON('formValues', values);
       setSavingInLocalStorage(false);
     }, 1000)
   ).current;
