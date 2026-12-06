@@ -9,6 +9,10 @@ import OriginalSubmittersLeaderboard from 'components/leaderboards/OriginalSubmi
 import UniqueSubmittersLeaderboard from 'components/leaderboards/UniqueSubmittersLeaderboard';
 import { Trans } from 'react-i18next';
 
+// The authors and domains boards each have thousands of entries, and rendering all of them
+// (about 95,000 elements) froze the page for seconds. SEE: #4047
+const LONG_BOARD_LIMIT = 100;
+
 export default function Authors() {
   return (
     <>
@@ -29,8 +33,8 @@ export default function Authors() {
           <OriginalSubmittersLeaderboard />
           <UniqueSubmittersLeaderboard />
           <SubmittersLeaderboard />
-          <AuthorsLeaderboard />
-          <DomainsLeaderboard />
+          <AuthorsLeaderboard limit={LONG_BOARD_LIMIT} />
+          <DomainsLeaderboard limit={LONG_BOARD_LIMIT} />
         </div>
       </div>
     </>

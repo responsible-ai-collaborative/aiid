@@ -60,7 +60,7 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     ['/research/4-taxonomies', '/taxonomies'],
     ['/research', '/research/snapshots'],
     ['/apps/newsSearch', '/apps/newsdigest'],
-    ['/research/related-work', '/research/4-related-work'],
+    ['/research/related-work', 'https://bib.incidentdatabase.ai/'],
     ['/blog/incident-report-2022-january', '/blog/incident-report-2023-january'],
     ['/taxonomy/*', '/taxonomies/*'],
   ];
@@ -68,6 +68,27 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
   redirects.forEach((pair) => {
     createRedirect({ fromPath: pair[0], toPath: pair[1], isPermanent: true });
   });
+
+  // Pages that moved to docs.incidentdatabase.ai and bib.incidentdatabase.ai redirect in every
+  // language. Browser redirects cover in-site links, which would otherwise show the 404 page, and
+  // they match paths exactly, so both slash forms are listed.
+  const localePrefixes = require('./i18n/config.json').map(({ code }) =>
+    code === config.i18n.defaultLanguage ? '' : `/${code}`
+  );
+
+  for (const [movedPath, toPath] of config.movedPages) {
+    for (const prefix of localePrefixes) {
+      for (const fromPath of [`${prefix}${movedPath}`, `${prefix}${movedPath}/`]) {
+        createRedirect({
+          fromPath,
+          toPath,
+          isPermanent: true,
+          redirectInBrowser: true,
+          force: true,
+        });
+      }
+    }
+  }
 
   for (const pageCreator of [
     createMissingTranslationsPage,
