@@ -1,5 +1,28 @@
 import { isAfter, isEqual } from 'date-fns';
 import { Operation, diff } from 'json-diff-ts';
+import { getFormattedName } from './typography';
+
+const byDateSubmitted = (a, b) => {
+  if (a.epoch_date_submitted < b.epoch_date_submitted) return -1;
+
+  if (a.epoch_date_submitted > b.epoch_date_submitted) return 1;
+
+  return 0;
+};
+
+/**
+ * The author both citation formats credit: the first submitter of the incident's
+ * earliest submitted report. Empty when the incident has no reports, or that report
+ * names no submitter, so the citation still renders. Reading it unguarded blanked
+ * the page of an incident with no reports. SEE: Sentry AIID-7C
+ */
+export const getCitationAuthor = (reports = []) => {
+  const [earliest] = [...reports].sort(byDateSubmitted);
+
+  const submitter = earliest?.submitters?.[0];
+
+  return submitter ? getFormattedName(submitter) : '';
+};
 
 export const getClassificationsArray = (incidentClassifications, taxonomy) => {
   const classifications = incidentClassifications.filter(
