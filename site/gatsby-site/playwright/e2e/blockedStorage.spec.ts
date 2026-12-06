@@ -37,7 +37,8 @@ test.describe('Blocked site storage', () => {
 
     await expect(page.getByTestId('incident-title')).toBeVisible();
 
-    await expect(page.getByTestId('sidebar-tree')).toBeVisible();
+    // The mobile menu holds a second copy of the tree.
+    await expect(page.getByTestId('sidebar-desktop').getByTestId('sidebar-tree')).toBeVisible();
 
     expect(errors).toEqual([]);
   });
