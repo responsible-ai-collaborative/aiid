@@ -41,14 +41,29 @@ jobs:
       sha: ${{ github.sha }}
       environment: production
 
+  # Translate new and changed reports and incidents before building. Pages read translations
+  # at build time, and this is the only place translation runs automatically.
+  call-translate:
+    uses: ./.github/workflows/translate.yml
+    secrets: inherit
+    with:
+      environment: production
+
   call-deploy:
-    if: (inputs.force-deploy == true || success()) && !cancelled()
+    # Requires the tests to pass (unless forced) but not the translation run: if translation
+    # fails, the site still deploys and untranslated reports show in their original language.
+    if: >-
+      !cancelled() && (inputs.force-deploy == true || (
+        needs.cache-modifier.result == 'success' &&
+        needs.call-test-api.result == 'success' &&
+        needs.call-test-playwright-e2e.result == 'success'))
     uses: ./.github/workflows/deploy.yml
     needs:
       [
         cache-modifier,
         call-test-api,
         call-test-playwright-e2e,
+        call-translate,
       ]
     secrets: inherit
     permissions:
