@@ -29,7 +29,18 @@ test.describe('Dynamic Cite pages', () => {
 
     await page.goto(url);
 
+    // The variants list loads its own live copy. SEE: Sentry AIID-6
+    const variantsResponse = page.waitForResponse((response) =>
+      response.url().includes('/api/graphql') &&
+      response.request().postDataJSON()?.operationName === 'FindIncidentVariants'
+    );
+
     await page.locator('[data-cy="toogle-live-data"]').click();;
+
+    const variantsBody = await (await variantsResponse).json();
+
+    expect(variantsBody.errors).toBeUndefined();
+    expect(variantsBody.data.incident.incident_id).toBe(incidentId);
 
     await expect(page.getByTestId('incident-title')).toContainText(
       'Incident 3: Kronos Scheduling Algorithm Allegedly Caused Financial Issues for Starbucks Employees'
@@ -73,8 +84,8 @@ test.describe('Dynamic Cite pages', () => {
 
     await page.locator('[data-cy=add-variant-submit-btn]').click();
 
-
-    //TODO check for variant
+    // The list is fetched again once the variant is added, so it shows at once.
+    await expect(page.locator('[data-cy="variant-card"]').filter({ hasText: new_text })).toBeVisible();
   });
 
   test('There should not be image errors (400)', async ({ page, login, skipOnEmptyEnvironment }) => {
