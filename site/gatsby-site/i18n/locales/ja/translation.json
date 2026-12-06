@@ -622,5 +622,7 @@
   "Refused while blocked": "ブロック中に拒否されたリクエスト",
   "First request": "最初のリクエスト",
   "Last request": "最後のリクエスト",
-  "Could not load taxonomies": "分類法を読み込めませんでした"
+  "Could not load taxonomies": "分類法を読み込めませんでした",
+  "Search is unavailable right now. Check your connection and try again.": "現在、検索を利用できません。接続を確認してから、もう一度お試しください。",
+  "Try again": "もう一度試す"
 }
