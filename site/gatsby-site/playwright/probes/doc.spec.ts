@@ -5,26 +5,26 @@ test.describe('Docs', () => {
 
   test('Should load mdx document in English', async ({ page, skipOnEmptyEnvironment }) => {
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/research/3-history');
+    await page.goto('/terms-of-use');
 
-    await expect(page.locator('.titleWrapper h1')).toHaveText('Initial Collection Methodology');
+    await expect(page.locator('.titleWrapper h1')).toHaveText('Terms of Use');
 
     const div = await page.locator("[data-testid='doc-content']");
     const textContent = await div.textContent();
-    expect(textContent).toContain('The aviation industry in the United States is required by law to report incidents and accidents to the Federal Aviation Administration.');
+    expect(textContent).toContain('By accessing or using the Site and associated documentation, data and Database, you agree to be legally bound by and comply with the terms described herein');
 
   });
 
   test('Should load mdx doc in spanish', async ({ page, skipOnEmptyEnvironment, skipIfLanguageUnavailable }) => {
     await skipIfLanguageUnavailable('es');
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/es/research/3-history');
+    await page.goto('/es/terms-of-use');
 
-    await expect(page.locator('.titleWrapper h1')).toHaveText('Metodología de recolección inicial');
+    await expect(page.locator('.titleWrapper h1')).toHaveText('Términos de Uso');
 
     const div = await page.locator("[data-testid='doc-content']");
     const textContent = await div.textContent();
-    expect(textContent).toContain('La industria de la aviación en los Estados Unidos está obligada por ley a informar incidentes y accidentes a la Administración Federal de Aviación.');
+    expect(textContent).toContain('Al acceder o utilizar el Sitio y la documentación, los datos y la Base de Datos asociados, usted acepta estar legalmente obligado');
 
   });
 
@@ -32,26 +32,26 @@ test.describe('Docs', () => {
     await skipIfLanguageUnavailable('fr');
     
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/fr/research/3-history');
+    await page.goto('/fr/terms-of-use');
 
-    await expect(page.locator('.titleWrapper h1')).toHaveText('Méthodologie de collecte initiale');
+    await expect(page.locator('.titleWrapper h1')).toHaveText("Conditions d'utilisation");
 
     const div = await page.locator("[data-testid='doc-content']");
     const textContent = await div.textContent();
-    expect(textContent).toContain("L'industrie aéronautique aux États-Unis est tenue par la loi de signaler les incidents et les accidents à la Federal Aviation Administration.");
+    expect(textContent).toContain("En accédant au Site et à la documentation, aux données et à la Base de données associées, ou en les utilisant, vous acceptez d'être légalement lié");
 
   });
 
   test('Should load mdx doc in japanese', async ({ page, skipOnEmptyEnvironment, skipIfLanguageUnavailable }) => {
     await skipIfLanguageUnavailable('ja');
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/ja/research/3-history');
+    await page.goto('/ja/terms-of-use');
 
-    await expect(page.locator('.titleWrapper h1')).toHaveText('初期収集方法論');
+    await expect(page.locator('.titleWrapper h1')).toHaveText('利用規約');
 
     const div = await page.locator("[data-testid='doc-content']");
     const textContent = await div.textContent();
-    expect(textContent).toContain('アメリカの航空産業は法律により、インシデントや事故を連邦航空局に報告することが義務付けられています。');
+    expect(textContent).toContain('本サイトおよび関連文書、データ、データベースにアクセスまたは使用することにより');
 
   });
 

@@ -126,7 +126,7 @@ const config = {
         ],
       },
       {
-        title: '2026 - AI Incident Database',
+        title: 'AI Incident Database',
         items: [
           { title: 'Submission Queue', url: '/apps/submitted' },
           { title: 'Flagged Incidents', url: '/summaries/flagged' },
@@ -143,6 +143,7 @@ const config = {
     ['/editors-guide', 'https://docs.incidentdatabase.ai/editors-guide/'],
     ['/research/1-criteria', 'https://docs.incidentdatabase.ai/editors-guide/'],
     ['/research/2-roadmap', 'https://docs.incidentdatabase.ai/roadmap/'],
+    ['/research/3-history', 'https://docs.incidentdatabase.ai/faq/#initialcollectionmethodology'],
     ['/research/4-related-work', 'https://bib.incidentdatabase.ai/'],
     ['/research/5-response', 'https://docs.incidentdatabase.ai/incident-response/'],
   ],

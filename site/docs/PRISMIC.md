@@ -39,8 +39,8 @@ To have the version kept in the repository served instead, add `preferMdx: true`
 
 ```mdx
 ---
-title: "Initial Collection Methodology"
-slug: "/research/3-history"
+title: "Terms of Use"
+slug: "/terms-of-use"
 preferMdx: true
 ---
 ```

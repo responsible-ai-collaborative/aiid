@@ -128,7 +128,7 @@ test.describe('The Landing page', () => {
       'Research and Definitions',
       'Responsible AI Collaborative',
       'Data Tools',
-      '2026 - AI Incident Database',
+      'AI Incident Database',
     ]);
 
     await expect(footer.getByRole('link', { name: 'Editor’s Guide' })).toHaveAttribute(
