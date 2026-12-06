@@ -222,6 +222,10 @@ export const test = base.extend<TestFixtures>({
 
             await page.goto(magicLink);
 
+            // The interstitial waits for a click, so email scanners that open the
+            // link cannot use up its token. SEE: src/pages/magic-link.js
+            await page.locator('[data-cy="magic-link-btn"]').click();
+
             await page.waitForURL(url => !url.pathname.includes('/magic-link'), { timeout: 10000 });
 
             // Leaving the interstitial is not the same as the callback having set the
