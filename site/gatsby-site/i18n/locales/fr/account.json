@@ -1,5 +1,5 @@
 {
-    "Notify me by email of new incidents immediately": "M'avertir par e-mail des nouveaux incidents immédiatement",
+    "Notify me by email of new incidents and issue reports immediately": "M'avertir par e-mail des nouveaux incidents et rapports de problèmes immédiatement",
     "New <2>{{name}}</2> Entity incidents": "Nouveaux incidents d'entité <2>{{name}}</2>",
     "First Name": "Prénom",
     "Last Name": "Nom",

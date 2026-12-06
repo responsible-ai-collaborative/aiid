@@ -599,6 +599,7 @@ describe(`Briefing Notifications`, () => {
               url: config.SITE_URL + "/cite/1",
             }
           ],
+        newIssueReports: [],
         updatedIncidents: [],
         updates: [
           { description: "<p>Example Update</p>", title: "Example Update" }
@@ -729,6 +730,96 @@ describe(`Briefing Notifications`, () => {
       dynamicData || {}
     );
     expect(renderedHtml).not.toContain('alt="First Report Image"');
+  });
+
+  it('Should include new issue reports in the briefing', async () => {
+
+    const report = (report_number: number, fields: Partial<DBReport>): DBReport => ({
+      report_number,
+      title: `Report ${report_number}`,
+      description: `Report ${report_number} description`,
+      authors: [],
+      cloudinary_id: 'cloudinary_id',
+      date_downloaded: new Date().toISOString(),
+      date_modified: new Date().toISOString(),
+      date_published: '2026-11-20T00:00:00.000Z',
+      date_submitted: new Date().toISOString(),
+      epoch_date_published: 1,
+      epoch_date_submitted: 1,
+      image_url: 'image_url',
+      language: 'en',
+      plain_text: 'plain_text',
+      source_domain: 'source_domain',
+      submitters: [],
+      tags: [],
+      text: 'text',
+      url: 'url',
+      user: 'user_id',
+      is_incident_report: false,
+      ...fields,
+    });
+
+    await seedFixture({
+      customData: {
+        users: [{ userId: '5f8f4b3b9b3e6f001f3b3b3b', roles: ['admin'] }],
+        notifications: [
+          { processed: false, type: 'ai-briefing', report_number: 2 },
+          { processed: false, type: 'ai-briefing', report_number: 3 },
+        ],
+        subscriptions: [{ type: 'ai-briefing', userId: '5f8f4b3b9b3e6f001f3b3b3b' }],
+      },
+      aiidprod: {
+        incidents: [],
+        entities: [],
+        // Report 3 is quiet, so it stays out of the briefing as it stays out of Latest Reports.
+        reports: [report(2, {}), report(3, { quiet: true })],
+      },
+      auth: {
+        users: [{ _id: new ObjectId('5f8f4b3b9b3e6f001f3b3b3b'), email: 'test@test.com', roles: ['admin'] }],
+      },
+    });
+
+    (prismic.createClient as jest.Mock).mockReturnValue({
+      getAllByType: jest.fn().mockImplementation(() => Promise.resolve([])),
+    });
+
+    mockSession('5f8f4b3b9b3e6f001f3b3b3b');
+
+    const sendEmailMock = jest.spyOn(emails, 'sendBulkEmails').mockResolvedValue();
+
+    await processBriefingNotifications();
+
+    expect(sendEmailMock).toHaveBeenCalledTimes(1);
+
+    const dynamicData = sendEmailMock.mock.calls[0][0].dynamicData!;
+
+    expect(dynamicData.newIncidents).toEqual([]);
+    expect(dynamicData.newIssueReports).toEqual([
+      {
+        id: 2,
+        title: 'Report 2',
+        url: config.SITE_URL + '/reports/2',
+        date: '2026-11-20',
+        source: 'source_domain',
+        description: 'Report 2 description',
+        reportImageUrl: 'image_url',
+      },
+    ]);
+
+    const html = nunjucks.renderString(templates.AIIncidentBriefing, dynamicData);
+
+    expect(html).toContain('New Issue Reports');
+    expect(html).toContain('Issue Report 2: Report 2');
+    expect(html).toContain(`href="${config.SITE_URL}/reports/2"`);
+    expect(html).toContain('No new incidents.');
+    expect(html).not.toContain('No new incidents or reports.');
+
+    // Both notifications are settled, so the next briefing does not list report 2 again.
+    const pending = await makeRequest(url, {
+      query: `query { notifications(filter: { processed: { EQ: false } }) { report_number } }`,
+    });
+
+    expect(pending.body.data.notifications).toEqual([]);
   });
 
   it('Should not crash if no recipients found', async () => {

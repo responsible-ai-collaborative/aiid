@@ -94,6 +94,28 @@ const getEmailTemplate = () => {
         </div>
       {% endif %}
 
+      {% if newIssueReports and newIssueReports|length > 0 %}
+        <div style="${sectionStyle}">
+          <h2 style="font-size: 110%;">New Issue Reports ({{ newIssueReports|length }})</h2>
+          <p style="font-size: 85%; margin-top: 0px;">
+            Issue reports describe alleged harms or near harms by AI systems that have yet to occur or be detected.
+            They are not classified as incidents.
+          </p>
+          {% for report in newIssueReports %}
+            <div style="${incidentStyle}">
+              {% if report.reportImageUrl %}
+                <img src="{{ report.reportImageUrl }}" alt="Issue report image" style="${imageStyle}">
+              {% endif %}
+              <h3 style="font-size: 100%; margin-top: 0px;">
+                <a href="{{ report.reportUrl }}">Issue Report {{ report.reportNumber }}: {{ report.reportTitle }}</a>
+              </h3>
+              <p style="font-size: 85%;">{{ report.reportDate }}{% if report.reportSource %} · {{ report.reportSource }}{% endif %}</p>
+              <p style="font-size: 85%; margin-bottom: 0px;">{{ report.reportDescription }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
       {% if entityEvents and entityEvents|length > 0 %}
         <div style="${sectionStyle}">
           <h2 style="font-size: 110%;">Entity Updates ({{ entityEvents|length }})</h2>

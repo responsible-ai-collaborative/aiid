@@ -200,7 +200,7 @@ const UserSubscriptions = () => {
         <ToggleSwitch
           id="subscribe-all"
           checked={isSubscribeToNewIncidents}
-          label={t('Notify me by email of new incidents immediately')}
+          label={t('Notify me by email of new incidents and issue reports immediately')}
           onChange={onSusbcribeToggle}
           name="subscribe-all"
           disabled={loading || deletingSubscription || subscribingToNewIncidents}
