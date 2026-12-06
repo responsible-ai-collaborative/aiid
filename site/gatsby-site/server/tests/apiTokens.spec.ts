@@ -104,7 +104,7 @@ describe('API tokens', () => {
             const response = await makeRequest(url, userQuery('user-a'), bearer('aiid_' + 'z'.repeat(40)));
 
             expect(response.body.errors[0].extensions.code).toBe(API_LOGIN_REQUIRED);
-            expect(response.body.data.user).toBeNull();
+            expect(response.body.data).toBeUndefined();
         });
 
         it('lets a token win over a session', async () => {

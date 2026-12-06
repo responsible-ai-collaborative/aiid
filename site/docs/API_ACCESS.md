@@ -47,6 +47,11 @@ session. Those are meta-fields and are not part of the `Query` type's field map,
 does not wrap them. They expose the schema's shape and no incident data, and leaving them
 open means the Apollo Explorer at `/api/graphql` still loads for a logged-out visitor.
 
+A logged-out request is refused earlier still, while the context is built, unless its query
+only reads the schema. It gets the 401 below with no `data`, whatever it asks for, so a
+query that names fields the schema lacks is not answered with validation errors (see
+`refuseLoggedOutRequest` in `server/apiAccess.ts`).
+
 Two error codes are returned, in `extensions.code`, with matching HTTP statuses:
 
 | Code | HTTP | Meaning |
@@ -368,7 +373,7 @@ which does not exist in that workflow.
 
 | File | Covers |
 | --- | --- |
-| `server/tests/apiAccess.spec.ts` | Session required for queries and mutations, and answered with the login code even where a role rule would also refuse; roleless user allowed; blocked account refused with reason; unblocking restores access; introspection still open; block state readable only by an admin or the account itself, including through `filter`/`sort`; blocking is admin-only and profile edits still work. |
+| `server/tests/apiAccess.spec.ts` | Session required for queries and mutations, and a logged-out query refused with the login code before validation; and answered with the login code even where a role rule would also refuse; roleless user allowed; blocked account refused with reason; unblocking restores access; introspection still open; block state readable only by an admin or the account itself, including through `filter`/`sort`; blocking is admin-only and profile edits still work. |
 | `server/tests/apiUsage.spec.ts` | Counting and day bucketing; per-operation accumulation; anonymous not recorded; denied counted separately; error flagging; `apiUsageSummaries` totals, ranges, ranking and admin-only access; operation-name sanitisation. |
 | `playwright/e2e/apiAccess.spec.ts` | Logged-out visitor sees the notice and logged-in one sees the feature, on the real pages; endpoint returns 401 anonymously and data with a session; blocked account is refused. |
 | `server/tests/apiTokens.spec.ts` | Token format; a token authenticates as its account and wins over a session; unknown token is anonymous; blocked account's token refused; token requests totalled on the account; rotation for self and by admins, refused otherwise, and the old token dead at once; token readable by its account only, counters by admins too; no `updateOneUser` writes and no non-admin filtering on the token fields; the migration's index and backfill. |
