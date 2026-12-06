@@ -1,6 +1,26 @@
 import { MongoClient } from "mongodb";
 import { Context, DBIncident, DBIncidentHistory, DBNotification, DBReport, DBReportHistory } from "../interfaces";
 import _ from "lodash";
+import { GraphQLError } from "graphql";
+
+/**
+ * Seconds since 1970 for a report date, refusing anything that is not a date.
+ *
+ * `epoch_date_published` and `epoch_date_submitted` are non-null Ints, so a report stored with
+ * NaN in either one breaks every query that lists it ("Int cannot represent non-integer value:
+ * NaN", Sentry AIID-33), for example the variants table.
+ */
+export const toUnixTime = (date: string | Date, field: string): number => {
+
+    const time = new Date(date).getTime();
+
+    if (!Number.isFinite(time)) {
+
+        throw new GraphQLError(`${field} is not a valid date: ${date}`, { extensions: { code: 'BAD_USER_INPUT' } });
+    }
+
+    return Math.floor(time / 1000);
+}
 
 export const incidentEmbedding = (reports: Record<string, any>[]) => {
     reports = reports.filter((report) => report.embedding);
