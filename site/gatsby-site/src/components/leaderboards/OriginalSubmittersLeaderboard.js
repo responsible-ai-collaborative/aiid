@@ -26,44 +26,52 @@ const OriginalSubmitersLeaderboard = ({ limit = 0, className = '' }) => {
 
   const submitters = {};
 
-  let allReports = incidents
-    .flatMap((incident) => incident.reports)
-    .filter((item, index, arr) => {
-      // If the current item's is_incident_report is false, exclude it.
-      if (!item.is_incident_report) return false;
+  // These lookups replace searches nested inside the loops below, which made this board take
+  // about half a second to compute on every render. SEE: #4047
+  const allReports = incidents.flatMap((incident) => incident.reports);
 
-      // Check if there's another item ahead with the same report_number and is_incident_report set to true.
-      return !arr
-        .slice(index + 1)
-        .some(
-          (nextItem) => nextItem.report_number === item.report_number && nextItem.is_incident_report
-        );
-    });
+  // A report linked to several incidents appears once per incident; count its last appearance.
+  const lastIndexByReportNumber = new Map();
 
-  const incidentsHash = new Set();
-
-  for (const report of allReports) {
-    const incident = incidents.find((incident) => {
-      return incident.reports.some((r) => r.report_number === report.report_number);
-    });
-
-    if (!incident) {
-      continue;
+  allReports.forEach((report, index) => {
+    if (report.is_incident_report) {
+      lastIndexByReportNumber.set(report.report_number, index);
     }
+  });
+
+  // The first incident, in query order, that lists each report.
+  const incidentByReportNumber = new Map();
+
+  for (const incident of incidents) {
+    for (const report of incident.reports) {
+      if (!incidentByReportNumber.has(report.report_number)) {
+        incidentByReportNumber.set(report.report_number, incident);
+      }
+    }
+  }
+
+  const creditedIncidents = new Set();
+
+  allReports.forEach((report, index) => {
+    if (lastIndexByReportNumber.get(report.report_number) !== index) {
+      return;
+    }
+
+    const incident = incidentByReportNumber.get(report.report_number);
 
     const {
       submitters: [submitter],
     } = report;
 
-    if (!incidentsHash[incident.incident_id]) {
-      incidentsHash[incident.incident_id] = true;
+    if (!creditedIncidents.has(incident.incident_id)) {
+      creditedIncidents.add(incident.incident_id);
 
       if (!submitters[submitter]) {
         submitters[submitter] = 0;
       }
       submitters[submitter]++;
     }
-  }
+  });
 
   const hash = {};
 
