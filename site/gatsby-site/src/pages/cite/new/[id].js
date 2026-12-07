@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Spinner } from 'flowbite-react';
 import { Trans } from 'react-i18next';
 import { useQuery } from '@apollo/client';
-import { FIND_FULL_INCIDENT } from '../../graphql/incidents';
+import { FIND_FULL_INCIDENT } from '../../../graphql/incidents';
 import CiteDynamicTemplate from 'templates/citeDynamicTemplate';
 import { useLocalization } from 'plugins/gatsby-theme-i18n';
 import ApiLoginRequired from 'components/ui/ApiLoginRequired';
@@ -11,6 +11,10 @@ import useAllEntities from 'hooks/useAllEntities';
 import useResponseReports from 'hooks/useResponseReports';
 import useTaxa from 'hooks/useTaxa';
 
+// The page for an incident that has no statically built page yet: /cite/<id>/ redirects here
+// until the next build (SEE: gatsby-node.js). It lives under /cite/new/ because a client-only
+// route at /cite/:id would cover every built incident page, and Gatsby lists each page a route
+// covers in app.js.
 function CiteDynamicPage(props) {
   const {
     params: { id: incident_id },
@@ -22,7 +26,32 @@ function CiteDynamicPage(props) {
 
   const responses = useResponseReports();
 
-  const { config: availableLanguages } = useLocalization();
+  const {
+    config: availableLanguages,
+    locale,
+    defaultLang,
+    prefixDefault,
+    localizedPath,
+  } = useLocalization();
+
+  // The incident's usual address, used for share links and to leave this page once it is built
+  const incidentPath = localizedPath({
+    defaultLang,
+    prefixDefault,
+    locale,
+    path: `/cite/${incident_id}/`,
+  });
+
+  useEffect(() => {
+    // A built page answers 200; until then the address redirects back here
+    fetch(incidentPath, { method: 'HEAD', redirect: 'manual' })
+      .then((response) => {
+        if (response.ok) {
+          window.location.replace(incidentPath);
+        }
+      })
+      .catch(() => {});
+  }, [incidentPath]);
 
   const nlp_similar_incidents = [];
 
@@ -70,7 +99,7 @@ function CiteDynamicPage(props) {
           nlp_similar_incidents={nlp_similar_incidents}
           editor_similar_incidents={editor_similar_incidents}
           editor_dissimilar_incidents={editor_dissimilar_incidents}
-          locationPathName={props.location.pathname}
+          locationPathName={incidentPath}
         />
       ) : (
         <Trans>Incident {{ incident_id }} not found</Trans>

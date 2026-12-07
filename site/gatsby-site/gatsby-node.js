@@ -90,6 +90,28 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     }
   }
 
+  // Client-only routes are kept off paths that have static pages: Gatsby lists every static page a
+  // matchPath covers in the route list it ships in app.js, and /cite/:id and /es/* made that list
+  // 58,000 entries (4 MB). Netlify applies these rules only where no file matches, so built pages
+  // are served as before.
+  for (const prefix of localePrefixes) {
+    // An incident created since the last build has no page yet; its page reads it from the API.
+    createRedirect({
+      fromPath: `${prefix}/cite/:id`,
+      toPath: `${prefix}/cite/new/:id/`,
+      statusCode: 302,
+    });
+
+    // A missing localized path gets that language's 404 page, with a 404 status.
+    if (prefix) {
+      createRedirect({
+        fromPath: `${prefix}/*`,
+        toPath: `${prefix}/404/index.html`,
+        statusCode: 404,
+      });
+    }
+  }
+
   for (const pageCreator of [
     createMissingTranslationsPage,
     createBlogPages,
