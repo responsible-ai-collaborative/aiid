@@ -20,6 +20,18 @@ const getEntityId = (name) => {
 
 module.exports.getEntityId = getEntityId;
 
+const incidentEntityFields = [
+  'Alleged_deployer_of_AI_system',
+  'Alleged_developer_of_AI_system',
+  'Alleged_harmed_or_nearly_harmed_parties',
+  'implicated_systems',
+];
+
+/** The ids of the entities an incident names, each once. */
+module.exports.incidentEntityIds = (incident) => [
+  ...new Set(incidentEntityFields.flatMap((field) => incident[field] || [])),
+];
+
 module.exports.computeEntities = ({ incidents, entities, responses }) => {
   const entitiesHash = {};
 

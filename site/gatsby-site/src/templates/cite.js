@@ -14,7 +14,6 @@ import { isCompleteReport } from 'utils/variants';
 import CiteTemplate from './citeTemplate';
 import CiteDynamicTemplate from './citeDynamicTemplate';
 import { useTranslation } from 'react-i18next';
-import useAllEntities from 'hooks/useAllEntities';
 import useResponseReports from 'hooks/useResponseReports';
 import useTaxa from 'hooks/useTaxa';
 
@@ -34,14 +33,13 @@ function CitePage(props) {
       allMongodbTranslationsReports,
       incident,
       incidentTranslation,
+      entityNames: entitiesData,
     },
   } = props;
 
   // Shared by every incident page, so these come from static queries that
   // Gatsby stores once instead of inside each page's page-data.json.
   const allMongodbAiidprodTaxa = useTaxa();
-
-  const entitiesData = useAllEntities();
 
   const responses = useResponseReports();
 
@@ -99,7 +97,6 @@ function CitePage(props) {
       {isLiveData ? (
         <CiteDynamicTemplate
           allMongodbAiidprodTaxa={allMongodbAiidprodTaxa}
-          entitiesData={entitiesData}
           incident_id={incidentData.incident_id}
           responses={responses}
           nlp_similar_incidents={nlp_similar_incidents}
@@ -176,7 +173,18 @@ export const Head = (props) => {
 };
 
 export const query = graphql`
-  query CitationPageQuery($incident_id: Int, $report_numbers: [Int], $locale: String!) {
+  query CitationPageQuery(
+    $incident_id: Int
+    $report_numbers: [Int]
+    $locale: String!
+    $entity_ids: [String]
+  ) {
+    entityNames: allMongodbAiidprodEntities(filter: { entity_id: { in: $entity_ids } }) {
+      nodes {
+        entity_id
+        name
+      }
+    }
     allMongodbAiidprodClassifications(
       filter: { incidents: { elemMatch: { incident_id: { eq: $incident_id } } } }
     ) {
