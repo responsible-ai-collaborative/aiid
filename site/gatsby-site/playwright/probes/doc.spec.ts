@@ -5,26 +5,26 @@ test.describe('Docs', () => {
 
   test('Should load mdx document in English', async ({ page, skipOnEmptyEnvironment }) => {
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/research/4-related-work');
+    await page.goto('/terms-of-use');
 
-    await expect(page.locator('.titleWrapper h1')).toHaveText('Related Work');
+    await expect(page.locator('.titleWrapper h1')).toHaveText('Terms of Use');
 
     const div = await page.locator("[data-testid='doc-content']");
     const textContent = await div.textContent();
-    expect(textContent).toContain('While formal AI incident research is relatively new, a number of people have been collecting what could be considered incidents. These include,');
+    expect(textContent).toContain('By accessing or using the Site and associated documentation, data and Database, you agree to be legally bound by and comply with the terms described herein');
 
   });
 
   test('Should load mdx doc in spanish', async ({ page, skipOnEmptyEnvironment, skipIfLanguageUnavailable }) => {
     await skipIfLanguageUnavailable('es');
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/es/research/4-related-work');
+    await page.goto('/es/terms-of-use');
 
-    await expect(page.locator('.titleWrapper h1')).toHaveText('Trabajo Relacionado');
+    await expect(page.locator('.titleWrapper h1')).toHaveText('Términos de Uso');
 
     const div = await page.locator("[data-testid='doc-content']");
     const textContent = await div.textContent();
-    expect(textContent).toContain('Si bien la investigación formal sobre incidentes de IA es relativamente nueva, varias personas han estado recopilando lo que podría considerarse incidentes. Entre ellos se incluyen:');
+    expect(textContent).toContain('Al acceder o utilizar el Sitio y la documentación, los datos y la Base de Datos asociados, usted acepta estar legalmente obligado');
 
   });
 
@@ -32,26 +32,26 @@ test.describe('Docs', () => {
     await skipIfLanguageUnavailable('fr');
     
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/fr/research/4-related-work');
+    await page.goto('/fr/terms-of-use');
 
-    await expect(page.locator('.titleWrapper h1')).toHaveText('Travaux connexes');
+    await expect(page.locator('.titleWrapper h1')).toHaveText("Conditions d'utilisation");
 
     const div = await page.locator("[data-testid='doc-content']");
     const textContent = await div.textContent();
-    expect(textContent).toContain("Bien que la recherche formelle sur les incidents liés à l'IA soit relativement récente, plusieurs personnes ont collecté ce qui pourrait être considéré comme des incidents. Parmi ceux-ci, on trouve :");
+    expect(textContent).toContain("En accédant au Site et à la documentation, aux données et à la Base de données associées, ou en les utilisant, vous acceptez d'être légalement lié");
 
   });
 
   test('Should load mdx doc in japanese', async ({ page, skipOnEmptyEnvironment, skipIfLanguageUnavailable }) => {
     await skipIfLanguageUnavailable('ja');
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/ja/research/4-related-work');
+    await page.goto('/ja/terms-of-use');
 
-    await expect(page.locator('.titleWrapper h1')).toHaveText('関連研究');
+    await expect(page.locator('.titleWrapper h1')).toHaveText('利用規約');
 
     const div = await page.locator("[data-testid='doc-content']");
     const textContent = await div.textContent();
-    expect(textContent).toContain('AIインシデントに関する正式な研究は比較的新しい分野ですが、インシデントと見なし得る事例を収集してきた人々が数多く存在します。以下がその例です。');
+    expect(textContent).toContain('本サイトおよび関連文書、データ、データベースにアクセスまたは使用することにより');
 
   });
 

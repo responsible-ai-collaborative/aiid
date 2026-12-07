@@ -4,6 +4,7 @@ import { Context, DBEntity, DBIncident, DBNotification, DBReport, DBSubscription
 import { Collection, MongoClient } from "mongodb";
 import { SendBulkEmailParams, sendBulkEmails } from "../../server/emails";
 import { markNotificationsAsProcessed, markNotificationsAsNotProcessed } from '../utils/notificationUtils';
+import { isNotifiableIssueReport } from "../../server/fields/common";
 
 const buildEntityList = (allEntities: DBEntity[], entityIds: string[] = []) => {
     const entityNames = entityIds.map((entityId: string) => {
@@ -27,10 +28,10 @@ const truncate = (text?: string | null, max = DESCRIPTION_MAX_LENGTH): string | 
 };
 
 // Render stored dates (e.g. "2024-01-01") as "January 1, 2024".
-const formatIncidentDate = (date?: string | null): string | undefined => {
+const formatIncidentDate = (date?: string | Date | null): string | undefined => {
     if (!date) return undefined;
     const parsed = new Date(date);
-    if (isNaN(parsed.getTime())) return date;
+    if (isNaN(parsed.getTime())) return typeof date === 'string' ? date : undefined;
     return parsed.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 };
 
@@ -63,6 +64,17 @@ interface IncidentUpdateEntry {
     reportAuthor?: string;
 }
 
+// A newly published issue report, listed apart from incidents. SEE: #4123
+interface IssueReportEntry {
+    reportNumber: string;
+    reportTitle: string;
+    reportUrl: string;
+    reportDescription?: string;
+    reportDate?: string;
+    reportSource?: string;
+    reportImageUrl?: string;
+}
+
 interface SubmissionPromotedEntry {
     incidentId: string;
     incidentTitle: string;
@@ -74,6 +86,7 @@ interface SubmissionPromotedEntry {
 
 interface UserDigest {
     newIncidents: NewIncidentEntry[];
+    newIssueReports: IssueReportEntry[];
     entityEvents: EntityEventEntry[];
     incidentUpdates: IncidentUpdateEntry[];
     submissionsPromoted: SubmissionPromotedEntry[];
@@ -81,6 +94,7 @@ interface UserDigest {
 
 const emptyDigest = (): UserDigest => ({
     newIncidents: [],
+    newIssueReports: [],
     entityEvents: [],
     incidentUpdates: [],
     submissionsPromoted: [],
@@ -93,6 +107,7 @@ const pluralize = (count: number, noun: string): string => `${count} ${noun}${co
 const buildNotificationSubject = (digest: UserDigest): string => {
     const parts: string[] = [];
     if (digest.newIncidents.length) parts.push(pluralize(digest.newIncidents.length, 'new incident'));
+    if (digest.newIssueReports.length) parts.push(pluralize(digest.newIssueReports.length, 'new issue report'));
     if (digest.entityEvents.length) parts.push(pluralize(digest.entityEvents.length, 'entity update'));
     if (digest.incidentUpdates.length) parts.push(pluralize(digest.incidentUpdates.length, 'incident update'));
     if (digest.submissionsPromoted.length) parts.push(pluralize(digest.submissionsPromoted.length, 'approved submission'));
@@ -113,6 +128,16 @@ const incidentToNewIncidentEntry = (incident: DBIncident, allEntities: DBEntity[
     implicatedSystems: buildEntityList(allEntities, incident.implicated_systems),
 });
 
+const reportToIssueReportEntry = (report: DBReport): IssueReportEntry => ({
+    reportNumber: `${report.report_number}`,
+    reportTitle: report.title,
+    reportUrl: `${config.SITE_URL}/reports/${report.report_number}`,
+    reportDescription: truncate(report.description || report.plain_text),
+    reportDate: formatIncidentDate(report.date_published),
+    reportSource: report.source_domain || undefined,
+    reportImageUrl: report.image_url || undefined,
+});
+
 export const processNotifications = async () => {
 
     const userCacheManager = new UserCacheManager();
@@ -129,7 +154,7 @@ export const processNotifications = async () => {
     const entitiesCollection = context.client.db('aiidprod').collection<DBEntity>("entities");
     const reportsCollection = context.client.db('aiidprod').collection<DBReport>("reports");
 
-    const targetTypes: NotificationTypes[] = ['new-incidents', 'entity', 'new-report-incident', 'incident-updated', 'submission-promoted'];
+    const targetTypes: NotificationTypes[] = ['new-incidents', 'new-issue-report', 'entity', 'new-report-incident', 'incident-updated', 'submission-promoted'];
 
     const pendingNotifications = await notificationsCollection.find({
         processed: false,
@@ -216,6 +241,7 @@ export const processNotifications = async () => {
     // Track per-user dedupe so a single user doesn't see the same row twice when
     // multiple notifications fire for the same incident/entity event.
     const seenNewIncident = new Map<string, Set<number>>();
+    const seenIssueReport = new Map<string, Set<number>>();
     const seenEntityEvent = new Map<string, Set<string>>();
     const seenIncidentUpdate = new Map<string, Set<string>>();
     const seenSubmission = new Map<string, Set<number>>();
@@ -241,6 +267,24 @@ export const processNotifications = async () => {
             for (const sub of newIncidentsSubs) {
                 if (dedupeAdd(seenNewIncident, sub.userId, incident.incident_id!)) {
                     ensureDigest(sub.userId).newIncidents.push(entry);
+                }
+            }
+
+        } else if (notification.type === 'new-issue-report') {
+            const report = typeof notification.report_number === 'number'
+                ? reportByNumber.get(notification.report_number)
+                : undefined;
+
+            // Marked processed even when skipped: a report deleted, made quiet, or linked to an
+            // incident since it was published is no longer a new issue report.
+            includedNotifications.push(notification);
+            if (!report || !isNotifiableIssueReport(report)) continue;
+
+            // Issue reports go to the same subscribers as new incidents.
+            const entry = reportToIssueReportEntry(report);
+            for (const sub of newIncidentsSubs) {
+                if (dedupeAdd(seenIssueReport, sub.userId, report.report_number)) {
+                    ensureDigest(sub.userId).newIssueReports.push(entry);
                 }
             }
 

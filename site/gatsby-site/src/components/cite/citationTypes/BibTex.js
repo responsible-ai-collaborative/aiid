@@ -1,5 +1,5 @@
 import React from 'react';
-import { getFormattedName } from '../../../utils/typography';
+import { getCitationAuthor } from '../../../utils/cite';
 import { format } from 'date-fns';
 import useToastContext, { SEVERITY } from '../../../hooks/useToast';
 import { Button } from 'flowbite-react';
@@ -12,15 +12,7 @@ const BibTex = ({ nodes, incidentDate, incident_id, incidentTitle, editors }) =>
 
   const { t } = useTranslation();
 
-  const docs = [...nodes];
-
-  // Sort the docs according to their submit date
-  docs.sort(function (a, b) {
-    return a['submission_date'] > b['submission_date'];
-  });
-
-  // Only return the earliest submitter
-  let submitterCite = getFormattedName(docs[0]['submitters'][0]);
+  const submitterCite = getCitationAuthor(nodes);
 
   const [firstEditor] = editors.filter((editor) => editor && editor.first_name && editor.last_name);
 

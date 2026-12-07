@@ -17,6 +17,7 @@ import Table, {
   SelectDatePickerFilter,
 } from 'components/ui/Table';
 import { STATUS } from 'utils/submissions';
+import { readStoredJSON, writeStoredJSON } from 'utils/storage';
 import { useMutation } from '@apollo/client';
 import {
   REJECT_SUBMISSION,
@@ -45,26 +46,6 @@ const PAGE_SIZES = [10, 50, 100, 9999];
 
 const DEFAULT_PAGE_SIZE = 10;
 
-const readStoredSetting = (key, fallback) => {
-  if (typeof window === 'undefined') return fallback;
-  try {
-    const stored = window.localStorage.getItem(key);
-
-    return stored === null ? fallback : JSON.parse(stored);
-  } catch (e) {
-    return fallback;
-  }
-};
-
-const writeStoredSetting = (key, value) => {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch (e) {
-    // Remembering the setting is a convenience; failing to is not an error.
-  }
-};
-
 const SubmissionList = ({ data }) => {
   const { t } = useTranslation('submitted');
 
@@ -86,11 +67,11 @@ const SubmissionList = ({ data }) => {
   const [restoreSubmission] = useMutation(RESTORE_SUBMISSION);
 
   const [showRejected, setShowRejected] = useState(() =>
-    readStoredSetting(STORAGE_KEYS.showRejected, false)
+    readStoredJSON(STORAGE_KEYS.showRejected, false)
   );
 
   useEffect(() => {
-    writeStoredSetting(STORAGE_KEYS.showRejected, showRejected);
+    writeStoredJSON(STORAGE_KEYS.showRejected, showRejected);
   }, [showRejected]);
 
   const addToast = useToastContext();
@@ -238,11 +219,11 @@ const SubmissionList = ({ data }) => {
   }
 
   const [dateFilter, setDateFilter] = useState(() =>
-    readStoredSetting(STORAGE_KEYS.dateFilter, 'incident_date')
+    readStoredJSON(STORAGE_KEYS.dateFilter, 'incident_date')
   );
 
   useEffect(() => {
-    writeStoredSetting(STORAGE_KEYS.dateFilter, dateFilter);
+    writeStoredJSON(STORAGE_KEYS.dateFilter, dateFilter);
   }, [dateFilter]);
 
   const [dateValues, setDateValues] = useState([]);
@@ -725,11 +706,11 @@ const SubmissionList = ({ data }) => {
   const [tableState, setTableState] = useState(() => ({
     pageIndex: 0,
     filters: [],
-    sortBy: readStoredSetting(STORAGE_KEYS.sortBy, []),
+    sortBy: readStoredJSON(STORAGE_KEYS.sortBy, []),
   }));
 
   const [initialPageSize] = useState(() => {
-    const stored = Number(readStoredSetting(STORAGE_KEYS.pageSize, DEFAULT_PAGE_SIZE));
+    const stored = Number(readStoredJSON(STORAGE_KEYS.pageSize, DEFAULT_PAGE_SIZE));
 
     return PAGE_SIZES.includes(stored) ? stored : DEFAULT_PAGE_SIZE;
   });
@@ -755,11 +736,11 @@ const SubmissionList = ({ data }) => {
 
   useEffect(() => {
     setTableState({ pageIndex: 0, filters: table.state.filters, sortBy: table.state.sortBy });
-    writeStoredSetting(STORAGE_KEYS.sortBy, table.state.sortBy);
+    writeStoredJSON(STORAGE_KEYS.sortBy, table.state.sortBy);
   }, [table.state.filters, table.state.sortBy]);
 
   useEffect(() => {
-    writeStoredSetting(STORAGE_KEYS.pageSize, table.state.pageSize);
+    writeStoredJSON(STORAGE_KEYS.pageSize, table.state.pageSize);
   }, [table.state.pageSize]);
 
   useEffect(() => {

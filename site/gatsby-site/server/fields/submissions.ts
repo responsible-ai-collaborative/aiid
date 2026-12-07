@@ -12,7 +12,7 @@ import { Context, DBIncident, DBNotification, DBSubmission } from '../interfaces
 import { allow, or } from 'graphql-shield';
 import { ObjectIdScalar } from '../scalars';
 import { isRole } from '../rules';
-import { createNotificationsOnNewIncident, linkReportsToIncidents } from './common';
+import { createNotificationsOnNewIncident, createNotificationsOnNewIssueReport, linkReportsToIncidents } from './common';
 import { SubmissionType } from '../types/submission';
 import { GraphQLString } from 'graphql';
 
@@ -343,6 +343,18 @@ export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
             const report_numbers: number[] = [newReport.report_number];
 
             await linkReportsToIncidents(context.client, report_numbers, incident_ids);
+
+            // linkReportsToIncidents makes a report linked to no incident an issue report.
+            if (incident_ids.length === 0) {
+                await createNotificationsOnNewIssueReport({
+                    report_number,
+                    is_incident_report: false,
+                    quiet: submission.quiet,
+                    title: submission.title,
+                    url: submission.url,
+                    source_domain: submission.source_domain,
+                }, context);
+            }
 
             const reportHistory: Record<string, unknown> = {
                 ...newReport,

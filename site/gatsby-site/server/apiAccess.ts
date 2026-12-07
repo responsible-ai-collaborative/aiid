@@ -1,4 +1,4 @@
-import { GraphQLError, GraphQLResolveInfo } from 'graphql';
+import { GraphQLError, GraphQLResolveInfo, Kind, OperationDefinitionNode, parse } from 'graphql';
 import { IMiddlewareFunction } from 'graphql-middleware';
 import { MongoClient } from 'mongodb';
 import { Context } from './interfaces';
@@ -185,3 +185,99 @@ export const apiAccessMiddleware = {
     Query: gate,
     Mutation: gate,
 };
+
+/** The schema's own fields, which the gate leaves open to logged-out callers. */
+const INTROSPECTION_FIELDS = ['__schema', '__type', '__typename'];
+
+/**
+ * Whether a query asks for nothing but the schema, the way the Apollo Explorer
+ * does when it loads. A query that does not parse is not one.
+ */
+export const isIntrospectionOnlyQuery = (source: unknown): boolean => {
+
+    if (typeof source !== 'string' || !source) {
+        return false;
+    }
+
+    let document;
+
+    try {
+        document = parse(source);
+    }
+    catch {
+        return false;
+    }
+
+    const operations = document.definitions.filter(
+        (definition): definition is OperationDefinitionNode => definition.kind === Kind.OPERATION_DEFINITION
+    );
+
+    return operations.length > 0 && operations.every((operation) =>
+        operation.selectionSet.selections.every((selection) =>
+            selection.kind === Kind.FIELD && INTROSPECTION_FIELDS.includes(selection.name.value)
+        )
+    );
+}
+
+/**
+ * The query text of each operation in a request. The context is built before
+ * Apollo Server reads the request, so this reads the raw request: the body
+ * string of a Netlify event (base64 when Netlify marks it so), a body a Node
+ * server has already parsed, or else the `query` parameter of a GET request.
+ */
+export const getRequestQueries = (req: any): unknown[] => {
+
+    let body = req?.body;
+
+    if (typeof body === 'string') {
+
+        try {
+            body = JSON.parse(req.isBase64Encoded ? Buffer.from(body, 'base64').toString('utf8') : body);
+        }
+        catch {
+            body = undefined;
+        }
+    }
+
+    if (Array.isArray(body)) {
+
+        return body.map((operation) => operation?.query);
+    }
+
+    if (body?.query !== undefined) {
+
+        return [body.query];
+    }
+
+    const search = req?.queryStringParameters ?? new URLSearchParams(String(req?.url ?? '').split('?')[1] ?? '');
+
+    return [search instanceof URLSearchParams ? search.get('query') : search.query];
+}
+
+/**
+ * Refuses a logged-out request before Apollo Server validates its query.
+ *
+ * The gate above answers a logged-out caller field by field, which only happens
+ * once a query has passed validation. A query naming fields or arguments the
+ * schema lacks failed validation first, so a script guessing at the schema got
+ * validation errors (thousands a week, all reported to Sentry as AIID-H4 and
+ * AIID-H5) where every other logged-out caller gets the login notice. Refusing
+ * while the context is built gives every logged-out request the same 401
+ * `API_LOGIN_REQUIRED` answer, whatever its query. Apollo Server answers an
+ * error thrown there with the status in its `http` extension. Queries that only
+ * read the schema stay open, as above.
+ */
+export const refuseLoggedOutRequest = (user: Context['user'] | null | undefined, req: unknown) => {
+
+    if (!isApiLoginRequired() || user) {
+
+        return;
+    }
+
+    if (getRequestQueries(req).every(isIntrospectionOnlyQuery)) {
+
+        return;
+    }
+
+    throw apiAccessError({ code: API_LOGIN_REQUIRED, message: API_LOGIN_REQUIRED_MESSAGE });
+}

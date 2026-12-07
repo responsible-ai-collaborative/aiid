@@ -10,6 +10,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useUserContext } from 'contexts/UserContext';
 import { useMenuContext } from 'contexts/MenuContext';
 import { graphql, useStaticQuery } from 'gatsby';
+import { readStoredJSON, writeStoredJSON } from 'utils/storage';
 
 const Sidebar = ({ defaultCollapsed = false, location = null, setNavCollapsed }) => {
   const navConfig = config.sidebar.navConfig;
@@ -105,17 +106,11 @@ const Sidebar = ({ defaultCollapsed = false, location = null, setNavCollapsed })
 
   const [redirectTo, setRedirectTo] = useState('/');
 
-  // Safe access to localStorage using browser check
-  const [expandedNodes, setExpandedNodes] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const savedState = localStorage.getItem('sidebarExpandedNodes');
+  const [expandedNodes, setExpandedNodes] = useState(() =>
+    readStoredJSON('sidebarExpandedNodes', {})
+  );
 
-      return savedState ? JSON.parse(savedState) : {};
-    }
-    return {};
-  });
-
-  // Toggle the expansion of a node and save to localStorage
+  // Toggle the expansion of a node and remember it
   const toggleExpand = (item) => {
     setExpandedNodes((prevState) => {
       const newState = {
@@ -123,16 +118,15 @@ const Sidebar = ({ defaultCollapsed = false, location = null, setNavCollapsed })
         [item.url || item.path || item.title]: !prevState[item.url || item.path || item.title],
       };
 
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('sidebarExpandedNodes', JSON.stringify(newState)); // Save to localStorage
-      }
+      writeStoredJSON('sidebarExpandedNodes', newState);
+
       return newState;
     });
   };
 
   const toggleAllItems = () => {
     setExpandedNodes([]);
-    localStorage.setItem('sidebarExpandedNodes', JSON.stringify({}));
+    writeStoredJSON('sidebarExpandedNodes', {});
   };
 
   useEffect(() => {

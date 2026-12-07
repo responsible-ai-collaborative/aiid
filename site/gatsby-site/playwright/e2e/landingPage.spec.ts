@@ -119,6 +119,35 @@ test.describe('The Landing page', () => {
     await expect(page.locator('[data-cy="commit-sha"]')).toBeVisible();
   });
 
+  test('Renders the footer shared with the docs and bibliography sites', async ({ page }) => {
+    await page.goto('/');
+
+    const footer = page.locator('#main-footer');
+
+    await expect(footer.locator('h3')).toHaveText([
+      'Research and Definitions',
+      'Responsible AI Collaborative',
+      'Data Tools',
+      'AI Incident Database',
+    ]);
+
+    await expect(footer.getByRole('link', { name: 'Editor’s Guide' })).toHaveAttribute(
+      'href',
+      'https://docs.incidentdatabase.ai/editors-guide/'
+    );
+
+    await expect(footer.getByRole('link', { name: 'Related Databases' })).toHaveAttribute(
+      'href',
+      'https://bib.incidentdatabase.ai/#tracker-directory'
+    );
+
+    // SEE: #4047
+    await expect(footer.getByRole('link', { name: 'Leaderboard' })).toHaveAttribute(
+      'href',
+      '/summaries/leaderboard/'
+    );
+  });
+
   test('Should load sidebar', async ({ page, skipOnEmptyEnvironment }) => {
     await page.goto('/');
     const sidebarTree = page.locator('[data-testid="sidebar-desktop"]');

@@ -1,5 +1,5 @@
 name: Translate Reports and Incidents
-description: This workflow translates reports and incidents. It is used by the translate-production and translate-staging workflows.
+description: This workflow translates reports and incidents. The production deploy workflow runs it before every build, and the translate-production and translate-staging workflows run it on demand. Only production sends text to Google Translate; other environments always dry run.
 
 on:
   workflow_call:
@@ -13,6 +13,12 @@ jobs:
   translate:
     environment: ${{ inputs.environment }}
     runs-on: ubuntu-latest
+    # Two production deploys, or a deploy and a manual run, can start a run for the same
+    # environment at once. Queue the second instead of running them side by side, so it finds the
+    # first run's translations already stored rather than paying for the same reports twice.
+    concurrency:
+      group: translate-${{ inputs.environment }}
+      cancel-in-progress: false
 
     steps:
       - name: Checkout repository
@@ -35,7 +41,9 @@ jobs:
           GOOGLE_TRANSLATE_API_KEY: ${{ secrets.GOOGLE_TRANSLATE_API_KEY }}
           GATSBY_AVAILABLE_LANGUAGES: ${{ vars.GATSBY_AVAILABLE_LANGUAGES }}
           TRANSLATE_SUBMISSION_DATE_START: ${{ vars.TRANSLATE_SUBMISSION_DATE_START }}
-          TRANSLATE_DRY_RUN: ${{ vars.TRANSLATE_DRY_RUN }}
+          # Only production may send text to Google Translate. Every other environment is
+          # forced into a dry run, whatever its TRANSLATE_DRY_RUN variable says.
+          TRANSLATE_DRY_RUN: ${{ inputs.environment == 'production' && vars.TRANSLATE_DRY_RUN || 'true' }}
           TRANSLATE_MAX_CHARS_PER_RUN: ${{ vars.TRANSLATE_MAX_CHARS_PER_RUN }}
           API_MONGODB_CONNECTION_STRING: dummy
           MAILERSEND_API_KEY: dummy
@@ -56,7 +64,9 @@ jobs:
           GOOGLE_TRANSLATE_API_KEY: ${{ secrets.GOOGLE_TRANSLATE_API_KEY }}
           GATSBY_AVAILABLE_LANGUAGES: ${{ vars.GATSBY_AVAILABLE_LANGUAGES }}
           TRANSLATE_INCIDENT_CREATION_DATE_START: ${{ vars.TRANSLATE_INCIDENT_CREATION_DATE_START }}
-          TRANSLATE_DRY_RUN: ${{ vars.TRANSLATE_DRY_RUN }}
+          # Only production may send text to Google Translate. Every other environment is
+          # forced into a dry run, whatever its TRANSLATE_DRY_RUN variable says.
+          TRANSLATE_DRY_RUN: ${{ inputs.environment == 'production' && vars.TRANSLATE_DRY_RUN || 'true' }}
           TRANSLATE_MAX_CHARS_PER_RUN: ${{ vars.TRANSLATE_MAX_CHARS_PER_RUN }}
           API_MONGODB_CONNECTION_STRING: dummy
           MAILERSEND_API_KEY: dummy

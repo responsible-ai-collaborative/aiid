@@ -27,9 +27,25 @@ test.describe('Dynamic Cite pages', () => {
 
     await seedCollection({ name: 'users', docs: [{ userId: userId, roles: ['admin'], first_name: 'John', last_name: 'Doe' }], drop: false });
 
+    // The variants list runs its own live query, which Apollo usually answers from the
+    // incident it has just loaded, without a request. A request it does send must not
+    // fail. SEE: Sentry AIID-6
+    const variantsErrors: string[] = [];
+
+    page.on('response', async (response) => {
+      if (
+        response.url().includes('/api/graphql') &&
+        response.request().postDataJSON()?.operationName === 'FindIncidentVariants'
+      ) {
+        const body = await response.json().catch(() => ({}));
+
+        for (const error of body.errors ?? []) variantsErrors.push(error.message);
+      }
+    });
+
     await page.goto(url);
 
-    await page.locator('[data-cy="toogle-live-data"]').click();;
+    await page.locator('[data-cy="toogle-live-data"]').click();
 
     await expect(page.getByTestId('incident-title')).toContainText(
       'Incident 3: Kronos Scheduling Algorithm Allegedly Caused Financial Issues for Starbucks Employees'
@@ -45,6 +61,8 @@ test.describe('Dynamic Cite pages', () => {
     await expect(page.locator('[data-cy="citation"]').getByText("Editors", { exact: true }).locator('xpath=following-sibling::div[1]')).toHaveText('John Doe');
     
     await expect(page.locator('[data-cy="variant-card"]')).toHaveCount(3);
+
+    expect(variantsErrors).toEqual([]);
   });
 
   test('Should display a new Variant if live mode is turned on', async ({ page, login, skipOnEmptyEnvironment }) => {
@@ -73,8 +91,8 @@ test.describe('Dynamic Cite pages', () => {
 
     await page.locator('[data-cy=add-variant-submit-btn]').click();
 
-
-    //TODO check for variant
+    // The list is fetched again once the variant is added, so it shows at once.
+    await expect(page.locator('[data-cy="variant-card"]').filter({ hasText: new_text })).toBeVisible();
   });
 
   test('There should not be image errors (400)', async ({ page, login, skipOnEmptyEnvironment }) => {
