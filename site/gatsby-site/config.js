@@ -102,6 +102,7 @@ const config = {
       {
         title: 'Research and Definitions',
         items: [
+          { title: 'AI Incident Review', url: '/journal' },
           { title: 'Editor’s Guide', url: 'https://docs.incidentdatabase.ai/editors-guide/' },
           { title: 'Database Roadmap', url: 'https://docs.incidentdatabase.ai/roadmap/' },
           { title: 'Related Work', url: 'https://bib.incidentdatabase.ai/' },

@@ -146,6 +146,11 @@ test.describe('The Landing page', () => {
       'href',
       '/summaries/leaderboard/'
     );
+
+    await expect(footer.getByRole('link', { name: 'AI Incident Review' })).toHaveAttribute(
+      'href',
+      '/journal/'
+    );
   });
 
   test('Should load sidebar', async ({ page, skipOnEmptyEnvironment }) => {
