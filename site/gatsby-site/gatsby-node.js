@@ -1,5 +1,7 @@
 const path = require('path');
 
+const fs = require('fs');
+
 const { Client: GoogleMapsAPIClient } = require('@googlemaps/google-maps-services-js');
 
 const { startCase } = require('lodash');
@@ -43,6 +45,8 @@ const typeDefs = require('./typeDefs');
 const googleMapsApiClient = new GoogleMapsAPIClient({});
 
 const LookupIndex = require('./src/utils/LookupIndex');
+
+const { robotsTxt } = require('./src/utils/crawlers');
 
 exports.createPages = async ({ actions, graphql, reporter }) => {
   const { createRedirect, createPage } = actions;
@@ -318,4 +322,18 @@ exports.onPreBuild = function ({ reporter }) {
   if (!config.google.mapsApiKey) {
     reporter.warn('Missing environment variable GOOGLE_MAPS_API_KEY.');
   }
+};
+
+exports.onPostBuild = async ({ reporter }) => {
+  const robots = robotsTxt({
+    siteUrl: config.gatsby.siteUrl,
+    productionSiteUrl: config.productionSiteUrl,
+    paths: config.crawlerExcludedPaths,
+    languages: config.i18n.availableLanguages,
+    defaultLanguage: config.i18n.defaultLanguage,
+  });
+
+  await fs.promises.writeFile(path.join(__dirname, 'public', 'robots.txt'), robots);
+
+  reporter.info(`robots.txt written for ${config.gatsby.siteUrl}`);
 };

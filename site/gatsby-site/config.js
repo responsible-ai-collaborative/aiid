@@ -148,6 +148,36 @@ const config = {
     ['/research/4-related-work', 'https://bib.incidentdatabase.ai/'],
     ['/research/5-response', 'https://docs.incidentdatabase.ai/incident-response/'],
   ],
+  // Pages of no use to crawlers: tools that need a login (anonymous visitors see only a login
+  // prompt), account pages, and pages that only redirect. robots.txt disallows them and the
+  // sitemap leaves them out, in every language. SEE: gatsby-node.js onPostBuild, gatsby-config.js
+  crawlerExcludedPaths: [
+    '/account',
+    '/admin',
+    '/api/',
+    '/apps/checklists',
+    '/apps/classifications',
+    '/apps/csettool',
+    '/apps/submitted',
+    '/apps/variants',
+    '/auth-error',
+    '/cite/edit',
+    '/cite/history',
+    '/entities/edit',
+    '/entities/merge',
+    '/incidents/edit',
+    '/incidents/history',
+    '/incidents/new',
+    '/login',
+    '/logout',
+    '/magic-link',
+    '/random',
+    '/signup',
+    '/unsubscribe',
+    '/verify-request',
+  ],
+  // robots.txt lets crawlers in only on this address; staging and previews are full copies.
+  productionSiteUrl: 'https://incidentdatabase.ai',
   siteMetadata: {
     title: 'Artificial Intelligence Incident Database',
     description: 'a collection of intelligent system harms in the real world ',
