@@ -11,6 +11,8 @@ cloudinary.config({ cloud_name: config.cloudinary.cloudName });
 
 const adapter = require('gatsby-adapter-netlify').default;
 
+const { localizedExcludedPaths, isExcludedFromSitemap } = require('./src/utils/crawlers');
+
 let googleTrackingIds = [];
 
 // TODO: Remove this once we have a new env variable ENVIRONMENT to check against
@@ -27,7 +29,18 @@ const plugins = [
       excludePattern: /(\/discover\/)/,
     },
   },
-  'gatsby-plugin-sitemap',
+  {
+    resolve: 'gatsby-plugin-sitemap',
+    options: {
+      // Pages of no use to crawlers, in every language (SEE: config.crawlerExcludedPaths)
+      excludes: localizedExcludedPaths({
+        paths: config.crawlerExcludedPaths,
+        languages: config.i18n.availableLanguages,
+        defaultLanguage: config.i18n.defaultLanguage,
+      }),
+      filterPages: (page, excludedPath) => isExcludedFromSitemap(page.path, excludedPath),
+    },
+  },
   `gatsby-plugin-image`,
   'gatsby-plugin-sharp',
   `gatsby-transformer-sharp`,
