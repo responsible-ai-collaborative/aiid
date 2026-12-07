@@ -39,7 +39,7 @@
     "chalk": "^5.6.2",
     "cloudinary": "^2.11.0",
     "color": "^4.2.3",
-    "cookie": "^0.7.2",
+    "cookie": "^2.0.2",
     "cors": "^2.8.6",
     "cross-fetch": "^4.1.0",
     "csv-parse": "^7.0.3",
