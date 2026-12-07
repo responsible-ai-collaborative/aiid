@@ -45,6 +45,7 @@ export const Head = (props) => {
 export const pageQuery = graphql`
   query Post($slug: String!, $locale: String!) {
     post: prismicBlog(data: { language: { eq: $locale }, slug: { eq: $slug } }) {
+      articleNumber
       data {
         metatitle
         metadescription
@@ -65,6 +66,7 @@ export const pageQuery = graphql`
       }
     }
     originalPost: prismicBlog(data: { language: { eq: "en" }, slug: { eq: $slug } }) {
+      articleNumber
       data {
         metatitle
         metadescription
