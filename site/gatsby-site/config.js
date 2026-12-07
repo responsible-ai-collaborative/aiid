@@ -142,7 +142,7 @@ const config = {
   // still published there.
   movedPages: [
     ['/editors-guide', 'https://docs.incidentdatabase.ai/editors-guide/'],
-    ['/research/1-criteria', 'https://docs.incidentdatabase.ai/editors-guide/'],
+    ['/research/1-criteria', 'https://docs.incidentdatabase.ai/faq/#defininganaiincident'],
     ['/research/2-roadmap', 'https://docs.incidentdatabase.ai/roadmap/'],
     ['/research/3-history', 'https://docs.incidentdatabase.ai/faq/#initialcollectionmethodology'],
     ['/research/4-related-work', 'https://bib.incidentdatabase.ai/'],

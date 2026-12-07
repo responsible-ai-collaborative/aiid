@@ -626,5 +626,7 @@
   "Refused while blocked": "Refusées pendant le blocage",
   "First request": "Première requête",
   "Last request": "Dernière requête",
-  "Could not load taxonomies": "Impossible de charger les taxonomies"
+  "Could not load taxonomies": "Impossible de charger les taxonomies",
+  "Search is unavailable right now. Check your connection and try again.": "La recherche est indisponible pour le moment. Vérifiez votre connexion et réessayez.",
+  "Try again": "Réessayer"
 }

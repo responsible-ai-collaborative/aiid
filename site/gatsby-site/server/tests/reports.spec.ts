@@ -255,4 +255,52 @@ describe(`Reports`, () => {
             }
         })
     });
+
+    it(`Refuses a variant whose date_published is not a date`, async () => {
+
+        await seedFixture({
+            customData: { users: [{ userId: "123", roles: [] }] },
+            aiidprod: {
+                incidents: [{ incident_id: 1, reports: [1] }],
+                reports: [{ report_number: 1, flag: false }],
+            }
+        });
+
+        mockSession('123');
+
+        const response = await makeRequest(url, {
+            query: `
+                mutation ($input: CreateVariantInput!) {
+                    createVariant(input: $input) {
+                        incident_id
+                        report_number
+                    }
+                }
+            `,
+            variables: {
+                input: {
+                    incidentId: 1,
+                    variant: {
+                        date_published: "not a date",
+                        submitters: ["Test"],
+                        text: "Some text larger than 80 characters",
+                    }
+                }
+            }
+        });
+
+        expect(response.body.errors[0]).toMatchObject({
+            message: 'date_published is not a valid date: not a date',
+            extensions: { code: 'BAD_USER_INPUT' },
+        });
+
+        // Nothing was stored: a NaN epoch_date_published would break every list of reports (Sentry AIID-33)
+        const reports = await getCollection('aiidprod', 'reports').find({}).toArray();
+
+        expect(reports.map((report) => report.report_number)).toEqual([1]);
+
+        const incident = await getCollection('aiidprod', 'incidents').findOne({ incident_id: 1 });
+
+        expect(incident?.reports).toEqual([1]);
+    });
 });
