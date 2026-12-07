@@ -22,7 +22,7 @@
     "@googlemaps/google-maps-services-js": "^3.4.2",
     "@graphql-tools/executor-http": "^3.6.0",
     "@graphql-tools/schema": "^10.1.5",
-    "@graphql-tools/stitch": "^10.4.2",
+    "@graphql-tools/stitch": "^11.0.0",
     "@graphql-tools/utils": "^12.1.0",
     "@graphql-tools/wrap": "^11.2.4",
     "@mdx-js/react": "^2.3.0",
