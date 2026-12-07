@@ -91,8 +91,27 @@ type Translate = (payload: string[], options: { to: string }) => any;
 const fakeTranslate: Translate = (payload, { to }) => [payload.map((p) => `test-${to}-${p}`)];
 
 /**
+ * Whether a stored translation matches the translator's query, for the operators it uses:
+ * equality, `$exists`, and `$regex` (which, as in MongoDB, only matches strings).
+ */
+const matchesQuery = (doc: any, query: any) =>
+  query.$and.every((condition: any) =>
+    Object.entries(condition).every(([field, value]: [string, any]) => {
+      if (value && typeof value === 'object' && '$exists' in value) {
+        return (doc[field] !== undefined) === value.$exists;
+      }
+
+      if (value && typeof value === 'object' && '$regex' in value) {
+        return typeof doc[field] === 'string' && new RegExp(value.$regex).test(doc[field]);
+      }
+
+      return doc[field] === value;
+    })
+  );
+
+/**
  * Stubs the two collections the translator touches. The translations collection answers
- * `find` with the stored translations of the language being queried, as MongoDB would.
+ * `find` with the stored translations that match the query, as MongoDB would.
  */
 const createMocks = ({
   reportDocs = reports,
@@ -111,7 +130,7 @@ const createMocks = ({
     find: sinon.stub().callsFake((query: any) => ({
       toArray: sinon
         .stub()
-        .resolves(translatedReports.filter((t) => t.language === query.$and[0].language)),
+        .resolves(translatedReports.filter((t) => matchesQuery(t, query))),
     })),
     updateOne: sinon.stub().resolves({ upsertedCount: 1 }),
   };
@@ -344,6 +363,46 @@ test('Report Translations - Should not translate if the report was already trans
   sinon.assert.notCalled(translateClient.translate);
   sinon.assert.notCalled(reportsTranslationsCollection.updateOne);
   sinon.assert.calledOnce(mongoClient.close);
+});
+
+test('Report Translations - Should re-translate a stored translation whose title or text is blank', async () => {
+  // Blank translations as the report edit page used to store them, with `dirty: null`
+  const translatedReports = [
+    { report_number: 1, title: '', text: '', plain_text: '', language: 'es', dirty: null },
+    {
+      report_number: 2,
+      title: 'Report 2 title',
+      text: 'Report 2 **text**',
+      plain_text: 'Report 2 text',
+      language: 'en',
+    },
+    { report_number: 3, title: '  ', text: ' ', plain_text: '', language: 'en', dirty: null },
+  ];
+
+  const { reporter, reportsTranslationsCollection, mongoClient, translateClient } = createMocks({
+    translatedReports,
+  });
+
+  const translator = new Translator({
+    mongoClient: mongoClient as any,
+    translateClient: translateClient as any,
+    languages: [{ code: 'es' }, { code: 'en' }],
+    reporter,
+    dryRun: false,
+  });
+
+  await translator.run();
+
+  sinon.assert.calledTwice(translateClient.translate);
+  sinon.assert.calledTwice(reportsTranslationsCollection.updateOne);
+  sinon.assert.calledWith(
+    reportsTranslationsCollection.updateOne,
+    ...upsert(storedTranslation(reports[0], 'es'))
+  );
+  sinon.assert.calledWith(
+    reportsTranslationsCollection.updateOne,
+    ...upsert(storedTranslation(reports[2], 'en'))
+  );
 });
 
 test("Report Translations - Should not insert report translation if the Google's translate API returns empty translations", async () => {
