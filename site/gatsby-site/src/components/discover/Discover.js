@@ -115,11 +115,14 @@ export default function Discover() {
             return window.location;
           },
           parseURL: ({ location }) => parseURL({ location, indexName, queryConfig, taxa, locale }),
+          // InstantSearch also uses this as the href of its links (pagination), so it has to
+          // resolve to this page: a bare query string resolved to /apps/discover/page=2, a 404
+          // when opened in a new tab or followed by a crawler (Sentry AIID-3E).
           createURL: ({ routeState }) => {
-            return createURL({ indexName, locale, queryConfig, routeState, taxa, display });
+            return `?${createURL({ indexName, locale, queryConfig, routeState, taxa, display })}`;
           },
           push: (url) => {
-            navigate(`?${url}`);
+            navigate(url);
           },
         }),
         stateMapping: mapping(),
