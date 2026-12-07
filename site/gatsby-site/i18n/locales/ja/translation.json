@@ -624,5 +624,10 @@
   "Try again": "もう一度試す",
   "AI Incident Review": "AI Incident Review",
   "Article {{number}}": "記事 {{number}}",
-  "Published <1></1>": "<1></1> 公開"
+  "Published <1></1>": "<1></1> 公開",
+  "Research": "研究",
+  "Commentary": "論評",
+  "Roundup": "まとめ",
+  "News": "お知らせ",
+  "Published by the Responsible AI Collaborative": "Responsible AI Collaborative 発行"
 }

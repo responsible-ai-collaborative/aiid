@@ -44,7 +44,7 @@ const googleMapsApiClient = new GoogleMapsAPIClient({});
 
 const LookupIndex = require('./src/utils/LookupIndex');
 
-const { articlePath, numberArticles } = require('./src/utils/articles');
+const { articlePath, catalogArticles } = require('./src/utils/articles');
 
 exports.createPages = async ({ actions, graphql, reporter }) => {
   const { createRedirect, createPage } = actions;
@@ -285,15 +285,15 @@ exports.createSchemaCustomization = ({ actions }) => {
   createTypes(typeDefs);
 };
 
-// Article numbers of the AI Incident Review, computed once per query from every published article.
-const articleNumbersByQuery = new WeakMap();
+// The AI Incident Review's catalog of articles (number, type, DOI), built once per query.
+const catalogsByQuery = new WeakMap();
 
-const findArticleNumbers = async (nodeModel) => {
+const findCatalog = async (nodeModel) => {
   const { entries: prismicPosts } = await nodeModel.findAll({ type: 'PrismicBlog' });
 
   const { entries: mdxNodes } = await nodeModel.findAll({ type: 'Mdx' });
 
-  return numberArticles([
+  return catalogArticles([
     ...Array.from(prismicPosts, (post) => ({
       path: articlePath(post.data.slug),
       date: post.data.date,
@@ -307,15 +307,33 @@ const findArticleNumbers = async (nodeModel) => {
   ]);
 };
 
-const articleNumber = async (context, path) => {
-  if (!articleNumbersByQuery.has(context)) {
-    articleNumbersByQuery.set(context, findArticleNumbers(context.nodeModel));
+const catalogEntry = async (context, path) => {
+  if (!catalogsByQuery.has(context)) {
+    catalogsByQuery.set(context, findCatalog(context.nodeModel));
   }
 
-  const numbers = await articleNumbersByQuery.get(context);
+  const catalog = await catalogsByQuery.get(context);
 
-  return numbers.get(path) ?? null;
+  return catalog.get(path) ?? {};
 };
+
+const articleFields = (pathOf) => ({
+  articleNumber: {
+    type: 'Int',
+    resolve: async (source, args, context) =>
+      (await catalogEntry(context, pathOf(source))).number ?? null,
+  },
+  articleType: {
+    type: 'String',
+    resolve: async (source, args, context) =>
+      (await catalogEntry(context, pathOf(source))).type ?? null,
+  },
+  articleDoi: {
+    type: 'String',
+    resolve: async (source, args, context) =>
+      (await catalogEntry(context, pathOf(source))).doi ?? null,
+  },
+});
 
 exports.createResolvers = ({ createResolvers }) => {
   const resolvers = {
@@ -339,18 +357,8 @@ exports.createResolvers = ({ createResolvers }) => {
         },
       },
     },
-    PrismicBlog: {
-      articleNumber: {
-        type: 'Int',
-        resolve: (source, args, context) => articleNumber(context, articlePath(source.data.slug)),
-      },
-    },
-    Mdx: {
-      articleNumber: {
-        type: 'Int',
-        resolve: (source, args, context) => articleNumber(context, source.frontmatter?.slug),
-      },
-    },
+    PrismicBlog: articleFields((source) => articlePath(source.data.slug)),
+    Mdx: articleFields((source) => source.frontmatter?.slug),
   };
 
   createResolvers(resolvers);

@@ -627,5 +627,10 @@
   "Try again": "Intentar de nuevo",
   "AI Incident Review": "AI Incident Review",
   "Article {{number}}": "Artículo {{number}}",
-  "Published <1></1>": "Publicado el <1></1>"
+  "Published <1></1>": "Publicado el <1></1>",
+  "Research": "Investigación",
+  "Commentary": "Comentario",
+  "Roundup": "Resumen",
+  "News": "Noticias",
+  "Published by the Responsible AI Collaborative": "Publicado por Responsible AI Collaborative"
 }

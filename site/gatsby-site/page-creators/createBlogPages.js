@@ -1,6 +1,6 @@
 const path = require('path');
 
-const { articlePath } = require('../src/utils/articles');
+const { articlePath, catalogArticles } = require('../src/utils/articles');
 
 const createBlogPages = async (graphql, createPage, { languages, reporter }) => {
   const result = await graphql(
@@ -9,6 +9,7 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
         allPrismicBlog(sort: { data: { date: DESC } }) {
           nodes {
             uid
+            first_publication_date
             data {
               aitranslated
               author
@@ -43,6 +44,7 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
             childMdx {
               frontmatter {
                 slug
+                date
               }
               internal {
                 contentFilePath
@@ -58,6 +60,32 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
     allPrismicBlog: { nodes: posts },
     mdxBlogPosts: { nodes: oldPosts },
   } = result.data;
+
+  // Numbers of articles missing from the record still follow publication order, so they would
+  // change if an earlier unrecorded article were removed or backdated. Recording them fixes them.
+  const unrecorded = [
+    ...catalogArticles([
+      ...posts.map((post) => ({
+        path: articlePath(post.data.slug),
+        date: post.data.date,
+        firstPublished: post.first_publication_date,
+      })),
+      ...oldPosts
+        .filter((node) => node.childMdx.frontmatter.slug)
+        .map((node) => ({
+          path: node.childMdx.frontmatter.slug,
+          date: node.childMdx.frontmatter.date,
+        })),
+    ]),
+  ].filter(([, article]) => !article.recorded);
+
+  if (unrecorded.length > 0) {
+    reporter.warn(
+      `AI Incident Review articles to add to data/journal-articles.json: ${unrecorded
+        .map(([path, { number }]) => `${number} ${path}`)
+        .join(', ')}`
+    );
+  }
 
   posts.forEach((post) => {
     let lang = languages[0];

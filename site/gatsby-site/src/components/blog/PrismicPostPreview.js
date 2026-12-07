@@ -37,6 +37,7 @@ function PrismicPostPreview({ post, latestPost = false }) {
           </p>
           <ArticleLine
             articleNumber={post.articleNumber}
+            articleType={post.articleType}
             date={post.data.date}
             showJournal={latestPost}
           />
