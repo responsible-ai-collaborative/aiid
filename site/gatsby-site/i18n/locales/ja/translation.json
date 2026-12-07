@@ -629,5 +629,9 @@
   "Commentary": "論評",
   "Roundup": "まとめ",
   "News": "お知らせ",
-  "Published by the Responsible AI Collaborative": "Responsible AI Collaborative 発行"
+  "Published by the Responsible AI Collaborative": "Responsible AI Collaborative 発行",
+  "Cite this article": "この記事を引用",
+  "Copy citation": "引用をコピー",
+  "Copy BibTeX": "BibTeXをコピー",
+  "Copied to clipboard": "クリップボードにコピーしました"
 }

@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { test } from '../utils';
+import config from '../config';
 
 // The first article, published 2021-07-08, is an MDX file in the repository, so its number is fixed.
 const firstArticle = {
@@ -40,6 +41,49 @@ test.describe('AI Incident Review', () => {
     await expect(page.getByTestId('article-authors')).toHaveText(firstArticle.authors);
     await expect(page.getByTestId('article-date')).toHaveText(`Published ${firstArticle.date}`);
     await expect(page.getByText(/Posted .* by/)).toHaveCount(0);
+  });
+
+  test('Should offer a citation of the article', async ({ page }) => {
+    await page.goto(firstArticle.path);
+
+    await expect(page.getByTestId('article-citation-text')).toHaveText(
+      `${firstArticle.authors} (2021). ${firstArticle.title}. AI Incident Review, Article 1. Responsible AI Collaborative. ${config.SITE_URL}${firstArticle.path}`
+    );
+    await expect(page.getByTestId('article-bibtex')).toContainText('@article{aiir1,');
+  });
+
+  test('Should describe the article for Google Scholar', async ({ page }) => {
+    await page.goto(firstArticle.path);
+
+    const meta = (name: string) => page.locator(`head meta[name="${name}"]`);
+
+    await expect(meta('citation_title')).toHaveAttribute('content', firstArticle.title);
+    await expect(meta('citation_author')).toHaveAttribute('content', firstArticle.authors);
+    await expect(meta('citation_publication_date')).toHaveAttribute('content', '2021/07/08');
+    await expect(meta('citation_journal_title')).toHaveAttribute('content', 'AI Incident Review');
+    await expect(page.locator('head meta[property="og:type"]')).toHaveAttribute(
+      'content',
+      'article'
+    );
+
+    const jsonLd = JSON.parse(
+      (await page.locator('head script[type="application/ld+json"]').textContent()) ?? '{}'
+    );
+
+    expect(jsonLd['@type']).toBe('ScholarlyArticle');
+    expect(jsonLd.isPartOf.name).toBe('AI Incident Review');
+  });
+
+  test('Should leave translations out of Google Scholar', async ({
+    page,
+    skipIfLanguageUnavailable,
+  }) => {
+    await skipIfLanguageUnavailable('es');
+
+    await page.goto(`/es${firstArticle.path}`);
+
+    await expect(page.getByTestId('article-citation-text')).toContainText(firstArticle.title);
+    await expect(page.locator('head meta[name="citation_title"]')).toHaveCount(0);
   });
 
   test('Should keep the article number in translations', async ({

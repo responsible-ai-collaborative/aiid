@@ -3,6 +3,8 @@ import { graphql } from 'gatsby';
 import PrismicBlogPost from 'components/blog/PrismicBlogPost';
 import { Link } from 'gatsby';
 import HeadContent from 'components/HeadContent';
+import ArticleScholarMeta from 'components/blog/ArticleScholarMeta';
+import { prismicArticle } from 'components/blog/PrismicBlogPost';
 import { Trans } from 'react-i18next';
 
 export default function BlogPost(props) {
@@ -11,7 +13,7 @@ export default function BlogPost(props) {
   const originalPost = props?.data?.originalPost;
 
   if (post) {
-    return <PrismicBlogPost post={post} location={props.location} />;
+    return <PrismicBlogPost post={post} originalPost={originalPost} location={props.location} />;
   } else if (originalPost) {
     return <PrismicBlogPost post={originalPost} location={props.location} />;
   } else if (props?.pageContext?.originalPath) {
@@ -36,7 +38,15 @@ export const Head = (props) => {
           metaDescription={post.data.metadescription}
           path={props.location.pathname}
           metaImage={post.data.image?.gatsbyImageData?.images?.fallback?.src}
-        />
+          metaType="article"
+        >
+          {!post.data.aitranslated && (
+            <ArticleScholarMeta
+              article={prismicArticle(post, props.location.pathname.replace(/\/$/, ''))}
+              language={post.data.language || 'en'}
+            />
+          )}
+        </HeadContent>
       )}
     </>
   );
@@ -49,6 +59,7 @@ export const pageQuery = graphql`
       articleType
       articleDoi
       data {
+        language
         metatitle
         metadescription
         slug

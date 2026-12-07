@@ -3,6 +3,7 @@ import TranslationBadge from 'components/i18n/TranslationBadge';
 import { Link } from 'gatsby';
 import SocialShareButtons from 'components/ui/SocialShareButtons';
 import ArticleHeader from 'components/blog/ArticleHeader';
+import ArticleCitation from 'components/blog/ArticleCitation';
 import React, { useEffect, useState } from 'react';
 import { Trans } from 'react-i18next';
 import config from '../../../config';
@@ -12,7 +13,17 @@ import { extractHeaders } from 'utils/extractHeaders';
 import { Heading1, Heading2 } from 'components/CustomHeaders';
 import NewsletterSignup from 'components/landing/NewsletterSignup';
 
-const PrismicBlogPost = ({ post, location }) => {
+export const prismicArticle = (post, path = `/journal/${post.data.slug}`) => ({
+  title: post.data.title.text,
+  authors: post.data.author,
+  date: post.data.date,
+  number: post.articleNumber,
+  doi: post.articleDoi,
+  path,
+});
+
+// originalPost is the article in its original language, which citations name.
+const PrismicBlogPost = ({ post, originalPost = post, location }) => {
   let headers = [];
 
   const extractedHeaders = extractHeaders(post.data.content);
@@ -89,6 +100,7 @@ const PrismicBlogPost = ({ post, location }) => {
       <div className="prose post-styled-main-wrapper" data-testid="blog-content">
         <PrismicRichText field={post.data.content.richText} components={components} />
       </div>
+      <ArticleCitation article={prismicArticle(originalPost)} />
       <div className="mt-8 md:mt-10">
         <NewsletterSignup />
       </div>
