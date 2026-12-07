@@ -27,20 +27,25 @@ test.describe('Dynamic Cite pages', () => {
 
     await seedCollection({ name: 'users', docs: [{ userId: userId, roles: ['admin'], first_name: 'John', last_name: 'Doe' }], drop: false });
 
+    // The variants list runs its own live query, which Apollo usually answers from the
+    // incident it has just loaded, without a request. A request it does send must not
+    // fail. SEE: Sentry AIID-6
+    const variantsErrors: string[] = [];
+
+    page.on('response', async (response) => {
+      if (
+        response.url().includes('/api/graphql') &&
+        response.request().postDataJSON()?.operationName === 'FindIncidentVariants'
+      ) {
+        const body = await response.json().catch(() => ({}));
+
+        for (const error of body.errors ?? []) variantsErrors.push(error.message);
+      }
+    });
+
     await page.goto(url);
 
-    // The variants list loads its own live copy. SEE: Sentry AIID-6
-    const variantsResponse = page.waitForResponse((response) =>
-      response.url().includes('/api/graphql') &&
-      response.request().postDataJSON()?.operationName === 'FindIncidentVariants'
-    );
-
-    await page.locator('[data-cy="toogle-live-data"]').click();;
-
-    const variantsBody = await (await variantsResponse).json();
-
-    expect(variantsBody.errors).toBeUndefined();
-    expect(variantsBody.data.incident.incident_id).toBe(incidentId);
+    await page.locator('[data-cy="toogle-live-data"]').click();
 
     await expect(page.getByTestId('incident-title')).toContainText(
       'Incident 3: Kronos Scheduling Algorithm Allegedly Caused Financial Issues for Starbucks Employees'
@@ -56,6 +61,8 @@ test.describe('Dynamic Cite pages', () => {
     await expect(page.locator('[data-cy="citation"]').getByText("Editors", { exact: true }).locator('xpath=following-sibling::div[1]')).toHaveText('John Doe');
     
     await expect(page.locator('[data-cy="variant-card"]')).toHaveCount(3);
+
+    expect(variantsErrors).toEqual([]);
   });
 
   test('Should display a new Variant if live mode is turned on', async ({ page, login, skipOnEmptyEnvironment }) => {

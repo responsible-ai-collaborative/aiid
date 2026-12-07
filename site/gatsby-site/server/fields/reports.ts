@@ -244,7 +244,7 @@ export const mutationFields: GraphQLFieldConfigMap<any, any> = {
             const incident_ids = [input.incidentId];
             const report_numbers = [newReport.report_number];
 
-            await linkReportsToIncidents(context.client, incident_ids, report_numbers);
+            await linkReportsToIncidents(context.client, report_numbers, incident_ids);
 
             return {
                 incident_id: input.incidentId,

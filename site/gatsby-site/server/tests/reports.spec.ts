@@ -1,6 +1,6 @@
 import { expect, jest, it } from '@jest/globals';
 import { ApolloServer } from "@apollo/server";
-import { makeRequest, mockSession, seedFixture, startTestServer } from "./utils";
+import { getCollection, makeRequest, mockSession, seedFixture, startTestServer } from "./utils";
 import * as context from '../context';
 
 describe(`Reports`, () => {
@@ -144,6 +144,53 @@ describe(`Reports`, () => {
                 ]
             }
         })
+    });
+
+    it(`Links a new variant to its incident and leaves other reports where they are`, async () => {
+
+        // The report numbers were passed as the incident ids and vice versa, so the
+        // variant was never linked, and the report numbered like the incident was
+        // unlinked from its own incident.
+        await seedFixture({
+            customData: {
+                users: [{ userId: "123", roles: [] }],
+            },
+            aiidprod: {
+                incidents: [
+                    { incident_id: 1, reports: [2] },
+                    { incident_id: 2, reports: [1] },
+                ],
+                reports: [
+                    { report_number: 1, title: "Report 1", url: "https://example.com/1", source_domain: "example.com" },
+                    { report_number: 2, title: "Report 2", url: "https://example.com/2", source_domain: "example.com" },
+                ],
+            }
+        });
+
+        mockSession('123');
+
+        const response = await makeRequest(url, {
+            query: `
+                mutation ($input: CreateVariantInput!) {
+                    createVariant(input: $input) {
+                        incident_id
+                        report_number
+                    }
+                }`,
+            variables: {
+                input: {
+                    incidentId: 2,
+                    variant: { date_published: "2024-01-01", text: "Some text larger than 80 characters" },
+                },
+            },
+        });
+
+        expect(response.body.data).toMatchObject({ createVariant: { incident_id: 2, report_number: 3 } });
+
+        const incidents = getCollection('aiidprod', 'incidents');
+
+        expect((await incidents.findOne({ incident_id: 2 }))?.reports).toEqual([1, 3]);
+        expect((await incidents.findOne({ incident_id: 1 }))?.reports).toEqual([2]);
     });
 
     it(`Create a variant`, async () => {
