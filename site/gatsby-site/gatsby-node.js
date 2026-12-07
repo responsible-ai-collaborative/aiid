@@ -299,8 +299,10 @@ const findArticleNumbers = async (nodeModel) => {
       date: post.data.date,
       firstPublished: post.first_publication_date,
     })),
+    // MDX articles come from the blog folder, which gives them fields.slug /journal/...; MDX pages
+    // from the content folder may also live under /journal/ without being articles.
     ...Array.from(mdxNodes)
-      .filter((node) => node.frontmatter?.slug?.startsWith(articlePath('')))
+      .filter((node) => node.fields?.slug?.startsWith(articlePath('')))
       .map((node) => ({ path: node.frontmatter.slug, date: node.frontmatter.date })),
   ]);
 };
