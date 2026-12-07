@@ -193,6 +193,11 @@ module.exports.processEntities = async (allEntities, entitiesNames, createEntity
   for (const entityName of entitiesNames) {
     const entityId = getEntityId(entityName.customOption ? entityName.label : entityName);
 
+    // Names that differ only in case or punctuation share an id. SEE: getEntityId
+    if (entityIds.includes(entityId)) {
+      continue;
+    }
+
     entityIds.push(entityId);
 
     if (!allEntities.find((entity) => entity.entity_id === entityId)) {

@@ -536,7 +536,8 @@ async function parseRelationshipFields(Type: GraphQLObjectType, updateArg: Recor
 
             await (field.extensions!.relationship as any).linkValidation(updateArg, context);
 
-            parsedUpdate[name] = value;
+            // Stored once each, as linkValidation counts them
+            parsedUpdate[name] = Array.isArray(value) ? [...new Set(value)] : value;
         }
         else {
             parsedUpdate[key] = value;
@@ -873,9 +874,12 @@ export const getListRelationshipExtension = (
             const db = context.client.db(databaseName);
             const collection = db.collection(collectionName);
 
-            const result = await collection.find({ [targetField]: { $in: source[sourceField].link } }).toArray();
+            // An id listed twice is one link: two entity names can map to the same id (Sentry AIID-DN)
+            const ids = [...new Set(source[sourceField].link)];
 
-            if (result.length !== source[sourceField].link.length) {
+            const result = await collection.find({ [targetField]: { $in: ids } }).toArray();
+
+            if (result.length !== ids.length) {
 
                 throw new LinkValidationError(`Invalid linked ids: ${sourceField} -> [${source[sourceField].link.join(',')}]`);
             }
