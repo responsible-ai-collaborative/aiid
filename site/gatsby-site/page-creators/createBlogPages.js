@@ -1,5 +1,7 @@
 const path = require('path');
 
+const { articlePath } = require('../src/utils/articles');
+
 const createBlogPages = async (graphql, createPage, { languages, reporter }) => {
   const result = await graphql(
     `
@@ -72,7 +74,7 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
     }
 
     createPage({
-      path: `/blog/${post.data.slug}`,
+      path: articlePath(post.data.slug),
       component: path.resolve('./src/templates/prismicBlogPost.js'),
       context: {
         slug: post.data.slug,

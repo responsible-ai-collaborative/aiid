@@ -87,7 +87,7 @@ const config = {
       { title: 'Entities', label: 'entities', url: '/entities/', items: [] },
       { title: 'Taxonomies', label: 'taxonomies', url: '/taxonomies/', items: [] },
       { title: 'Random Incident', label: 'random', url: '/random/', items: [] },
-      { title: 'Blog', label: 'blog', url: '/blog/', items: [] },
+      { title: 'AI Incident Review', label: 'blog', url: '/journal/', items: [] },
       { title: 'AI News Digest', label: 'newsdigest', url: '/apps/newsdigest/', items: [] },
     ],
     frontline: true,
@@ -102,6 +102,7 @@ const config = {
       {
         title: 'Research and Definitions',
         items: [
+          { title: 'AI Incident Review', url: '/journal' },
           { title: 'Editor’s Guide', url: 'https://docs.incidentdatabase.ai/editors-guide/' },
           { title: 'Database Roadmap', url: 'https://docs.incidentdatabase.ai/roadmap/' },
           { title: 'Related Work', url: 'https://bib.incidentdatabase.ai/' },

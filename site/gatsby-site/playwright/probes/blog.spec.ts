@@ -6,7 +6,7 @@ test.describe('Blog', () => {
 
   test('Should load mdx blog post', async ({ page, skipOnEmptyEnvironment }) => {
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/blog/the-first-taxonomy-of-ai-incidents');
+    await page.goto('/journal/the-first-taxonomy-of-ai-incidents');
 
     await expect(page.locator('.titleWrapper h1')).toHaveText('The First Taxonomy of AI Incidents');
 
@@ -27,7 +27,7 @@ test.describe('Blog', () => {
     await skipIfLanguageUnavailable('es');
 
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/es/blog/representation-and-imagination');
+    await page.goto('/es/journal/representation-and-imagination');
 
     await expect(page.locator('.titleWrapper h1')).toHaveText('Representación e imaginación para prevenir los daños de la IA');
 
@@ -41,7 +41,7 @@ test.describe('Blog', () => {
     await skipIfLanguageUnavailable('fr');
 
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/fr/blog/join-raic');
+    await page.goto('/fr/journal/join-raic');
 
     await expect(page.locator('.titleWrapper h1')).toHaveText("Rejoignez l'équipe fondatrice de Responsible AI Collaborative");
 
@@ -53,7 +53,7 @@ test.describe('Blog', () => {
 
   test('Should load prismic blog post', async ({ page, skipOnEmptyEnvironment }) => {
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/blog/incident-report-2024-january');
+    await page.goto('/journal/incident-report-2024-january');
 
     await expect(page.locator('h1')).toHaveText('AI Incident Roundup – January ‘24');
 
@@ -73,7 +73,7 @@ test.describe('Blog', () => {
     await skipIfLanguageUnavailable('es');
 
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/es/blog/incident-report-2024-january');
+    await page.goto('/es/journal/incident-report-2024-january');
 
     await expect(page.locator('h1')).toHaveText('Resumen de incidentes de IA: 24 de enero');
 
@@ -91,7 +91,7 @@ test.describe('Blog', () => {
 
   test('Should include outline in blog post', async ({ page, skipOnEmptyEnvironment }) => {
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/blog/the-first-taxonomy-of-ai-incidents');
+    await page.goto('/journal/the-first-taxonomy-of-ai-incidents');
 
     await expect(page.locator('[data-cy="outline"]')).toBeVisible();
     const outlineItems = page.locator('[data-cy="outline"] > li');
@@ -114,7 +114,7 @@ test.describe('Blog', () => {
     await skipIfLanguageUnavailable('es');
 
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await page.goto('/es/blog/multilingual-incident-reporting');
+    await page.goto('/es/journal/multilingual-incident-reporting');
 
     await expect(page.locator('[data-cy="outline"]')).toBeVisible();
     const outlineItems = page.locator('[data-cy="outline"] > li');
@@ -137,14 +137,14 @@ test.describe('Blog', () => {
     const description = 'This compilation of AI incidents published in July and August of 2022 highlights emerging incidents and provides a digest of recent additions to the database.';
     const imageUrl = `${config.SITE_URL}/static/99f8b794fdc0da79022b7f6e38025aca/011c1/aiid-july-august.png`;
 
-    await page.goto(`/blog/${postSlug}`);
+    await page.goto(`/journal/${postSlug}`);
 
     await expect(page).toHaveTitle(title);
 
     await expect(page.locator('head meta[name="twitter:site"]')).toHaveAttribute('content', '@IncidentsDB');
     await expect(page.locator('head meta[name="twitter:creator"]')).toHaveAttribute('content', '@IncidentsDB');
 
-    await expect(page.locator('head meta[property="og:url"]')).toHaveAttribute('content', `${config.SITE_URL}/blog/${postSlug}/`);
+    await expect(page.locator('head meta[property="og:url"]')).toHaveAttribute('content', `${config.SITE_URL}/journal/${postSlug}/`);
     await expect(page.locator('head meta[property="og:type"]')).toHaveAttribute('content', 'website');
     await expect(page.locator('head meta[property="og:title"]')).toHaveAttribute('content', title);
     await expect(page.locator('head meta[property="og:description"]')).toHaveAttribute('content', description);

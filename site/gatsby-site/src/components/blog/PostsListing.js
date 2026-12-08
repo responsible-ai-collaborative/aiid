@@ -14,13 +14,16 @@ export default function PostsListing({ posts, mdxBlogPosts }) {
 
   const postsWithFlag = posts.map((post) => ({
     ...post,
+    articleNumber: post.node.articleNumber,
     date: post.node.data.date,
     mdx: false,
   }));
 
   const mergedPosts = [...mdxBlogPostsWithFlag, ...postsWithFlag];
 
-  sortedPosts = mergedPosts.sort((a, b) => new Date(b.date) - new Date(a.date));
+  sortedPosts = mergedPosts.sort(
+    (a, b) => new Date(b.date) - new Date(a.date) || b.articleNumber - a.articleNumber
+  );
 
   return (
     <>
