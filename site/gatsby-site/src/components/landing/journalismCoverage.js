@@ -391,14 +391,6 @@ export default [
     logo: 'detroit-free-press.png',
   },
   {
-    outlet: 'The Nikkei',
-    title:
-      '世界中と連携 技術悪用防ぐ [Collaborating with the World to Prevent Technological Risks]',
-    date: '2024-06-17',
-    href: 'https://www.nikkei.com/article/DGXZQOUC2829W0Y4A320C2000000/',
-    logo: 'nikkei.png',
-  },
-  {
     outlet: 'Lawfare',
     title: 'The U.S. and China Need an AI Incidents Hotline',
     date: '2024-06-03',
