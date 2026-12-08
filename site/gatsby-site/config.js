@@ -87,7 +87,7 @@ const config = {
       { title: 'Entities', label: 'entities', url: '/entities/', items: [] },
       { title: 'Taxonomies', label: 'taxonomies', url: '/taxonomies/', items: [] },
       { title: 'Random Incident', label: 'random', url: '/random/', items: [] },
-      { title: 'Blog', label: 'blog', url: '/blog/', items: [] },
+      { title: 'AI Incident Review', label: 'blog', url: '/journal/', items: [] },
       { title: 'AI News Digest', label: 'newsdigest', url: '/apps/newsdigest/', items: [] },
     ],
     frontline: true,
