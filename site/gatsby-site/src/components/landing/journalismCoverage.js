@@ -96,13 +96,6 @@ export default [
     logo: 'the-national.svg',
   },
   {
-    outlet: 'Korben',
-    title: "La base de données des incidents d'IA - Bugs, dérapages et leçons à tirer",
-    date: '2024-04-22',
-    href: 'https://korben.info/base-donnees-incidents-ia-construire-ia-sure-responsable-signaler-bugs-crowdsourcing.html',
-    logo: 'korben.png',
-  },
-  {
     outlet: 'The Register',
     title: "AI mishaps are surging – and now they're being tracked like software bugs",
     date: '2024-03-08',
