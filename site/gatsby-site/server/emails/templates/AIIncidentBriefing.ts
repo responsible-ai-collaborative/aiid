@@ -40,7 +40,7 @@ const getEmailTemplate = () => {
 
       <p>
         This is your AI Incident Briefing, summarizing the latest activity on the AI Incident Database.
-        Stay informed about new incidents, reports, blog posts, and platform updates.
+        Stay informed about new incidents, reports, AI Incident Review articles, and platform updates.
       </p>
 
       <div style="${sectionStyle}">
@@ -121,7 +121,7 @@ const getEmailTemplate = () => {
 
       {% if newBlogPosts %}
         <div style="${sectionStyle}">
-          <h2>New Blog Posts</h2>
+          <h2>New in the AI Incident Review</h2>
           {% for blogPost in newBlogPosts %}
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 32px; max-width: 600px;">
               <tr>
@@ -129,7 +129,7 @@ const getEmailTemplate = () => {
                   {% if blogPost.image %}
                     <img 
                       src="{{ blogPost.image }}" 
-                      alt="Blog Post Image" 
+                      alt="Article image" 
                       style="${imageStyle}"
                     >
                   {% endif %}

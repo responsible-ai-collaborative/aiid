@@ -44,6 +44,8 @@ const googleMapsApiClient = new GoogleMapsAPIClient({});
 
 const LookupIndex = require('./src/utils/LookupIndex');
 
+const { articlePath, catalogArticles } = require('./src/utils/articles');
+
 exports.createPages = async ({ actions, graphql, reporter }) => {
   const { createRedirect, createPage } = actions;
 
@@ -56,12 +58,12 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     ['/discover', '/apps/discover'],
     ['/summaries', '/about_apps'],
     ['/about/1-governance', '/about'],
-    ['/about/blog', '/blog'],
+    ['/about/blog', '/journal'],
     ['/research/4-taxonomies', '/taxonomies'],
     ['/research', '/research/snapshots'],
     ['/apps/newsSearch', '/apps/newsdigest'],
     ['/research/related-work', 'https://bib.incidentdatabase.ai/'],
-    ['/blog/incident-report-2022-january', '/blog/incident-report-2023-january'],
+    ['/blog/incident-report-2022-january', '/journal/incident-report-2023-january'],
     ['/taxonomy/*', '/taxonomies/*'],
   ];
 
@@ -88,6 +90,25 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
         });
       }
     }
+  }
+
+  // The blog became the AI Incident Review at /journal. Exact paths also redirect in the browser
+  // for links followed inside the site; the wildcard keeps every article's old address working.
+  for (const prefix of localePrefixes) {
+    for (const fromPath of [`${prefix}/blog`, `${prefix}/blog/`]) {
+      createRedirect({
+        fromPath,
+        toPath: `${prefix}/journal/`,
+        isPermanent: true,
+        redirectInBrowser: true,
+      });
+    }
+
+    createRedirect({
+      fromPath: `${prefix}/blog/*`,
+      toPath: `${prefix}/journal/*`,
+      isPermanent: true,
+    });
   }
 
   for (const pageCreator of [
@@ -194,7 +215,7 @@ exports.onCreateNode = async ({ node, getNode, actions }) => {
     }
 
     if (parent.sourceInstanceName === 'blog') {
-      value = `blog/${value}`;
+      value = `journal/${value}`;
     }
 
     createNodeField({
@@ -264,6 +285,56 @@ exports.createSchemaCustomization = ({ actions }) => {
   createTypes(typeDefs);
 };
 
+// The AI Incident Review's catalog of articles (number, type, DOI), built once per query.
+const catalogsByQuery = new WeakMap();
+
+const findCatalog = async (nodeModel) => {
+  const { entries: prismicPosts } = await nodeModel.findAll({ type: 'PrismicBlog' });
+
+  const { entries: mdxNodes } = await nodeModel.findAll({ type: 'Mdx' });
+
+  return catalogArticles([
+    ...Array.from(prismicPosts, (post) => ({
+      path: articlePath(post.data.slug),
+      date: post.data.date,
+      firstPublished: post.first_publication_date,
+    })),
+    // MDX articles come from the blog folder, which gives them fields.slug /journal/...; MDX pages
+    // from the content folder may also live under /journal/ without being articles.
+    ...Array.from(mdxNodes)
+      .filter((node) => node.fields?.slug?.startsWith(articlePath('')))
+      .map((node) => ({ path: node.frontmatter.slug, date: node.frontmatter.date })),
+  ]);
+};
+
+const catalogEntry = async (context, path) => {
+  if (!catalogsByQuery.has(context)) {
+    catalogsByQuery.set(context, findCatalog(context.nodeModel));
+  }
+
+  const catalog = await catalogsByQuery.get(context);
+
+  return catalog.get(path) ?? {};
+};
+
+const articleFields = (pathOf) => ({
+  articleNumber: {
+    type: 'Int',
+    resolve: async (source, args, context) =>
+      (await catalogEntry(context, pathOf(source))).number ?? null,
+  },
+  articleType: {
+    type: 'String',
+    resolve: async (source, args, context) =>
+      (await catalogEntry(context, pathOf(source))).type ?? null,
+  },
+  articleDoi: {
+    type: 'String',
+    resolve: async (source, args, context) =>
+      (await catalogEntry(context, pathOf(source))).doi ?? null,
+  },
+});
+
 exports.createResolvers = ({ createResolvers }) => {
   const resolvers = {
     mongodbAiidprodIncidents: {
@@ -286,6 +357,8 @@ exports.createResolvers = ({ createResolvers }) => {
         },
       },
     },
+    PrismicBlog: articleFields((source) => articlePath(source.data.slug)),
+    Mdx: articleFields((source) => source.frontmatter?.slug),
   };
 
   createResolvers(resolvers);
