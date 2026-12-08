@@ -1,9 +1,8 @@
 import { PrismicRichText } from '@prismicio/react';
 import TranslationBadge from 'components/i18n/TranslationBadge';
-import DateLabel from 'components/ui/DateLabel';
 import { Link } from 'gatsby';
 import SocialShareButtons from 'components/ui/SocialShareButtons';
-import { LocalizedLink } from 'plugins/gatsby-theme-i18n';
+import ArticleHeader from 'components/blog/ArticleHeader';
 import React, { useEffect, useState } from 'react';
 import { Trans } from 'react-i18next';
 import config from '../../../config';
@@ -57,13 +56,12 @@ const PrismicBlogPost = ({ post, location }) => {
 
   return (
     <>
-      <div className={'titleWrapper'}>
-        <LocalizedLink to="/blog" className="text-lg">
-          <Trans>AIID Blog</Trans>
-        </LocalizedLink>
-        <h1>{post.data.title.text}</h1>
-      </div>
-      <div className="flex items-center mb-6 -mt-1 flex-wrap">
+      <ArticleHeader
+        title={post.data.title.text}
+        authors={post.data.author}
+        articleNumber={post.articleNumber}
+        date={post.data.date}
+      >
         <SocialShareButtons
           metaTitle={metaTitle}
           path={location.pathname}
@@ -72,20 +70,13 @@ const PrismicBlogPost = ({ post, location }) => {
         />
         {post.data.aitranslated && (
           <>
-            <TranslationBadge className="ml-2" />
-            <Link className="mx-2" to={`/blog/${post.data.slug}`}>
+            <TranslationBadge />
+            <Link to={`/journal/${post.data.slug}`}>
               <Trans>View Original</Trans>
             </Link>
           </>
         )}
-        <span>
-          {' '}
-          <Trans>
-            Posted <DateLabel date={new Date(post.data.date)} /> by{' '}
-            <Author name={post.data.author} />.
-          </Trans>
-        </span>
-      </div>
+      </ArticleHeader>
       {imageLoaded && (
         <div className="flex flex-col md:flex-row mb-6 max-w-[750px]">
           <div className="w-full">
@@ -102,7 +93,5 @@ const PrismicBlogPost = ({ post, location }) => {
     </>
   );
 };
-
-var Author = ({ name }) => <span>{name}</span>;
 
 export default PrismicBlogPost;

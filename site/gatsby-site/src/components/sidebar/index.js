@@ -81,6 +81,11 @@ const Sidebar = ({ defaultCollapsed = false, location = null, setNavCollapsed })
 
     const children = data.items?.map(processItem) || [];
 
+    // The Prismic entry for the journal may still read "Blog" and point to /blog.
+    if (data.label === 'blog') {
+      return { ...navConfig.find((item) => item.label === 'blog'), items: children };
+    }
+
     return {
       url: data.url?.url || data.path || '/',
       title: data.title,

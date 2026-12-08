@@ -7,7 +7,7 @@ test.describe('Pages 2', () => {
     '/apps/submit/',
     '/apps/submitted/',
     '/apps/variants/',
-    '/blog/',
+    '/journal/',
     '/summaries/flagged/',
   ];
 
