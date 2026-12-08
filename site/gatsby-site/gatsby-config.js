@@ -7,6 +7,8 @@ const cloudinary = require('cloudinary').v2;
 
 const config = require('./config');
 
+const { journalFeedItems, journalFeedQuery } = require('./src/utils/journalFeed');
+
 cloudinary.config({ cloud_name: config.cloudinary.cloudName });
 
 const adapter = require('gatsby-adapter-netlify').default;
@@ -217,6 +219,17 @@ const plugins = [
           output: '/rss.xml',
           title: 'AI Incident Database RSS Feed',
         },
+        {
+          serialize: ({ query }) => journalFeedItems(query),
+          query: journalFeedQuery,
+          output: '/journal/rss.xml',
+          title: 'AI Incident Review',
+          description: 'Articles of the AI Incident Review, published by the AI Incident Database',
+          site_url: `${config.gatsby.siteUrl}/journal/`,
+          feed_url: `${config.gatsby.siteUrl}/journal/rss.xml`,
+          // Announce the feed on the journal's pages in every language
+          match: '^(/[a-z]{2})?/journal/',
+        },
       ],
     },
   },
@@ -277,7 +290,7 @@ const plugins = [
       routes: [
         {
           type: 'blog',
-          path: '/blog/:uid',
+          path: '/journal/:uid',
         },
       ],
       lang: '*',

@@ -64,7 +64,7 @@ test.describe('Navigation', () => {
   test('Check right sidebar "Contents" scroll-to section on click on prismic blog post', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
 
-    await page.goto('/blog');
+    await page.goto('/journal');
 
     const postLink = await page.locator('h5:has-text("AI Incident Roundup – January ‘24")');
     if (await postLink.count() > 0) {
