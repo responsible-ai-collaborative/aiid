@@ -124,7 +124,9 @@ test.describe('The Landing page', () => {
 
     const journalism = page.getByTestId('journalism');
 
-    await expect(journalism.getByRole('heading', { name: 'Journalism' })).toBeVisible();
+    await expect(
+      journalism.getByRole('heading', { name: 'The AI Incident Database in Media' })
+    ).toBeVisible();
     await expect(journalism.getByTestId('journalism-read-more')).toHaveText(
       'Read more about AIID journalism'
     );
@@ -151,7 +153,7 @@ test.describe('The Landing page', () => {
     }
   });
 
-  test('Shows the journalism heading in other languages', async ({
+  test('Shows the media heading in other languages', async ({
     page,
     skipIfLanguageUnavailable,
   }) => {
@@ -160,7 +162,9 @@ test.describe('The Landing page', () => {
     await page.goto('/es/');
 
     await expect(
-      page.getByTestId('journalism').getByRole('heading', { name: 'Periodismo' })
+      page
+        .getByTestId('journalism')
+        .getByRole('heading', { name: 'La base de datos de incidentes de IA en los medios' })
     ).toBeVisible();
   });
 

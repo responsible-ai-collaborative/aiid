@@ -8,7 +8,7 @@ export default function Journalism() {
   return (
     <Card data-testid="journalism">
       <h5 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white w-full text-center">
-        <Trans ns="landing">Journalism</Trans>
+        <Trans ns="landing">The AI Incident Database in Media</Trans>
       </h5>
 
       <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8 gap-x-4 gap-y-3 items-center justify-items-center">
