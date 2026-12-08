@@ -7,6 +7,7 @@ import LatestReports from 'components/landing/LatestReports';
 import QuickSearch from 'components/landing/QuickSearch';
 import Hero from 'components/landing/Hero';
 import NewsletterSignup from 'components/landing/NewsletterSignup';
+import Scholarship from 'components/landing/Scholarship';
 import { useTranslation } from 'react-i18next';
 import { graphql } from 'gatsby';
 import { useLocalization } from 'plugins/gatsby-theme-i18n';
@@ -117,6 +118,10 @@ const LandingPage = (props) => {
           <div>
             <Featured />
           </div>
+        </div>
+
+        <div className="mb-10 md:mb-16">
+          <Scholarship />
         </div>
 
         <div>

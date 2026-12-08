@@ -58,6 +58,66 @@ test.describe('The Landing page', () => {
     await expect(page.locator('[data-cy="raic-contributors"] a[href="/es/summaries/leaderboard/"]')).toHaveText('tabla de clasificación');
   });
 
+  test('Shows the institutions whose research cites the database', async ({ page }) => {
+    await page.goto('/');
+
+    const scholarship = page.getByTestId('scholarship');
+
+    await expect(scholarship.getByRole('heading', { name: 'AI Incident Scholarship' })).toBeVisible();
+    await expect(scholarship).toContainText(
+      'The following institutions have published research citing AIID data.'
+    );
+    await expect(scholarship.getByTestId('scholarship-bibliography')).toHaveAttribute(
+      'href',
+      'https://bib.incidentdatabase.ai/'
+    );
+    await expect(
+      scholarship.getByRole('row', { name: /Carnegie Mellon University/ }).getByRole('cell')
+    ).toHaveText(['21', '49']);
+
+    const logos = await scholarship
+      .locator('img')
+      .evaluateAll((images) => images.map((image) => image.getAttribute('src')));
+
+    expect(logos.length).toBeGreaterThan(20);
+
+    for (const logo of logos) {
+      const response = await page.request.get(logo!);
+
+      expect(response.ok(), logo!).toBe(true);
+      expect(response.headers()['content-type'], logo!).toMatch(/^image\//);
+    }
+
+    // The block sits above the Collaborative's
+    const below = await page
+      .getByRole('heading', { name: 'The Responsible AI Collaborative' })
+      .evaluate((heading) =>
+        Boolean(
+          document
+            .querySelector('[data-testid="scholarship"]')!
+            .compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING
+        )
+      );
+
+    expect(below).toBe(true);
+  });
+
+  test('Translates the scholarship block with its link in place', async ({
+    page,
+    skipIfLanguageUnavailable,
+  }) => {
+    await skipIfLanguageUnavailable('es');
+
+    await page.goto('/es/');
+
+    const scholarship = page.getByTestId('scholarship');
+
+    await expect(
+      scholarship.getByRole('heading', { name: 'Investigación académica sobre incidentes de IA' })
+    ).toBeVisible();
+    await expect(scholarship.getByTestId('scholarship-bibliography')).toHaveText('bibliografía');
+  });
+
   test.skip('Should redirect to the account page when logged in',
     async ({ page, skipOnEmptyEnvironment, login }) => {
       await login();
