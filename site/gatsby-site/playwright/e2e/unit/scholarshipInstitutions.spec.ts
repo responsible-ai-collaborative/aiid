@@ -30,6 +30,16 @@ test.describe('Scholarship on the landing page', () => {
     }
   });
 
+  test('Should link each institution to its own site', async () => {
+    const sites = institutions.map(({ href }) => href);
+
+    expect(new Set(sites).size).toBe(sites.length);
+
+    for (const { name, href } of institutions) {
+      expect(href, name).toMatch(/^https:\/\/[^/]+\//);
+    }
+  });
+
   test('Should sort by works, then authors', async () => {
     const sorted = [...institutions].sort((a, b) => b.works - a.works || b.authors - a.authors);
 

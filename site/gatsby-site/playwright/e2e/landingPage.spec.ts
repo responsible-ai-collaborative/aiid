@@ -75,6 +75,12 @@ test.describe('The Landing page', () => {
       scholarship.getByRole('row', { name: /Carnegie Mellon University/ }).getByRole('cell')
     ).toHaveText(['21', '49']);
 
+    // Each institution is its logo, linked to its site, with no name beside it
+    await expect(
+      scholarship.getByRole('link', { name: 'Carnegie Mellon University' })
+    ).toHaveAttribute('href', 'https://www.cmu.edu/');
+    await expect(scholarship.getByRole('rowheader').first()).toHaveText('');
+
     const logos = await scholarship
       .locator('img')
       .evaluateAll((images) => images.map((image) => image.getAttribute('src')));
