@@ -87,11 +87,17 @@ const config = {
       { title: 'Entities', label: 'entities', url: '/entities/', items: [] },
       { title: 'Taxonomies', label: 'taxonomies', url: '/taxonomies/', items: [] },
       { title: 'Random Incident', label: 'random', url: '/random/', items: [] },
-      { title: 'Blog', label: 'blog', url: '/blog/', items: [] },
+      { title: 'AI Incident Review', label: 'blog', url: '/journal/', items: [] },
       { title: 'AI News Digest', label: 'newsdigest', url: '/apps/newsdigest/', items: [] },
     ],
     frontline: true,
     ignoreIndex: false,
+  },
+  // The AI Incident Review. Once the US ISSN Center assigns the journal an ISSN, set it here to show
+  // it on the journal's pages and in its citations.
+  journal: {
+    publisher: 'Responsible AI Collaborative',
+    issn: null,
   },
   // The footer shared with docs.incidentdatabase.ai and bib.incidentdatabase.ai, so readers can move
   // between the three sites. When changing a link here, change it in the other two as well:

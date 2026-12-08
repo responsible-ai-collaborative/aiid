@@ -43,9 +43,9 @@ function TsneVisulizationPage(props) {
           closer together. For example, incidents concerning autonomous vehicles form a tight
           cluster. We determine incident similarity using a natural language processing system,
           which you can read more about in{' '}
-          <LocalizedLink to="/blog/using-ai-to-connect-ai-incidents">
+          <LocalizedLink to="/journal/using-ai-to-connect-ai-incidents">
             {' '}
-            our blog post on its rollout
+            our AI Incident Review article on its rollout
           </LocalizedLink>
           .
         </Trans>

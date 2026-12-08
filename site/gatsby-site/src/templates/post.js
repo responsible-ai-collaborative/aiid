@@ -7,8 +7,7 @@ import MdxComponents from 'components/ui/MdxComponents';
 import TranslationBadge from 'components/i18n/TranslationBadge';
 import { Trans } from 'react-i18next';
 import Outline from 'components/Outline';
-import DateLabel from 'components/ui/DateLabel';
-import { LocalizedLink } from 'plugins/gatsby-theme-i18n';
+import ArticleHeader from 'components/blog/ArticleHeader';
 import { useLayoutContext } from 'contexts/LayoutContext';
 import HeadContent from 'components/HeadContent';
 import NewsletterSignup from 'components/landing/NewsletterSignup';
@@ -55,13 +54,14 @@ export default function Post(props) {
 
   return (
     <>
-      <div className={'titleWrapper'}>
-        <LocalizedLink to="/blog" className="text-lg">
-          <Trans>AIID Blog</Trans>
-        </LocalizedLink>
-        <h1>{mdx.fields.title}</h1>
-      </div>
-      <div className="flex items-center mb-6 -mt-1 flex-wrap">
+      <ArticleHeader
+        title={mdx.fields.title}
+        authors={mdx.frontmatter.author}
+        articleNumber={mdx.articleNumber}
+        articleType={mdx.articleType}
+        doi={mdx.articleDoi}
+        date={mdx.frontmatter.date}
+      >
         <SocialShareButtons
           metaTitle={metaTitle}
           path={props.location.pathname}
@@ -70,20 +70,13 @@ export default function Post(props) {
         />
         {mdx.frontmatter.aiTranslated && (
           <>
-            <TranslationBadge className="ml-2" />
-            <Link className="mx-2" to={mdx.frontmatter.slug}>
+            <TranslationBadge />
+            <Link to={mdx.frontmatter.slug}>
               <Trans>View Original</Trans>
             </Link>
           </>
         )}
-        <span>
-          {' '}
-          <Trans>
-            Posted <DateLabel date={new Date(mdx.frontmatter.date)} /> by{' '}
-            <Author name={mdx.frontmatter.author} />.
-          </Trans>
-        </span>
-      </div>
+      </ArticleHeader>
       {imageLoaded && (
         <div className="flex flex-col md:flex-row mb-6 max-w-[750px]">
           <div className="w-full">
@@ -104,8 +97,6 @@ export default function Post(props) {
     </>
   );
 }
-
-var Author = ({ name }) => <span>{name}</span>;
 
 export const Head = (props) => {
   let {
@@ -141,6 +132,9 @@ export const Head = (props) => {
 export const pageQuery = graphql`
   query PostTemplateQuery($slug: String!, $locale: String!) {
     mdx(fields: { locale: { eq: $locale } }, frontmatter: { slug: { eq: $slug } }) {
+      articleNumber
+      articleType
+      articleDoi
       fields {
         title
       }
@@ -159,6 +153,9 @@ export const pageQuery = graphql`
       }
     }
     enMdx: mdx(fields: { locale: { eq: "en" } }, frontmatter: { slug: { eq: $slug } }) {
+      articleNumber
+      articleType
+      articleDoi
       fields {
         title
       }

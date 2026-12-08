@@ -103,7 +103,7 @@ const LandingPage = (props) => {
           {(latestBlogPost?.edges?.length > 0 || latestBlogPost?.nodes?.length > 0) && (
             <div className="flex-1 max-w-full sm:max-w-[50%] md:max-w-full lg:max-w-[50%]">
               {latestBlogPost.nodes.length > 0 && latestBlogPost.nodes[0].data ? (
-                <PostPreviewNew post={latestBlogPost.nodes[0]} latestBlogPost={true} />
+                <PostPreviewNew post={latestBlogPost.nodes[0]} latestPost={true} />
               ) : latestBlogPost.nodes.length > 0 ? (
                 <Blog post={latestBlogPost.nodes[0]} />
               ) : (
@@ -207,6 +207,8 @@ export const query = graphql`
       limit: 1
     ) {
       nodes {
+        articleNumber
+        articleType
         data {
           slug
           title {
@@ -224,11 +226,13 @@ export const query = graphql`
       }
     }
     latestPostOld: allMdx(
-      filter: { fields: { slug: { glob: "/blog/**" }, locale: { eq: $locale } } }
+      filter: { fields: { slug: { glob: "/journal/**" }, locale: { eq: $locale } } }
       sort: { frontmatter: { date: DESC } }
       limit: 1
     ) {
       nodes {
+        articleNumber
+        articleType
         fields {
           slug
           title
