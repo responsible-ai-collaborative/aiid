@@ -3,7 +3,7 @@ import { allow } from "graphql-shield";
 import { generateMutationFields, generateQueryFields, getQueryResolver } from "../utils";
 import { Context, DBIncident } from "../interfaces";
 import { isRole } from "../rules";
-import { createNotificationsOnNewIncident, createNotificationsOnUpdatedIncident, hasRelevantUpdates, linkReportsToIncidents, logIncidentHistory, incidentEmbedding } from './common';
+import { assertTranslationFilled, createNotificationsOnNewIncident, createNotificationsOnUpdatedIncident, hasRelevantUpdates, linkReportsToIncidents, logIncidentHistory, incidentEmbedding, translationDirtyUpdate } from './common';
 import { IncidentType } from "../types/incidents";
 import { GraphQLDateTime } from "graphql-scalars";
 
@@ -149,6 +149,8 @@ export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
         type: IncidentType,
         resolve: getQueryResolver(IncidentType, async (filter, projection, options, obj, args, context) => {
 
+            assertTranslationFilled(args.input, ['title', 'description']);
+
             // update the translation in the `incidents` collection
             const translationsCollection = context.client.db('translations').collection("incidents");
 
@@ -156,7 +158,7 @@ export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
                 title: args.input.title,
                 description: args.input.description,
                 language: args.input.language,
-                dirty: args.input.dirty,
+                ...translationDirtyUpdate(args.input.dirty),
                 modified_at: new Date(),
             };
 

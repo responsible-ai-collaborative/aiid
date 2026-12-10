@@ -146,6 +146,64 @@ describe(`Reports`, () => {
         })
     });
 
+    const updateReportTranslation = (input: Record<string, unknown>) => makeRequest(url, {
+        query: `
+            mutation ($input: UpdateOneReportTranslationInput!) {
+                updateOneReportTranslation(input: $input) {
+                    report_number
+                }
+            }`,
+        variables: { input },
+    });
+
+    it(`Refuses a report translation whose title or text is blank`, async () => {
+
+        await seedFixture({
+            translations: { reports: [] },
+            customData: { users: [{ userId: "123", roles: ['incident_editor'] }] },
+            aiidprod: { reports: [{ report_number: 1, flag: false }] },
+        });
+
+        mockSession('123');
+
+        // The edit page used to save the empty fields it shows for a missing translation
+        const response = await updateReportTranslation({
+            report_number: 1, language: "es", title: "", text: "  ", plain_text: "",
+        });
+
+        expect(response.body.errors[0]).toMatchObject({
+            message: 'A translation needs a non-empty title and text',
+            extensions: { code: 'BAD_USER_INPUT' },
+        });
+
+        expect(await getCollection('translations', 'reports').countDocuments()).toBe(0);
+    });
+
+    it(`Keeps a pending re-translation when a report translation is saved without dirty`, async () => {
+
+        await seedFixture({
+            translations: {
+                reports: [{
+                    report_number: 1, language: "es", title: "título", text: "texto", plain_text: "texto", dirty: true,
+                }],
+            },
+            customData: { users: [{ userId: "123", roles: ['incident_editor'] }] },
+            aiidprod: { reports: [{ report_number: 1, flag: false }] },
+        });
+
+        mockSession('123');
+
+        const response = await updateReportTranslation({
+            report_number: 1, language: "es", title: "título nuevo", text: "texto", plain_text: "texto",
+        });
+
+        expect(response.body.errors).toBeUndefined();
+
+        const translation = await getCollection('translations', 'reports').findOne({ report_number: 1, language: "es" });
+
+        expect(translation).toMatchObject({ title: "título nuevo", dirty: true });
+    });
+
     it(`Links a new variant to its incident and leaves other reports where they are`, async () => {
 
         // The report numbers were passed as the incident ids and vice versa, so the
