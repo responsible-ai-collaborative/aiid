@@ -37,6 +37,10 @@ test.describe('createCitationPages', () => {
                   'reports/i.dailymail.co.uk/i/pix/2018/02/06/15/48EEE02F00000578-0-image-a-18_1517931140185.jpg',
               },
             ],
+            Alleged_deployer_of_AI_system: ['youtube'],
+            Alleged_developer_of_AI_system: ['youtube'],
+            Alleged_harmed_or_nearly_harmed_parties: ['children'],
+            implicated_systems: ['youtube-kids'],
             editor_similar_incidents: [],
             editor_dissimilar_incidents: [],
             flagged_dissimilar_incidents: [],
@@ -98,6 +102,9 @@ test.describe('createCitationPages', () => {
 
       // (The mock lists only incident 1 itself, so the similar incident carries no
       // other fields here; what matters is that the translations were attached.)
+      // Each page reads the names of only the entities its incident names, each once
+      expect(context.entity_ids).toEqual(['youtube', 'children', 'youtube-kids']);
+
       expect(context.nlp_similar_incidents[0]).toMatchObject({
         translations: [
           { language: 'es', title: 'Título del Incidente 55' },

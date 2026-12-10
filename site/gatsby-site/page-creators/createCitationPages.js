@@ -2,6 +2,8 @@ const path = require('path');
 
 const { switchLocalizedPath } = require('../i18n');
 
+const { incidentEntityIds } = require('../src/utils/entities');
+
 const createCitationPages = async (graphql, createPage, { languages }) => {
   const result = await graphql(`
     query IncidentsAndLinks {
@@ -10,6 +12,10 @@ const createCitationPages = async (graphql, createPage, { languages }) => {
           incident_id
           title
           date
+          Alleged_deployer_of_AI_system
+          Alleged_developer_of_AI_system
+          Alleged_harmed_or_nearly_harmed_parties
+          implicated_systems
           reports {
             title
             report_number
@@ -106,6 +112,9 @@ const createCitationPages = async (graphql, createPage, { languages }) => {
       editor_similar_incidents,
       editor_dissimilar_incidents,
       linkRecords,
+      // The page query reads the names of only these entities, instead of every page
+      // downloading all of them (about 600 KB) to show a few.
+      entity_ids: incidentEntityIds(incident),
     });
   });
 

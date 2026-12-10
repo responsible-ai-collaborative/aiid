@@ -21,7 +21,6 @@ import {
 import { SUBSCRIPTION_TYPE } from 'utils/subscriptions';
 import { LocalizedLink } from 'plugins/gatsby-theme-i18n';
 import Label from '../components/forms/Label';
-import useAllEntities from 'hooks/useAllEntities';
 import useResponseReports from 'hooks/useResponseReports';
 
 const sortByReports = (a, b) => b.reports.length - a.reports.length;
@@ -51,12 +50,11 @@ const EntityPage = ({ pageContext, data, ...props }) => {
     incidentsAsBoth,
     incidentsHarmedBy,
     incidentsImplicatedSystems,
+    entityNames: entitiesData,
   } = data;
 
-  // Shared by every entity page, so these come from static queries that Gatsby
+  // Shared by every entity page, so this comes from a static query that Gatsby
   // stores once instead of inside each page's page-data.json.
-  const entitiesData = useAllEntities();
-
   const responses = useResponseReports();
 
   const entityIncidents = {
@@ -430,7 +428,14 @@ export const query = graphql`
     $incidentsAsBoth: [Int]
     $incidentsHarmedBy: [Int]
     $incidentsImplicatedSystems: [Int]
+    $entity_ids: [String]
   ) {
+    entityNames: allMongodbAiidprodEntities(filter: { entity_id: { in: $entity_ids } }) {
+      nodes {
+        entity_id
+        name
+      }
+    }
     incidentsAsDeployer: allMongodbAiidprodIncidents(
       filter: { incident_id: { in: $incidentsAsDeployer } }
     ) {
