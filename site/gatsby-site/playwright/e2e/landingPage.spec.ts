@@ -185,6 +185,55 @@ test.describe('The Landing page', () => {
     await expect(page.locator('[data-cy="commit-sha"]')).toBeVisible();
   });
 
+  test('Shows the journalism about and citing the database', async ({ page }) => {
+    await page.goto('/');
+
+    const journalism = page.getByTestId('journalism');
+
+    await expect(
+      journalism.getByRole('heading', { name: 'The AI Incident Database in Media' })
+    ).toBeVisible();
+    await expect(journalism.getByTestId('journalism-read-more')).toHaveText(
+      'Read more about AIID journalism'
+    );
+    await expect(journalism.getByTestId('journalism-read-more')).toHaveAttribute(
+      'href',
+      'https://bib.incidentdatabase.ai/#journalism'
+    );
+    await expect(journalism.getByRole('link', { name: 'TIME logo' })).toHaveAttribute(
+      'href',
+      'https://time.com/7346091/ai-harm-risk/'
+    );
+
+    const logos = await journalism
+      .locator('img')
+      .evaluateAll((images) => images.map((image) => image.getAttribute('src')));
+
+    expect(logos.length).toBeGreaterThan(50);
+
+    for (const logo of logos) {
+      const response = await page.request.get(logo!);
+
+      expect(response.ok(), logo!).toBe(true);
+      expect(response.headers()['content-type'], logo!).toMatch(/^image\//);
+    }
+  });
+
+  test('Shows the media heading in other languages', async ({
+    page,
+    skipIfLanguageUnavailable,
+  }) => {
+    await skipIfLanguageUnavailable('es');
+
+    await page.goto('/es/');
+
+    await expect(
+      page
+        .getByTestId('journalism')
+        .getByRole('heading', { name: 'La base de datos de incidentes de IA en los medios' })
+    ).toBeVisible();
+  });
+
   test('Renders the footer shared with the docs and bibliography sites', async ({ page }) => {
     await page.goto('/');
 

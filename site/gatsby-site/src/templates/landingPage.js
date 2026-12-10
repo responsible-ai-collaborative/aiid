@@ -1,5 +1,5 @@
 import React from 'react';
-import Featured from 'components/landing/Featured';
+import Journalism from 'components/landing/Journalism';
 import Blog from 'components/landing/Blog';
 import Sponsors from 'components/landing/Sponsors';
 import AboutDatabase from 'components/landing/AboutDatabase ';
@@ -116,7 +116,7 @@ const LandingPage = (props) => {
 
         <div className="mb-10 md:mb-16">
           <div>
-            <Featured />
+            <Journalism />
           </div>
         </div>
 
