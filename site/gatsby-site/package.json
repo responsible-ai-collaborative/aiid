@@ -88,7 +88,7 @@
     "mailersend": "^3.7.0",
     "md5": "^2.3.0",
     "minimatch": "^11.0.4",
-    "mongodb": "^7.8.0",
+    "mongodb": "^7.9.0",
     "natural": "^8.2.6",
     "next-auth": "^4.24.15",
     "object-hash": "^3.0.0",
