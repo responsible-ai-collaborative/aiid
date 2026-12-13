@@ -455,11 +455,12 @@ test.describe('Cite pages', () => {
         await expect(page.locator('head meta[property="og:url"]')).toHaveAttribute('content', new RegExp(`^${baseURL}${url}/?$`));
         await expect(page.locator('head meta[property="og:type"]')).toHaveAttribute('content', 'website');
         await expect(page.locator('head meta[property="og:title"]')).toHaveAttribute('content', title);
+        await expect(page.locator('head meta[name="description"]')).toHaveAttribute('content', description);
         await expect(page.locator('head meta[property="og:description"]')).toHaveAttribute('content', description);
         await expect(page.locator('head meta[property="og:image"]').first()).toHaveAttribute('content');
-        await expect(page.locator('head meta[property="twitter:title"]')).toHaveAttribute('content', title);
-        await expect(page.locator('head meta[property="twitter:description"]')).toHaveAttribute('content', description);
-        await expect(page.locator('head meta[property="twitter:image"]')).toHaveAttribute('content');
+        await expect(page.locator('head meta[name="twitter:title"]')).toHaveAttribute('content', title);
+        await expect(page.locator('head meta[name="twitter:description"]')).toHaveAttribute('content', description);
+        await expect(page.locator('head meta[name="twitter:image"]')).toHaveAttribute('content');
     });
 
     test.skip('Should subscribe to incident updates (user authenticated)', async ({ page, login }) => {
