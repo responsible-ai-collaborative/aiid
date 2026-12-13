@@ -26,7 +26,6 @@ src/components/
 ├── incidents/             # Incident-specific components
 ├── submissions/           # Submission workflow components
 ├── reports/               # Report management components
-├── checklists/            # Risk assessment and checklist components
 ├── variants/              # Incident variant management components
 ├── users/                 # User management components
 ├── classifications/       # Taxonomy classification components

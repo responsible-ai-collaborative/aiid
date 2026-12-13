@@ -261,62 +261,6 @@ export type CandidateUpdateType = {
   set?: InputMaybe<CandidateSetType>;
 };
 
-export type Checklist = {
-  __typename?: 'Checklist';
-  _id?: Maybe<Scalars['ObjectId']['output']>;
-  about?: Maybe<Scalars['String']['output']>;
-  date_created?: Maybe<Scalars['DateTime']['output']>;
-  date_updated?: Maybe<Scalars['DateTime']['output']>;
-  id?: Maybe<Scalars['String']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
-  owner_id?: Maybe<Scalars['String']['output']>;
-  risks?: Maybe<Array<Maybe<Risks>>>;
-  tags_goals?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
-  tags_methods?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
-  tags_other?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
-};
-
-export type ChecklistFilterType = {
-  AND?: InputMaybe<Array<InputMaybe<ChecklistFilterType>>>;
-  NOR?: InputMaybe<Array<InputMaybe<ChecklistFilterType>>>;
-  OR?: InputMaybe<Array<InputMaybe<ChecklistFilterType>>>;
-  _id?: InputMaybe<ObjectIdFilter>;
-  about?: InputMaybe<StringFilter>;
-  date_created?: InputMaybe<DateTimeFilter>;
-  date_updated?: InputMaybe<DateTimeFilter>;
-  id?: InputMaybe<StringFilter>;
-  name?: InputMaybe<StringFilter>;
-  owner_id?: InputMaybe<StringFilter>;
-  risks?: InputMaybe<RisksObjectFilterType>;
-  tags_goals?: InputMaybe<StringFilter>;
-  tags_methods?: InputMaybe<StringFilter>;
-  tags_other?: InputMaybe<StringFilter>;
-};
-
-export type ChecklistInsertType = {
-  _id?: InputMaybe<Scalars['ObjectId']['input']>;
-  about?: InputMaybe<Scalars['String']['input']>;
-  date_created?: InputMaybe<Scalars['DateTime']['input']>;
-  date_updated?: InputMaybe<Scalars['DateTime']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  owner_id?: InputMaybe<Scalars['String']['input']>;
-  risks?: InputMaybe<Array<InputMaybe<RisksInsertType>>>;
-  tags_goals?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  tags_methods?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  tags_other?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-};
-
-export type ChecklistSortType = {
-  _id?: InputMaybe<SortType>;
-  about?: InputMaybe<SortType>;
-  date_created?: InputMaybe<SortType>;
-  date_updated?: InputMaybe<SortType>;
-  id?: InputMaybe<SortType>;
-  name?: InputMaybe<SortType>;
-  owner_id?: InputMaybe<SortType>;
-};
-
 export type Classification = {
   __typename?: 'Classification';
   _id?: Maybe<Scalars['ObjectId']['output']>;
@@ -1343,7 +1287,6 @@ export type Mutation = {
   deleteManyQuickadds?: Maybe<DeleteManyPayload>;
   deleteManySubscriptions?: Maybe<DeleteManyPayload>;
   deleteOneCandidate?: Maybe<Candidate>;
-  deleteOneChecklist?: Maybe<Checklist>;
   deleteOneDuplicate?: Maybe<Duplicate>;
   deleteOneEntity_relationship?: Maybe<Entity_Relationship>;
   deleteOneQuickadd?: Maybe<Quickadd>;
@@ -1356,7 +1299,6 @@ export type Mutation = {
   insertManyDuplicates?: Maybe<InsertManyPayload>;
   insertManyQuickadds?: Maybe<InsertManyPayload>;
   insertOneCandidate?: Maybe<Candidate>;
-  insertOneChecklist?: Maybe<Checklist>;
   insertOneDuplicate?: Maybe<Duplicate>;
   insertOneIncident?: Maybe<Incident>;
   insertOneQuickadd?: Maybe<Quickadd>;
@@ -1386,7 +1328,6 @@ export type Mutation = {
   updateOneSubscription?: Maybe<Subscription>;
   updateOneUser?: Maybe<User>;
   upsertOneCandidate?: Maybe<Candidate>;
-  upsertOneChecklist?: Maybe<Checklist>;
   upsertOneClassification?: Maybe<Classification>;
   upsertOneDuplicate?: Maybe<Duplicate>;
   upsertOneEntity?: Maybe<Entity>;
@@ -1438,13 +1379,6 @@ export type MutationDeleteOneCandidateArgs = {
   filter?: InputMaybe<CandidateFilterType>;
   pagination?: InputMaybe<PaginationType>;
   sort?: InputMaybe<CandidateSortType>;
-};
-
-
-export type MutationDeleteOneChecklistArgs = {
-  filter?: InputMaybe<ChecklistFilterType>;
-  pagination?: InputMaybe<PaginationType>;
-  sort?: InputMaybe<ChecklistSortType>;
 };
 
 
@@ -1519,11 +1453,6 @@ export type MutationInsertManyQuickaddsArgs = {
 
 export type MutationInsertOneCandidateArgs = {
   data: CandidateInsertType;
-};
-
-
-export type MutationInsertOneChecklistArgs = {
-  data: ChecklistInsertType;
 };
 
 
@@ -1689,12 +1618,6 @@ export type MutationUpsertOneCandidateArgs = {
 };
 
 
-export type MutationUpsertOneChecklistArgs = {
-  filter: ChecklistFilterType;
-  update: ChecklistInsertType;
-};
-
-
 export type MutationUpsertOneClassificationArgs = {
   filter: ClassificationFilterType;
   update: ClassificationInsertType;
@@ -1848,32 +1771,6 @@ export type PaginationType = {
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
-export type Precedents = {
-  __typename?: 'Precedents';
-  description?: Maybe<Scalars['String']['output']>;
-  id?: Maybe<Scalars['String']['output']>;
-  incident_id?: Maybe<Scalars['Int']['output']>;
-  tags?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
-  title?: Maybe<Scalars['String']['output']>;
-};
-
-export type PrecedentsInsertType = {
-  description?: InputMaybe<Scalars['String']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
-  incident_id?: InputMaybe<Scalars['Int']['input']>;
-  tags?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  title?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type PrecedentsObjectFilterType = {
-  description?: InputMaybe<StringFilter>;
-  id?: InputMaybe<StringFilter>;
-  incident_id?: InputMaybe<IntFilter>;
-  opr?: InputMaybe<OprExists>;
-  tags?: InputMaybe<StringFilter>;
-  title?: InputMaybe<StringFilter>;
-};
-
 export type PromoteSubmissionToReportInput = {
   incident_ids: Array<InputMaybe<Scalars['Int']['input']>>;
   is_incident_report?: InputMaybe<Scalars['Boolean']['input']>;
@@ -1895,8 +1792,6 @@ export type Query = {
   apiUsages?: Maybe<Array<Maybe<ApiUsage>>>;
   candidate?: Maybe<Candidate>;
   candidates?: Maybe<Array<Maybe<Candidate>>>;
-  checklist?: Maybe<Checklist>;
-  checklists?: Maybe<Array<Maybe<Checklist>>>;
   classification?: Maybe<Classification>;
   classifications?: Maybe<Array<Maybe<Classification>>>;
   duplicate?: Maybe<Duplicate>;
@@ -1919,7 +1814,6 @@ export type Query = {
   quickadds?: Maybe<Array<Maybe<Quickadd>>>;
   report?: Maybe<Report>;
   reports?: Maybe<Array<Maybe<Report>>>;
-  risks?: Maybe<Array<Maybe<Risks>>>;
   similarEntities?: Maybe<SimilarEntitiesResult>;
   submission?: Maybe<Submission>;
   submissions?: Maybe<Array<Maybe<Submission>>>;
@@ -1964,20 +1858,6 @@ export type QueryCandidatesArgs = {
   filter?: InputMaybe<CandidateFilterType>;
   pagination?: InputMaybe<PaginationType>;
   sort?: InputMaybe<CandidateSortType>;
-};
-
-
-export type QueryChecklistArgs = {
-  filter?: InputMaybe<ChecklistFilterType>;
-  pagination?: InputMaybe<PaginationType>;
-  sort?: InputMaybe<ChecklistSortType>;
-};
-
-
-export type QueryChecklistsArgs = {
-  filter?: InputMaybe<ChecklistFilterType>;
-  pagination?: InputMaybe<PaginationType>;
-  sort?: InputMaybe<ChecklistSortType>;
 };
 
 
@@ -2132,11 +2012,6 @@ export type QueryReportsArgs = {
   filter?: InputMaybe<ReportFilterType>;
   pagination?: InputMaybe<PaginationType>;
   sort?: InputMaybe<ReportSortType>;
-};
-
-
-export type QueryRisksArgs = {
-  input?: InputMaybe<RisksInput>;
 };
 
 
@@ -2467,51 +2342,6 @@ export type ReportUserRelationInput = {
 
 export type RestoreSubmissionInput = {
   submission_id: Scalars['ObjectId']['input'];
-};
-
-export type Risks = {
-  __typename?: 'Risks';
-  id?: Maybe<Scalars['String']['output']>;
-  likelihood?: Maybe<Scalars['String']['output']>;
-  precedents?: Maybe<Array<Maybe<Precedents>>>;
-  risk_notes?: Maybe<Scalars['String']['output']>;
-  risk_status?: Maybe<Scalars['String']['output']>;
-  severity?: Maybe<Scalars['String']['output']>;
-  tag?: Maybe<Scalars['String']['output']>;
-  tags?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
-  title?: Maybe<Scalars['String']['output']>;
-  touched?: Maybe<Scalars['Boolean']['output']>;
-};
-
-export type RisksInput = {
-  tags?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-};
-
-export type RisksInsertType = {
-  id?: InputMaybe<Scalars['String']['input']>;
-  likelihood?: InputMaybe<Scalars['String']['input']>;
-  precedents?: InputMaybe<Array<InputMaybe<PrecedentsInsertType>>>;
-  risk_notes?: InputMaybe<Scalars['String']['input']>;
-  risk_status?: InputMaybe<Scalars['String']['input']>;
-  severity?: InputMaybe<Scalars['String']['input']>;
-  tag?: InputMaybe<Scalars['String']['input']>;
-  tags?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  title?: InputMaybe<Scalars['String']['input']>;
-  touched?: InputMaybe<Scalars['Boolean']['input']>;
-};
-
-export type RisksObjectFilterType = {
-  id?: InputMaybe<StringFilter>;
-  likelihood?: InputMaybe<StringFilter>;
-  opr?: InputMaybe<OprExists>;
-  precedents?: InputMaybe<PrecedentsObjectFilterType>;
-  risk_notes?: InputMaybe<StringFilter>;
-  risk_status?: InputMaybe<StringFilter>;
-  severity?: InputMaybe<StringFilter>;
-  tag?: InputMaybe<StringFilter>;
-  tags?: InputMaybe<StringFilter>;
-  title?: InputMaybe<StringFilter>;
-  touched?: InputMaybe<BooleanFilter>;
 };
 
 export type SimilarEntitiesResult = {
@@ -3102,42 +2932,6 @@ export type FindApiUsageSummariesQueryVariables = Exact<{
 
 export type FindApiUsageSummariesQuery = { __typename?: 'Query', apiUsageSummaries?: Array<{ __typename?: 'ApiUsageSummary', userId: string, count: number, errorCount: number, deniedCount: number, activeDays: number, firstRequestAt?: any | null, lastRequestAt?: any | null } | null> | null };
 
-export type FindChecklistsQueryVariables = Exact<{
-  filter?: InputMaybe<ChecklistFilterType>;
-}>;
-
-
-export type FindChecklistsQuery = { __typename?: 'Query', checklists?: Array<{ __typename?: 'Checklist', id?: string | null, owner_id?: string | null, date_created?: any | null, date_updated?: any | null, name?: string | null, about?: string | null, tags_goals?: Array<string | null> | null, tags_methods?: Array<string | null> | null, tags_other?: Array<string | null> | null, risks?: Array<{ __typename?: 'Risks', id?: string | null, title?: string | null, risk_status?: string | null, risk_notes?: string | null, severity?: string | null, likelihood?: string | null, touched?: boolean | null, tags?: Array<string | null> | null, precedents?: Array<{ __typename?: 'Precedents', tags?: Array<string | null> | null, incident_id?: number | null, description?: string | null, title?: string | null } | null> | null } | null> | null } | null> | null };
-
-export type FindChecklistQueryVariables = Exact<{
-  filter?: InputMaybe<ChecklistFilterType>;
-}>;
-
-
-export type FindChecklistQuery = { __typename?: 'Query', checklist?: { __typename?: 'Checklist', id?: string | null, owner_id?: string | null, date_created?: any | null, date_updated?: any | null, name?: string | null, about?: string | null, tags_goals?: Array<string | null> | null, tags_methods?: Array<string | null> | null, tags_other?: Array<string | null> | null, risks?: Array<{ __typename?: 'Risks', id?: string | null, title?: string | null, risk_status?: string | null, risk_notes?: string | null, severity?: string | null, likelihood?: string | null, touched?: boolean | null, tags?: Array<string | null> | null, precedents?: Array<{ __typename?: 'Precedents', tags?: Array<string | null> | null, incident_id?: number | null, description?: string | null, title?: string | null } | null> | null } | null> | null } | null };
-
-export type UpsertChecklistMutationVariables = Exact<{
-  filter: ChecklistFilterType;
-  checklist: ChecklistInsertType;
-}>;
-
-
-export type UpsertChecklistMutation = { __typename?: 'Mutation', upsertOneChecklist?: { __typename?: 'Checklist', id?: string | null, owner_id?: string | null, date_created?: any | null, date_updated?: any | null, name?: string | null, about?: string | null, tags_goals?: Array<string | null> | null, tags_methods?: Array<string | null> | null, tags_other?: Array<string | null> | null, risks?: Array<{ __typename?: 'Risks', id?: string | null, title?: string | null, risk_status?: string | null, risk_notes?: string | null, severity?: string | null, likelihood?: string | null, touched?: boolean | null, tags?: Array<string | null> | null, precedents?: Array<{ __typename?: 'Precedents', tags?: Array<string | null> | null, incident_id?: number | null, description?: string | null, title?: string | null } | null> | null } | null> | null } | null };
-
-export type InsertChecklistMutationVariables = Exact<{
-  checklist: ChecklistInsertType;
-}>;
-
-
-export type InsertChecklistMutation = { __typename?: 'Mutation', insertOneChecklist?: { __typename?: 'Checklist', id?: string | null, owner_id?: string | null, date_created?: any | null, date_updated?: any | null, name?: string | null, about?: string | null, tags_goals?: Array<string | null> | null, tags_methods?: Array<string | null> | null, tags_other?: Array<string | null> | null, risks?: Array<{ __typename?: 'Risks', id?: string | null, title?: string | null, risk_status?: string | null, risk_notes?: string | null, severity?: string | null, likelihood?: string | null, touched?: boolean | null, tags?: Array<string | null> | null, precedents?: Array<{ __typename?: 'Precedents', tags?: Array<string | null> | null, incident_id?: number | null, description?: string | null, title?: string | null } | null> | null } | null> | null } | null };
-
-export type DeleteOneChecklistMutationVariables = Exact<{
-  filter: ChecklistFilterType;
-}>;
-
-
-export type DeleteOneChecklistMutation = { __typename?: 'Mutation', deleteOneChecklist?: { __typename?: 'Checklist', id?: string | null } | null };
-
 export type FindClassificationsQueryVariables = Exact<{
   filter?: InputMaybe<ClassificationFilterType>;
 }>;
@@ -3524,6 +3318,13 @@ export type FindUsersQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type FindUsersQuery = { __typename?: 'Query', users?: Array<{ __typename?: 'User', roles: Array<string | null>, userId: string, first_name?: string | null, last_name?: string | null, api_access_blocked?: boolean | null, api_access_blocked_at?: any | null, api_access_blocked_reason?: string | null } | null> | null };
 
+export type FindUserNamesQueryVariables = Exact<{
+  filter: UserFilterType;
+}>;
+
+
+export type FindUserNamesQuery = { __typename?: 'Query', users?: Array<{ __typename?: 'User', userId: string, first_name?: string | null, last_name?: string | null } | null> | null };
+
 export type FindUsersAdminQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -3621,11 +3422,6 @@ export type DeleteOneVariantMutation = { __typename?: 'Mutation', deleteOneRepor
 
 export const FindApiUsageDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FindApiUsage"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ApiUsageFilterType"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"sort"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ApiUsageSortType"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"pagination"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"PaginationType"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"apiUsages"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}},{"kind":"Argument","name":{"kind":"Name","value":"sort"},"value":{"kind":"Variable","name":{"kind":"Name","value":"sort"}}},{"kind":"Argument","name":{"kind":"Name","value":"pagination"},"value":{"kind":"Variable","name":{"kind":"Name","value":"pagination"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"date"}},{"kind":"Field","name":{"kind":"Name","value":"count"}},{"kind":"Field","name":{"kind":"Name","value":"errorCount"}},{"kind":"Field","name":{"kind":"Name","value":"deniedCount"}},{"kind":"Field","name":{"kind":"Name","value":"firstRequestAt"}},{"kind":"Field","name":{"kind":"Name","value":"lastRequestAt"}}]}}]}}]} as unknown as DocumentNode<FindApiUsageQuery, FindApiUsageQueryVariables>;
 export const FindApiUsageSummariesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FindApiUsageSummaries"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"userId"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"from"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"to"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"apiUsageSummaries"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"userId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"userId"}}},{"kind":"Argument","name":{"kind":"Name","value":"from"},"value":{"kind":"Variable","name":{"kind":"Name","value":"from"}}},{"kind":"Argument","name":{"kind":"Name","value":"to"},"value":{"kind":"Variable","name":{"kind":"Name","value":"to"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"count"}},{"kind":"Field","name":{"kind":"Name","value":"errorCount"}},{"kind":"Field","name":{"kind":"Name","value":"deniedCount"}},{"kind":"Field","name":{"kind":"Name","value":"activeDays"}},{"kind":"Field","name":{"kind":"Name","value":"firstRequestAt"}},{"kind":"Field","name":{"kind":"Name","value":"lastRequestAt"}}]}}]}}]} as unknown as DocumentNode<FindApiUsageSummariesQuery, FindApiUsageSummariesQueryVariables>;
-export const FindChecklistsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"findChecklists"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ChecklistFilterType"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"checklists"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"owner_id"}},{"kind":"Field","name":{"kind":"Name","value":"date_created"}},{"kind":"Field","name":{"kind":"Name","value":"date_updated"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"about"}},{"kind":"Field","name":{"kind":"Name","value":"tags_goals"}},{"kind":"Field","name":{"kind":"Name","value":"tags_methods"}},{"kind":"Field","name":{"kind":"Name","value":"tags_other"}},{"kind":"Field","name":{"kind":"Name","value":"risks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"risk_status"}},{"kind":"Field","name":{"kind":"Name","value":"risk_notes"}},{"kind":"Field","name":{"kind":"Name","value":"severity"}},{"kind":"Field","name":{"kind":"Name","value":"likelihood"}},{"kind":"Field","name":{"kind":"Name","value":"touched"}},{"kind":"Field","name":{"kind":"Name","value":"tags"}},{"kind":"Field","name":{"kind":"Name","value":"precedents"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tags"}},{"kind":"Field","name":{"kind":"Name","value":"incident_id"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"title"}}]}}]}}]}}]}}]} as unknown as DocumentNode<FindChecklistsQuery, FindChecklistsQueryVariables>;
-export const FindChecklistDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"findChecklist"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ChecklistFilterType"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"checklist"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"owner_id"}},{"kind":"Field","name":{"kind":"Name","value":"date_created"}},{"kind":"Field","name":{"kind":"Name","value":"date_updated"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"about"}},{"kind":"Field","name":{"kind":"Name","value":"tags_goals"}},{"kind":"Field","name":{"kind":"Name","value":"tags_methods"}},{"kind":"Field","name":{"kind":"Name","value":"tags_other"}},{"kind":"Field","name":{"kind":"Name","value":"risks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"risk_status"}},{"kind":"Field","name":{"kind":"Name","value":"risk_notes"}},{"kind":"Field","name":{"kind":"Name","value":"severity"}},{"kind":"Field","name":{"kind":"Name","value":"likelihood"}},{"kind":"Field","name":{"kind":"Name","value":"touched"}},{"kind":"Field","name":{"kind":"Name","value":"tags"}},{"kind":"Field","name":{"kind":"Name","value":"precedents"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tags"}},{"kind":"Field","name":{"kind":"Name","value":"incident_id"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"title"}}]}}]}}]}}]}}]} as unknown as DocumentNode<FindChecklistQuery, FindChecklistQueryVariables>;
-export const UpsertChecklistDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"upsertChecklist"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ChecklistFilterType"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"checklist"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ChecklistInsertType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"upsertOneChecklist"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}},{"kind":"Argument","name":{"kind":"Name","value":"update"},"value":{"kind":"Variable","name":{"kind":"Name","value":"checklist"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"owner_id"}},{"kind":"Field","name":{"kind":"Name","value":"date_created"}},{"kind":"Field","name":{"kind":"Name","value":"date_updated"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"about"}},{"kind":"Field","name":{"kind":"Name","value":"tags_goals"}},{"kind":"Field","name":{"kind":"Name","value":"tags_methods"}},{"kind":"Field","name":{"kind":"Name","value":"tags_other"}},{"kind":"Field","name":{"kind":"Name","value":"risks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"risk_status"}},{"kind":"Field","name":{"kind":"Name","value":"risk_notes"}},{"kind":"Field","name":{"kind":"Name","value":"severity"}},{"kind":"Field","name":{"kind":"Name","value":"likelihood"}},{"kind":"Field","name":{"kind":"Name","value":"touched"}},{"kind":"Field","name":{"kind":"Name","value":"tags"}},{"kind":"Field","name":{"kind":"Name","value":"precedents"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tags"}},{"kind":"Field","name":{"kind":"Name","value":"incident_id"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"title"}}]}}]}}]}}]}}]} as unknown as DocumentNode<UpsertChecklistMutation, UpsertChecklistMutationVariables>;
-export const InsertChecklistDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"insertChecklist"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"checklist"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ChecklistInsertType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insertOneChecklist"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"checklist"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"owner_id"}},{"kind":"Field","name":{"kind":"Name","value":"date_created"}},{"kind":"Field","name":{"kind":"Name","value":"date_updated"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"about"}},{"kind":"Field","name":{"kind":"Name","value":"tags_goals"}},{"kind":"Field","name":{"kind":"Name","value":"tags_methods"}},{"kind":"Field","name":{"kind":"Name","value":"tags_other"}},{"kind":"Field","name":{"kind":"Name","value":"risks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"risk_status"}},{"kind":"Field","name":{"kind":"Name","value":"risk_notes"}},{"kind":"Field","name":{"kind":"Name","value":"severity"}},{"kind":"Field","name":{"kind":"Name","value":"likelihood"}},{"kind":"Field","name":{"kind":"Name","value":"touched"}},{"kind":"Field","name":{"kind":"Name","value":"tags"}},{"kind":"Field","name":{"kind":"Name","value":"precedents"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tags"}},{"kind":"Field","name":{"kind":"Name","value":"incident_id"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"title"}}]}}]}}]}}]}}]} as unknown as DocumentNode<InsertChecklistMutation, InsertChecklistMutationVariables>;
-export const DeleteOneChecklistDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteOneChecklist"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ChecklistFilterType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteOneChecklist"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<DeleteOneChecklistMutation, DeleteOneChecklistMutationVariables>;
 export const FindClassificationsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FindClassifications"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ClassificationFilterType"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"classifications"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"incidents"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"incident_id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"reports"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"report_number"}}]}},{"kind":"Field","name":{"kind":"Name","value":"notes"}},{"kind":"Field","name":{"kind":"Name","value":"namespace"}},{"kind":"Field","name":{"kind":"Name","value":"attributes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"short_name"}},{"kind":"Field","name":{"kind":"Name","value":"value_json"}}]}},{"kind":"Field","name":{"kind":"Name","value":"publish"}}]}}]}}]} as unknown as DocumentNode<FindClassificationsQuery, FindClassificationsQueryVariables>;
 export const UpsertClassificationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpsertClassification"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ClassificationFilterType"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"update"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ClassificationInsertType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"upsertOneClassification"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}},{"kind":"Argument","name":{"kind":"Name","value":"update"},"value":{"kind":"Variable","name":{"kind":"Name","value":"update"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"incidents"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"incident_id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"reports"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"report_number"}}]}},{"kind":"Field","name":{"kind":"Name","value":"notes"}},{"kind":"Field","name":{"kind":"Name","value":"namespace"}},{"kind":"Field","name":{"kind":"Name","value":"attributes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"short_name"}},{"kind":"Field","name":{"kind":"Name","value":"value_json"}}]}},{"kind":"Field","name":{"kind":"Name","value":"publish"}}]}}]}}]} as unknown as DocumentNode<UpsertClassificationMutation, UpsertClassificationMutationVariables>;
 export const InsertDuplicateDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"InsertDuplicate"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"duplicate"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DuplicateInsertType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insertOneDuplicate"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"duplicate"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"duplicate_incident_number"}},{"kind":"Field","name":{"kind":"Name","value":"true_incident_number"}}]}}]}}]} as unknown as DocumentNode<InsertDuplicateMutation, InsertDuplicateMutationVariables>;
@@ -3680,6 +3476,7 @@ export const DeleteSubscriptionsDocument = {"kind":"Document","definitions":[{"k
 export const DeleteSubscriptionDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteSubscription"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"SubscriptionFilterType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteOneSubscription"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}}]}}]}}]} as unknown as DocumentNode<DeleteSubscriptionMutation, DeleteSubscriptionMutationVariables>;
 export const FindUserSubscriptionsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FindUserSubscriptions"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"SubscriptionFilterType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"subscriptions"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"incident_id"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"incident_id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}}]}},{"kind":"Field","name":{"kind":"Name","value":"entityId"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"entity_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}},{"kind":"Field","name":{"kind":"Name","value":"userId"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}}]}},{"kind":"Field","name":{"kind":"Name","value":"type"}}]}}]}}]} as unknown as DocumentNode<FindUserSubscriptionsQuery, FindUserSubscriptionsQueryVariables>;
 export const FindUsersDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FindUsers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"users"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"roles"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"first_name"}},{"kind":"Field","name":{"kind":"Name","value":"last_name"}},{"kind":"Field","name":{"kind":"Name","value":"api_access_blocked"}},{"kind":"Field","name":{"kind":"Name","value":"api_access_blocked_at"}},{"kind":"Field","name":{"kind":"Name","value":"api_access_blocked_reason"}}]}}]}}]} as unknown as DocumentNode<FindUsersQuery, FindUsersQueryVariables>;
+export const FindUserNamesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FindUserNames"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UserFilterType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"users"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"first_name"}},{"kind":"Field","name":{"kind":"Name","value":"last_name"}}]}}]}}]} as unknown as DocumentNode<FindUserNamesQuery, FindUserNamesQueryVariables>;
 export const FindUsersAdminDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FindUsersAdmin"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"users"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"roles"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"first_name"}},{"kind":"Field","name":{"kind":"Name","value":"last_name"}},{"kind":"Field","name":{"kind":"Name","value":"api_access_blocked"}},{"kind":"Field","name":{"kind":"Name","value":"api_access_blocked_at"}},{"kind":"Field","name":{"kind":"Name","value":"api_access_blocked_reason"}},{"kind":"Field","name":{"kind":"Name","value":"adminData"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"disabled"}},{"kind":"Field","name":{"kind":"Name","value":"creationDate"}},{"kind":"Field","name":{"kind":"Name","value":"lastAuthenticationDate"}}]}}]}}]}}]} as unknown as DocumentNode<FindUsersAdminQuery, FindUsersAdminQueryVariables>;
 export const FindUserDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FindUser"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UserFilterType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"roles"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"first_name"}},{"kind":"Field","name":{"kind":"Name","value":"last_name"}},{"kind":"Field","name":{"kind":"Name","value":"api_access_blocked"}},{"kind":"Field","name":{"kind":"Name","value":"api_access_blocked_at"}},{"kind":"Field","name":{"kind":"Name","value":"api_access_blocked_reason"}},{"kind":"Field","name":{"kind":"Name","value":"api_token"}},{"kind":"Field","name":{"kind":"Name","value":"api_token_request_count"}},{"kind":"Field","name":{"kind":"Name","value":"api_token_last_used_at"}},{"kind":"Field","name":{"kind":"Name","value":"api_token_regenerated_at"}},{"kind":"Field","name":{"kind":"Name","value":"adminData"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"disabled"}},{"kind":"Field","name":{"kind":"Name","value":"creationDate"}},{"kind":"Field","name":{"kind":"Name","value":"lastAuthenticationDate"}}]}}]}}]}}]} as unknown as DocumentNode<FindUserQuery, FindUserQueryVariables>;
 export const FindUsersByRoleDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FindUsersByRole"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"role"}},"type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"users"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"roles"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"IN"},"value":{"kind":"Variable","name":{"kind":"Name","value":"role"}}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"roles"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"first_name"}},{"kind":"Field","name":{"kind":"Name","value":"last_name"}}]}}]}}]} as unknown as DocumentNode<FindUsersByRoleQuery, FindUsersByRoleQueryVariables>;

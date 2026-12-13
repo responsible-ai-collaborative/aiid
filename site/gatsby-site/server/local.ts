@@ -92,12 +92,6 @@ import {
 } from './fields/incidentsHistory';
 
 import {
-    queryFields as checklistsQueryFields,
-    mutationFields as checklistsMutationFields,
-    permissions as checklistsPermissions
-} from './fields/checklists';
-
-import {
     queryFields as entityDuplicatesQueryFields,
     permissions as entityDuplicatesPermissions
 } from './fields/entityDuplicates';
@@ -131,7 +125,6 @@ export const getSchema = () => {
             ...notificationsQueryFields,
             ...reportsHistoryQueryFields,
             ...incidentsHistoryQueryFields,
-            ...checklistsQueryFields,
             ...entityDuplicatesQueryFields,
             ...apiUsageQueryFields,
         }
@@ -151,7 +144,6 @@ export const getSchema = () => {
             ...candidatesMutationFields,
             ...subscriptionsMutationFields,
             ...duplicatesMutationFields,
-            ...checklistsMutationFields,
         }
     });
 
@@ -193,7 +185,6 @@ export const getSchema = () => {
                 ...notificationsPermissions.Query,
                 ...reportsHistoryPermissions.Query,
                 ...incidentsHistoryPermissions.Query,
-                ...checklistsPermissions.Query,
                 ...entityDuplicatesPermissions.Query,
                 ...apiUsagePermissions.Query,
             },
@@ -210,7 +201,6 @@ export const getSchema = () => {
                 ...candidatesPermissions.Mutation,
                 ...subscriptionsPermissions.Mutation,
                 ...duplicatesPermissions.Mutation,
-                ...checklistsPermissions.Mutation
             },
         },
         {

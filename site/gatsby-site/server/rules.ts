@@ -1,13 +1,12 @@
 import { rule } from "graphql-shield";
 import { SelectionSetNode } from "graphql";
-import { Context, DBChecklist, DBSubscription, DBUser } from "./interfaces";
+import { Context, DBSubscription, DBUser } from "./interfaces";
 import { getMongoDbFilter } from "graphql-to-mongodb";
 import { SubscriptionType } from "./types/subscription";
 import { getSimplifiedType } from "./utils";
 import { GraphQLFilter } from "graphql-to-mongodb/lib/src/mongoDbFilter";
 import { UserType } from "./types/user";
 import config, { Config } from "./config";
-import { ChecklistType } from "./types/checklist";
 
 export const isRole = (role: string) => rule()(
     async (parent, args, context: Context, info) => {
@@ -286,6 +285,44 @@ const mentionsApiAccessField = (node: unknown): boolean => {
  * {EQ: true}}) { userId }` — or order the list by it. Composed with `or(isRole
  * ('admin'), ...)` in `server/fields/users.ts`, so admins are unaffected.
  */
+/**
+ * Passes when a `user`/`users` query names the accounts it returns, i.e. its filter
+ * is exactly `{ userId: { EQ: id } }` or `{ userId: { IN: [ids] } }`. Pages look up
+ * the accounts they show this way, such as the editors on a history page. Any
+ * other filter, or none, lists accounts, which is for editors and admins
+ * (SEE: server/fields/users.ts).
+ */
+export const filtersOnlyByUserIds = () => rule()(
+    async (parent, args) => {
+
+        const isObject = (value: unknown): value is Record<string, unknown> =>
+            !!value && typeof value === 'object' && !Array.isArray(value);
+
+        const { filter } = args;
+
+        if (!isObject(filter) || Object.keys(filter).length !== 1 || !isObject(filter.userId)) {
+
+            return new Error('not authorized');
+        }
+
+        const { userId } = filter;
+
+        const [operator, ...others] = Object.keys(userId);
+
+        if (others.length === 0 && operator === 'EQ' && typeof userId.EQ === 'string') {
+
+            return true;
+        }
+
+        if (others.length === 0 && operator === 'IN' && Array.isArray(userId.IN)) {
+
+            return true;
+        }
+
+        return new Error('not authorized');
+    },
+);
+
 export const notFiltersByApiAccessFields = () => rule()(
     async (parent, args, context: Context, info) => {
 
@@ -341,26 +378,5 @@ export const canEditProtectedUserFields = () => rule()(
         }
 
         return new Error('not authorized')
-    },
-)
-
-export const isChecklistsOwner = () => rule()(
-    async (parent, args, context: Context, info) => {
-
-        const collection = context.client.db('aiidprod').collection('checklists');
-        const simpleType = getSimplifiedType(ChecklistType);
-        const filter = getMongoDbFilter(simpleType, args.filter as GraphQLFilter);
-        const checklists = await collection.find<DBChecklist>(filter).toArray();
-
-        const { user } = context;
-
-        const meetsOwnership = checklists.every(c => c.owner_id === user?.id);
-
-        if (!meetsOwnership) {
-
-            return new Error('not authorized');
-        }
-
-        return true;
     },
 )

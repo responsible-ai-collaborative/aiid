@@ -161,8 +161,8 @@ users: {
 ### Authorization Rules
 GraphQL-level authorization using `graphql-shield`:
 - **Role checks**: `isRole('admin')`, `isRole('subscriber')`
-- **Ownership**: `isSelf()`, `isSubscriptionOwner()`, `isChecklistsOwner()`
-- **Special**: `notQueriesAdminData()`, `hasHeaderSecret()`
+- **Ownership**: `isSelf()`, `isSubscriptionOwner()`
+- **Special**: `notQueriesAdminData()`, `filtersOnlyByUserIds()`, `hasHeaderSecret()`
 
 ## Session Management
 

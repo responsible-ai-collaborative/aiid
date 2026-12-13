@@ -56,12 +56,12 @@ describe(`Users`, () => {
         expect(response.body.errors[0].extensions.code).toBe(API_LOGIN_REQUIRED);
     });
 
-    it(`Should allow any logged-in user to query users' public data`, async () => {
+    it(`Should allow any logged-in user to look up accounts' public data by id`, async () => {
 
         const mutationData = {
             query: `
                 query {
-                    users {
+                    users(filter: { userId: { IN: ["user1", "user2"] } }) {
                         userId
                         roles
                     }
@@ -245,6 +245,96 @@ describe(`Users`, () => {
                     },
                 ],
             }
+        });
+    });
+
+    describe(`Listing accounts`, () => {
+
+        const seedAccounts = () => seedFixture({
+            customData: {
+                users: [
+                    { userId: 'subscriber1', roles: ['subscriber'], first_name: 'Sam', last_name: 'Subscriber' },
+                    { userId: 'editor1', roles: ['incident_editor'], first_name: 'Eda', last_name: 'Editor' },
+                    { userId: 'admin1', roles: ['admin'], first_name: 'Ada', last_name: 'Admin' },
+                ],
+            },
+        });
+
+        const listQuery = `query { users { userId first_name } }`;
+
+        it(`Should refuse a list of every account to a user without an editor role`, async () => {
+
+            await seedAccounts();
+
+            mockSession('subscriber1');
+
+            const response = await makeRequest(url, { query: listQuery });
+
+            expect(response.body.data.users).toBeNull();
+            expect(response.body.errors[0].message).toBe('not authorized');
+        });
+
+        it.each(['editor1', 'admin1'])(`Should give %s a list of every account`, async (userId) => {
+
+            await seedAccounts();
+
+            mockSession(userId);
+
+            const response = await makeRequest(url, { query: listQuery });
+
+            expect(response.body.errors).toBeUndefined();
+            expect(response.body.data.users.map((user: { userId: string }) => user.userId).sort()).toEqual(['admin1', 'editor1', 'subscriber1']);
+        });
+
+        it(`Should let a user without an editor role look up one account by id`, async () => {
+
+            await seedAccounts();
+
+            mockSession('subscriber1');
+
+            const response = await makeRequest(url, {
+                query: `query { user(filter: { userId: { EQ: "editor1" } }) { userId first_name last_name } }`,
+            });
+
+            expect(response.body.errors).toBeUndefined();
+            expect(response.body.data.user).toEqual({ userId: 'editor1', first_name: 'Eda', last_name: 'Editor' });
+        });
+
+        it.each([
+            ['no filter on the single-account query', `user { userId }`],
+            ['a filter on another field', `users(filter: { first_name: { EQ: "Eda" } }) { userId }`],
+            ['a filter that excludes ids', `user(filter: { userId: { NIN: ["subscriber1"] } }) { userId }`],
+            ['a range of ids', `users(filter: { userId: { GT: "" } }) { userId }`],
+            ['ids combined with another condition', `users(filter: { userId: { IN: ["editor1"] }, first_name: { NE: "" } }) { userId }`],
+            ['ids inside OR', `users(filter: { OR: [{ userId: { IN: ["editor1"] } }, { first_name: { NE: "" } }] }) { userId }`],
+            ['two operators on ids', `users(filter: { userId: { IN: ["editor1"], NE: "x" } }) { userId }`],
+        ])(`Should refuse %s to a user without an editor role`, async (_, field) => {
+
+            await seedAccounts();
+
+            mockSession('subscriber1');
+
+            const response = await makeRequest(url, { query: `query { ${field} }` });
+
+            expect(response.body.errors?.[0]?.message).toBe('not authorized');
+        });
+
+        it(`Should check each field of a request on its own`, async () => {
+
+            await seedAccounts();
+
+            mockSession('subscriber1');
+
+            const response = await makeRequest(url, {
+                query: `query {
+                    named: users(filter: { userId: { IN: ["editor1"] } }) { userId }
+                    all: users { userId }
+                }`,
+            });
+
+            expect(response.body.data.named).toEqual([{ userId: 'editor1' }]);
+            expect(response.body.data.all).toBeNull();
+            expect(response.body.errors[0].path).toEqual(['all']);
         });
     });
 });

@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { NumberParam, useQueryParam, withDefault } from 'use-query-params';
 import { FIND_INCIDENT_HISTORY, UPDATE_INCIDENT } from '../../graphql/incidents';
-import { FIND_USERS } from '../../graphql/users';
+import { FIND_USER_NAMES } from '../../graphql/users';
 import { FIND_ENTITIES } from '../../graphql/entities';
 import { FIND_CLASSIFICATION } from '../../graphql/classifications';
 import { useMutation, useQuery } from '@apollo/client/react/hooks';
@@ -43,8 +43,6 @@ function IncidentHistoryPage(props) {
 
   const [incidentClassifications, setIncidentClassifications] = useState([]);
 
-  const { data: usersData, loading: loadingUsers } = useQuery(FIND_USERS, { skip: !hasApiAccess });
-
   const { data: entitiesData, loading: loadingEntities } = useQuery(FIND_ENTITIES, {
     skip: !hasApiAccess,
     fetchPolicy: 'network-only',
@@ -64,6 +62,20 @@ function IncidentHistoryPage(props) {
         incident_id: { EQ: incidentId },
       },
     },
+  });
+
+  // The accounts whose names the versions show: who made each one, and its editors.
+  const userIds = useMemo(() => {
+    const versions = incidentHistoryData?.history_incidents || [];
+
+    const ids = versions.flatMap((version) => [version.modifiedBy, ...(version.editors || [])]);
+
+    return [...new Set(ids.filter(Boolean))];
+  }, [incidentHistoryData]);
+
+  const { data: usersData, loading: loadingUsers } = useQuery(FIND_USER_NAMES, {
+    skip: !hasApiAccess || userIds.length === 0,
+    variables: { filter: { userId: { IN: userIds } } },
   });
 
   const { data: classificationsData, loading: loadingIncidentClassifications } = useQuery(

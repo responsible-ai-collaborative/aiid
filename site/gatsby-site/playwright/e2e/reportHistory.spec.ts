@@ -98,6 +98,34 @@ test.describe('Report History', () => {
     await expect(page).toHaveURL('/cite/1/');
   });
 
+  test('Should show a user without the editor role who made each version', async ({ page, login }) => {
+
+    await init();
+
+    const { data: { history_reports } } = await query({
+      query: gql`
+        {
+          history_reports(filter: { report_number: { EQ: 1 } }, sort: {date_modified: DESC}) {
+            modifiedBy
+          }
+        }
+      `
+    });
+
+    await login({ customData: { roles: ['subscriber'] } });
+
+    await page.goto(url);
+
+    for (let index = 0; index < history_reports.length; index++) {
+      await expect(page.locator('[data-cy="history-row"]').nth(index)).toContainText(
+        `Modified by: ${history_reports[index].modifiedBy === '6737a6e881955aa4905ccb04' ? 'Test User' : 'John Doe'}`
+      );
+    }
+
+    // Restores the seeded roles for the tests that follow.
+    await init();
+  });
+
   test('Should not be able to restore a version if the user does not have the right permissions', async ({ page, login }) => {
     // A logged-in account without the editor role: a logged-out visitor is
     // shown the login notice instead of the history. SEE: server/apiAccess.ts

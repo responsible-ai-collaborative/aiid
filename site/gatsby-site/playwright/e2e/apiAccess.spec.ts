@@ -215,12 +215,6 @@ test.describe('API access requires a login', () => {
     }).toPass();
   });
 
-  test('a checklist opened by id shows the reason rather than spinning', async ({ page }) => {
-    await page.goto('/apps/checklists/?id=fakeChecklist1');
-
-    await expect(page.locator(NOTICE)).toBeVisible();
-  });
-
   test('the admin page tells a logged-out visitor to log in, not that they lack a role', async ({
     page,
   }) => {
