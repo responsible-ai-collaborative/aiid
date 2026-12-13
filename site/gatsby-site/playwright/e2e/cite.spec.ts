@@ -1,4 +1,4 @@
-import { query, test, fillAutoComplete, mockAlgolia } from '../utils';
+import { expectPageToLoad, query, test, fillAutoComplete, mockAlgolia } from '../utils';
 import { format } from 'date-fns';
 import { gql } from '@apollo/client';
 import { expect } from '@playwright/test';
@@ -35,7 +35,7 @@ test.describe('Cite pages', () => {
     });
 
     test('Successfully loads', async ({ page }) => {
-        await page.goto(url);
+        await expectPageToLoad(page, url, page.getByRole('heading', { level: 1, name: /^Incident 3: / }));
     });
 
     test('Should show an edit link to users with the appropriate role', async ({ page, login }) => {

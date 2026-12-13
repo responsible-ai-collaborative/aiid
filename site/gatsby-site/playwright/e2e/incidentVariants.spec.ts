@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { getVariantStatus, getVariantStatusText, isCompleteReport, VARIANT_STATUS } from '../../src/utils/variants';
-import { query, test } from '../utils';
+import { expectPageToLoad, query, test } from '../utils';
 import gql from 'graphql-tag';
 import { init } from '../memory-mongo';
 
@@ -44,7 +44,7 @@ test.describe('Variants pages', () => {
     const url = `/cite/${incidentId}`;
 
     test('Successfully loads', async ({ page }) => {
-        await page.goto(url);
+        await expectPageToLoad(page, url, page.getByRole('heading', { name: 'Variants', exact: true }));
     });
 
     test('Should display Variant list', async ({ page }) => {
