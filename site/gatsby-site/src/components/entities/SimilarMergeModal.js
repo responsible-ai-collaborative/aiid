@@ -13,7 +13,7 @@ export default function SimilarMergeModal({
   secondaryId,
   onMergeComplete,
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation('entities');
 
   const addToast = useToastContext();
 
@@ -95,7 +95,7 @@ export default function SimilarMergeModal({
   return (
     <Modal show={show} onClose={onClose}>
       <Modal.Header>
-        <Trans>Merge Duplicate Entities</Trans>
+        <Trans ns="entities">Merge Duplicate Entities</Trans>
       </Modal.Header>
       <Modal.Body>
         {loadingEntities ? (
@@ -104,7 +104,7 @@ export default function SimilarMergeModal({
           <>
             <div className="mb-4">
               <p className="text-sm text-gray-600 mb-0 mt-0">
-                <Trans>Select which entity to keep:</Trans>
+                <Trans ns="entities">Select which entity to keep:</Trans>
               </p>
             </div>
             <div className="grid grid-cols-2 gap-4 mb-4">
@@ -163,9 +163,9 @@ export default function SimilarMergeModal({
             </div>
             <div className="mt-4">
               <p className="font-medium text-red-600 mb-2">
-                <Trans>
-                  Warning: This will delete entity &ldquo;{deletedEntityName}&rdquo; and update all
-                  references to use &ldquo;{keptEntityName}&rdquo;.
+                <Trans ns="entities">
+                  Warning: This will delete entity &ldquo;{{ deleted: deletedEntityName }}&rdquo;
+                  and update all references to use &ldquo;{{ kept: keptEntityName }}&rdquo;.
                 </Trans>
               </p>
             </div>
@@ -174,10 +174,10 @@ export default function SimilarMergeModal({
       </Modal.Body>
       <Modal.Footer>
         <Button color="gray" onClick={onClose}>
-          <Trans>Cancel</Trans>
+          <Trans ns="entities">Cancel</Trans>
         </Button>
         <Button onClick={handleMergeClick} disabled={merging}>
-          {merging ? <Spinner size="sm" /> : <Trans>Merge</Trans>}
+          {merging ? <Spinner size="sm" /> : <Trans ns="entities">Merge</Trans>}
         </Button>
       </Modal.Footer>
     </Modal>
