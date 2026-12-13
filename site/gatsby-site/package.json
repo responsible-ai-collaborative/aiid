@@ -144,7 +144,7 @@
     "format": "prettier --write \"{src,page-creators,pages,constants}/**/*.{js,jsx,css,json}\"",
     "lint": "eslint --fix \"{src,page-creators,pages,constants}/**/*.{js,jsx}\"",
     "serve": "netlify dev --target-port 9000 --port 8000 -d public --offline",
-    "test:e2e": "npx playwright test playwright/e2e-full --ui",
+    "test:e2e": "npx playwright test playwright/e2e --ui",
     "test:e2e:ci": "DEBUG=pw:webserver npx playwright test $TEST_FOLDER --shard=$SHARD_INDEX/$SHARD_TOTAL",
     "test:api": "NODE_OPTIONS=--experimental-vm-modules jest --setupFiles dotenv/config --runInBand --forceExit",
     "test:api:ci": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand --forceExit",
