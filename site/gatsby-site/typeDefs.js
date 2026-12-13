@@ -136,24 +136,6 @@ const typeDefs = `
         attributes: [mongodbAiidprodClassificationsAttribute]
         publish: Boolean
         notes: String
-        fields: mongodbAiidprodClassificationsFields
-    }
-
-    type mongodbAiidprodClassificationsFields {
-        geocode: mongodbAiidprodClassificationsFieldsGeocode
-    }
-
-    type mongodbAiidprodClassificationsFieldsGeocode {
-        geometry: mongodbAiidprodClassificationsFieldsGeocodeGeometry
-    }
-
-    type mongodbAiidprodClassificationsFieldsGeocodeGeometry {
-        location: mongodbAiidprodClassificationsFieldsGeocodeGeometryLocation
-    }
-
-    type mongodbAiidprodClassificationsFieldsGeocodeGeometryLocation {
-        lat: Float
-        lng: Float
     }
 
     type completeFrom {
