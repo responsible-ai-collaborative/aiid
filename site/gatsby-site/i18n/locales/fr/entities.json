@@ -12,7 +12,7 @@
     "{{count}} Entity": "{{count}} Entité",
     "{{count}} Entity_plural": "{{count}} Entités",
     "As Deployer and Developer": "En tant que Déployeur et Développeur",
-    "As Deployer": "En tant que ",
+    "As Deployer": "En tant que Déployeur",
     "As Developer": "En tant que Développeur",
     "Harmed By": "Affecté par",
     "Related Entities": "Entités associées",
@@ -54,7 +54,6 @@
     "Select primary entity": "Sélectionnez l'entité primaire",
     "Select secondary entity": "Sélectionnez l'entité secondaire",
     "Merged successfully": "Fusion réussie",
-    "Are you sure you want to merge entity \"{{deleted}}\" into \"{{kept}}? \n\n This operation is not reversible.": "Êtes-vous sûr de vouloir fusionner l'entité \"{{deleted}}\" dans \"{{kept}}? \n\n Cette opération est irréversible.",
     "Entity Merge Tool": "Outil de fusion d'entités",
     "Potential Duplicate Entities": "Entités potentiellement dupliquées",
     "This list shows potentially duplicate entities based on name similarity. Higher percentages indicate stronger likelihood of being the same entity.": "Cette liste montre des entités potentiellement dupliquées basées sur la similarité des noms. Des pourcentages plus élevés indiquent une plus grande probabilité qu'il s'agisse de la même entité.",
@@ -63,5 +62,8 @@
     "Entity Pairs to Review": "Paires d'entités à examiner",
     "Review these potential matches and merge entities that represent the same organization or individual.": "Examinez ces correspondances potentielles et fusionnez les entités qui représentent la même organisation ou personne.",
     "No matching entities found at current threshold": "Aucune entité correspondante trouvée au seuil actuel",
-    "Load more": "Charger plus"
+    "Load more": "Charger plus",
+    "As Implicated system": "En tant que système impliqué",
+    "Actions": "Actions",
+    "Error loading similar entities": "Erreur lors du chargement des entités similaires"
 }

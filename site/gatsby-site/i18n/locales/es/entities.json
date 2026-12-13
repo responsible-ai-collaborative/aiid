@@ -54,7 +54,6 @@
     "Select primary entity": "Seleccione entidad primaria",
     "Select secondary entity": "Seleccione entidad secundaria",
     "Merged successfully": "Fusionado con éxito",
-    "Are you sure you want to merge entity \"{{deleted}}\" into \"{{kept}}? \n\n This operation is not reversible.": "¿Está seguro de que desea fusionar la entidad \"{{deleted}}\" en \"{{kept}}? \n\n Esta operación no es reversible.",
     "Entity Merge Tool": "Herramienta de fusión de entidades",
     "Potential Duplicate Entities": "Entidades duplicadas potenciales",
     "This list shows potentially duplicate entities based on name similarity. Higher percentages indicate stronger likelihood of being the same entity.": "Esta lista muestra entidades potencialmente duplicadas basadas en la similitud de nombres. Porcentajes más altos indican una mayor probabilidad de que sean la misma entidad.",
@@ -63,5 +62,8 @@
     "Entity Pairs to Review": "Pares de entidades para revisar",
     "Review these potential matches and merge entities that represent the same organization or individual.": "Revise estas coincidencias potenciales y fusione las entidades que representan a la misma organización o individuo.",
     "No matching entities found at current threshold": "No se encontraron entidades coincidentes con el umbral actual",
-    "Load more": "Cargar más"
+    "Load more": "Cargar más",
+    "As Implicated system": "Como sistema implicado",
+    "Actions": "Acciones",
+    "Error loading similar entities": "Error al cargar entidades similares"
 }

@@ -62,5 +62,8 @@
     "Entity Pairs to Review": "レビュー対象のエンティティペア",
     "Review these potential matches and merge entities that represent the same organization or individual.": "これらの潜在的な一致を確認し、同じ組織または個人を表すエンティティをマージしてください。",
     "No matching entities found at current threshold": "現在の閾値では一致するエンティティが見つかりません",
-    "Load more": "さらに読み込む"
+    "Load more": "さらに読み込む",
+    "As Implicated system": "関与したシステムとして関係",
+    "Actions": "アクション",
+    "Error loading similar entities": "類似する組織の読み込み中にエラーが発生しました"
 }

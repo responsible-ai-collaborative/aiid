@@ -73,5 +73,9 @@
     "Are you sure you want to restore this submission to the review queue?": "この投稿をレビューキューに復元してもよろしいですか？",
     "Are you sure you want to restore these submissions to the review queue?": "これらの投稿をレビューキューに復元してもよろしいですか？",
     "Successfully restored {{count}} submission": "{{count}}件の投稿を復元しました",
-    "Successfully restored {{count}} submissions": "{{count}}件の投稿を復元しました"
+    "Successfully restored {{count}} submissions": "{{count}}件の投稿を復元しました",
+    "Saving changes...": "変更を保存中...",
+    "Sure you want to promote this Submission and link it to Incident {{ incident_id }}?": "この投稿を昇格させ、インシデント {{ incident_id }} にリンクしてもよろしいですか？",
+    "Dates": "日付",
+    "Error deleting quick added incident: {{message}}": "クイック追加したインシデントの削除中にエラーが発生しました: {{message}}"
 }
