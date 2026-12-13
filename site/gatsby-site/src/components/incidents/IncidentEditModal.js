@@ -85,7 +85,7 @@ export default function IncidentEditModal({ show, onClose, incidentId }) {
 
   const updateErrorToast = ({ incidentId, error }) => ({
     message: t('Error updating incident {{incident}}. \n {{message}}', {
-      incidentId,
+      incident: incidentId,
       message: error.message,
     }),
     severity: SEVERITY.danger,

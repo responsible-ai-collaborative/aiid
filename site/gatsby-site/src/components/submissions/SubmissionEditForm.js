@@ -498,7 +498,9 @@ const SubmissionEditForm = ({ handleSubmit, saving, setSaving, userLoading, user
               >
                 <FontAwesomeIcon className="mr-2" icon={faCheck} />
                 {values.incident_ids.length > 1 ? (
-                  <Trans ns="submitted">Add to incidents {values.incident_ids.join(', ')}</Trans>
+                  <Trans ns="submitted">
+                    Add to incidents {{ id: values.incident_ids.join(', ') }}
+                  </Trans>
                 ) : (
                   <Trans ns="submitted" id={values.incident_ids[0]}>
                     Add to incident {{ id: values.incident_ids[0] }}

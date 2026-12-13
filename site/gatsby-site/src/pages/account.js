@@ -59,7 +59,7 @@ export const Head = (props) => {
     <HeadContent
       path={props.location.pathname}
       metaTitle={t('Account Details')}
-      metaDescription={t('Account Deails')}
+      metaDescription={t('Account Details')}
     />
   );
 };
