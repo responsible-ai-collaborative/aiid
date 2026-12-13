@@ -2,18 +2,6 @@ const { default: slugify } = require('slugify');
 
 const isArray = require('lodash/isArray');
 
-const idHash = {};
-
-const getName = (entities, id) => {
-  if (!idHash[id]) {
-    const entity = entities.find((entity) => entity.entity_id == id);
-
-    idHash[id] = entity ? entity.name : id;
-  }
-
-  return idHash[id];
-};
-
 const getEntityId = (name) => {
   return slugify(name, { lower: true });
 };
@@ -33,7 +21,18 @@ module.exports.incidentEntityIds = (incident) => [
 ];
 
 module.exports.computeEntities = ({ incidents, entities, responses }) => {
+  // Runs at build time and, for /entities, in the browser (SEE: src/templates/entities.js), so it
+  // avoids scanning every incident for every entity.
   const entitiesHash = {};
+
+  const names = new Map();
+
+  // `entities` and an incident's `reports` can be missing while a page loads its data
+  for (const entity of entities || []) {
+    if (!names.has(entity.entity_id)) names.set(entity.entity_id, entity.name);
+  }
+
+  const getName = (id) => (names.has(id) ? names.get(id) : id);
 
   const entityFields = [
     {
@@ -63,16 +62,18 @@ module.exports.computeEntities = ({ incidents, entities, responses }) => {
   for (const incident of incidents) {
     const { incident_id, reports } = incident;
 
-    const incidentResponses = responses.filter((response) => {
-      return reports.some((report) => report.report_number === response.report_number);
-    });
+    const reportNumbers = new Set((reports || []).map((report) => report.report_number));
+
+    const incidentResponses = responses.filter((response) =>
+      reportNumbers.has(response.report_number)
+    );
 
     for (const field of entityFields) {
       const ids = incident[field.property];
 
       if (!ids) continue;
       for (const id of ids) {
-        const name = getName(entities, id);
+        const name = getName(id);
 
         if (!entitiesHash[id]) {
           entitiesHash[id] = {
@@ -130,47 +131,69 @@ module.exports.computeEntities = ({ incidents, entities, responses }) => {
     }
   }
 
+  const entityProperties = entityFields.map((field) => field.property);
+
+  const incidentsOf = incidentsByEntity(incidents, entityProperties);
+
   for (const id in entitiesHash) {
-    entitiesHash[id].relatedEntities = incidents
-      .filter((incident) => entityFields.some((field) => incident[field.property].includes(id)))
-      .reduce((related, incident) => {
-        for (const field of entityFields) {
-          const ids = incident[field.property];
+    const entity = entitiesHash[id];
 
-          if (!ids) continue;
-          for (const relatedId of ids) {
-            if (relatedId !== id && !related.some((r) => r == relatedId)) {
-              related.push(relatedId);
-            }
-          }
-        }
+    // Every entity of the incidents this one is in
+    entity.relatedEntities = entityIdsIn(incidentsOf.get(id) || [], entityProperties, id);
 
-        return related;
-      }, []);
+    // The harmed parties of the incidents this one is in as deployer, developer or system
+    const harming = new Set([
+      ...entity.incidentsAsBoth,
+      ...entity.incidentsAsDeployer,
+      ...entity.incidentsAsDeveloper,
+      ...entity.incidentsImplicatedSystems,
+    ]);
 
-    entitiesHash[id].harmedEntities = incidents
-      .filter((incident) =>
-        [
-          ...entitiesHash[id].incidentsAsBoth,
-          ...entitiesHash[id].incidentsAsDeployer,
-          ...entitiesHash[id].incidentsAsDeveloper,
-          ...entitiesHash[id].incidentsImplicatedSystems,
-        ].includes(incident.incident_id)
-      )
-      .reduce((harmed, incident) => {
-        for (const property of harmedProperties) {
-          for (const harmedId of incident[property]) {
-            if (harmedId !== id && !harmed.some((r) => r == harmedId)) {
-              harmed.push(harmedId);
-            }
-          }
-        }
-
-        return harmed;
-      }, []);
+    entity.harmedEntities = entityIdsIn(
+      (incidentsOf.get(id) || []).filter((incident) => harming.has(incident.incident_id)),
+      harmedProperties,
+      id
+    );
   }
 
   return Object.values(entitiesHash);
+};
+
+// Helpers for computeEntities
+
+// Each entity's incidents, in the order of `incidents`
+const incidentsByEntity = (incidents, properties) => {
+  const byEntity = new Map();
+
+  for (const incident of incidents) {
+    for (const property of properties) {
+      for (const id of incident[property] || []) {
+        if (!byEntity.has(id)) byEntity.set(id, []);
+
+        const entityIncidents = byEntity.get(id);
+
+        if (entityIncidents[entityIncidents.length - 1] !== incident)
+          entityIncidents.push(incident);
+      }
+    }
+  }
+
+  return byEntity;
+};
+
+// The ids in `properties` of `incidents`, in order, without duplicates or `id`
+const entityIdsIn = (incidents, properties, id) => {
+  const ids = new Set();
+
+  for (const incident of incidents) {
+    for (const property of properties) {
+      for (const otherId of incident[property] || []) {
+        if (otherId !== id) ids.add(otherId);
+      }
+    }
+  }
+
+  return [...ids];
 };
 
 module.exports.makeIncidentsHash = (incidents) =>

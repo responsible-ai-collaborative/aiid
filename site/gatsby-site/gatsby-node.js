@@ -34,7 +34,11 @@ const createDocPages = require('./page-creators/createDocPages');
 
 const createMissingTranslationsPage = require('./page-creators/createMissingTranslationsPage');
 
+const createIncidentsTableData = require('./page-creators/createIncidentsTableData');
+
 const { MongoClient } = require('mongodb');
+
+const { taxonomyChartCounts } = require('./src/utils/taxonomyCharts');
 
 const { getLanguages } = require('./i18n');
 
@@ -126,6 +130,7 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     createEntitiesPages,
     createReportPages,
     createDocPages,
+    createIncidentsTableData,
   ]) {
     if (!(process.env.SKIP_PAGE_CREATOR || '').split(',').includes(pageCreator.name)) {
       reporter.info(`Page creation: ${pageCreator.name}`);
@@ -288,6 +293,21 @@ exports.createSchemaCustomization = ({ actions }) => {
 
 exports.createResolvers = ({ createResolvers }) => {
   const resolvers = {
+    Query: {
+      // Counts for the charts on /taxonomies, so the page gets these instead of every
+      // classification (SEE: src/utils/taxonomyCharts.js)
+      taxonomyChartCounts: {
+        type: 'JSON',
+        args: { namespace: 'String!', axes: '[String!]!' },
+        async resolve(source, { namespace, axes }, context) {
+          const { entries } = await context.nodeModel.findAll({
+            type: 'mongodbAiidprodClassifications',
+          });
+
+          return taxonomyChartCounts({ classifications: Array.from(entries), namespace, axes });
+        },
+      },
+    },
     mongodbAiidprodIncidents: {
       Alleged_deployer_of_AI_system: {
         type: '[String]',

@@ -1,6 +1,7 @@
-import { getClassificationValue } from 'utils/classifications';
+// CommonJS, so the build can use it too (SEE: taxonomyCharts.js)
+const { getClassificationValue } = require('./classificationValue');
 
-export function isAiHarm(classication) {
+function isAiHarm(classication) {
   // Incidents meeting CSET’s definition for AI harm:
   //
   //   3.5 AI Harm Level =  AI tangible harm event | AI tangible harm near-miss | AI tangible harm issue
@@ -23,3 +24,5 @@ export function isAiHarm(classication) {
 
   return tangibleHarm || intangibleHarm;
 }
+
+module.exports = { isAiHarm };

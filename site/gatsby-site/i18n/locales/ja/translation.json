@@ -623,6 +623,7 @@
   "First request": "最初のリクエスト",
   "Last request": "最後のリクエスト",
   "Could not load taxonomies": "分類法を読み込めませんでした",
+  "Could not load this table. Reload the page to try again.": "この表を読み込めませんでした。ページを再読み込みしてもう一度お試しください。",
   "Search is unavailable right now. Check your connection and try again.": "現在、検索を利用できません。接続を確認してから、もう一度お試しください。",
   "Try again": "もう一度試す"
 }

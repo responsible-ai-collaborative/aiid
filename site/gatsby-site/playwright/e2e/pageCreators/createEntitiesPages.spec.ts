@@ -63,20 +63,16 @@ test.describe('createEntitiesPages', () => {
         ],
       },
       responses: {
-        nodes: [
-          { report_number: 2 },
-          { report_number: 3 },
-          { report_number: 5 },
-        ],
+        nodes: [{ report_number: 2 }, { report_number: 3 }, { report_number: 5 }],
       },
       entityRelationships: {
         nodes: [
           {
             sub: 'entity-2',
-            "obj": 'entity-3',
-            "is_symmetric": true,
+            obj: 'entity-3',
+            is_symmetric: true,
             pred: 'related',
-          }
+          },
         ],
       },
       entityDuplicates: {
@@ -88,9 +84,9 @@ test.describe('createEntitiesPages', () => {
           {
             duplicate_entity_id: 'old-entity-2',
             true_entity_id: 'ai-deployer-2',
-          }
+          },
         ],
-      }
+      },
     },
   };
 
@@ -146,8 +142,9 @@ test.describe('createEntitiesPages', () => {
     // Validate the entities index page
     const indexPage = createPage.getCall(8).args[0];
     expect(indexPage.path).toBe('/entities');
-    expect(indexPage.context.entities.length).toEqual(8);
-    
+    // It computes the entities in the browser from its own query
+    expect(indexPage.context).toBeUndefined();
+
     // Validate duplicate entity pages
     const firstDuplicatePage = createPage.getCall(9).args[0];
     expect(firstDuplicatePage.path).toBe('/entities/old-entity-1');

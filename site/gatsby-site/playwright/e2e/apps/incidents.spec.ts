@@ -293,6 +293,43 @@ test.describe('Incidents App', () => {
     expect(firstCiteLink).toMatch(/^\/cite\/\d+#r\d+$/);
   });
 
+  test('Should fetch the report tables only when they are opened', async ({ page }) => {
+    const fetched: string[] = [];
+
+    page.on('request', (request) => {
+      if (request.url().includes('/data/incidents-table/')) {
+        fetched.push(new URL(request.url()).pathname);
+      }
+    });
+
+    await page.goto(url);
+
+    await expect(page.locator('[data-cy="row"]').first()).toBeVisible();
+
+    expect(fetched).toEqual([]);
+
+    const pageData = await (await page.request.get('/page-data/apps/incidents/page-data.json')).json();
+
+    expect(Object.keys(pageData.result.data).sort()).toEqual(['entities', 'incidents']);
+
+    await page.goto(`${url}?view=reports`);
+
+    await expect(page.locator('[data-cy="row"]')).toHaveCount(4);
+
+    expect(fetched).toEqual(['/data/incidents-table/reports.json']);
+  });
+
+  test('Should say when a report table cannot be loaded', async ({ page }) => {
+    await page.route('**/data/incidents-table/issueReports.json', (route) =>
+      route.fulfill({ status: 500 })
+    );
+
+    await page.goto(`${url}?view=issueReports`);
+
+    await expect(page.locator('[data-cy="table-error"]')).toBeVisible();
+    await expect(page.locator('[data-cy="row"]')).toHaveCount(0);
+  });
+
   test('Should successfully edit incident translations', async ({ page, login }) => {
     await init();
 

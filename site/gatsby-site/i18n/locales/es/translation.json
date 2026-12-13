@@ -626,6 +626,7 @@
   "First request": "Primera solicitud",
   "Last request": "Última solicitud",
   "Could not load taxonomies": "No se pudieron cargar las taxonomías",
+  "Could not load this table. Reload the page to try again.": "No se pudo cargar esta tabla. Recarga la página para intentarlo de nuevo.",
   "Search is unavailable right now. Check your connection and try again.": "La búsqueda no está disponible en este momento. Compruebe su conexión e inténtelo de nuevo.",
   "Try again": "Intentar de nuevo"
 }

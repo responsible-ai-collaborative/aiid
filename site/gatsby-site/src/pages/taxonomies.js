@@ -32,11 +32,7 @@ export default function Taxonomies({ data }) {
                 relevance to the public policy community.
               </Trans>
             </p>
-            <TaxonomyGraphCarousel
-              data={data}
-              namespace="CSETv1"
-              axes={['Harm Distribution Basis', 'Sector of Deployment']}
-            />
+            <TaxonomyGraphCarousel namespace="CSETv1" categoryCounts={data.csetv1} />
           </li>
           <li>
             <p>
@@ -48,11 +44,7 @@ export default function Taxonomies({ data }) {
                 incident.
               </Trans>
             </p>
-            <TaxonomyGraphCarousel
-              data={data}
-              namespace="GMF"
-              axes={['Known AI Goal', 'Known AI Technology', 'Known AI Technical Failure']}
-            />
+            <TaxonomyGraphCarousel namespace="GMF" categoryCounts={data.gmf} />
           </li>
           <li>
             <p>
@@ -67,11 +59,7 @@ export default function Taxonomies({ data }) {
                 misinformation, malicious use, and human-computer interaction issues.
               </Trans>
             </p>
-            <TaxonomyGraphCarousel
-              data={data}
-              namespace="MIT"
-              axes={['Risk Domain', 'Entity', 'Timing', 'Intent']}
-            />
+            <TaxonomyGraphCarousel namespace="MIT" categoryCounts={data.mit} />
           </li>
         </ul>
 
@@ -114,16 +102,17 @@ export const Head = (props) => {
   );
 };
 
+// Each chart's axes are listed here, in the order the carousel shows them
 export const pageQuery = graphql`
-  query TaxonomoyGraphCarouselTaxa {
-    allMongodbAiidprodClassifications {
-      nodes {
-        namespace
-        attributes {
-          short_name
-          value_json
-        }
-      }
-    }
+  query TaxonomiesChartCounts {
+    csetv1: taxonomyChartCounts(
+      namespace: "CSETv1"
+      axes: ["Harm Distribution Basis", "Sector of Deployment"]
+    )
+    gmf: taxonomyChartCounts(
+      namespace: "GMF"
+      axes: ["Known AI Goal", "Known AI Technology", "Known AI Technical Failure"]
+    )
+    mit: taxonomyChartCounts(namespace: "MIT", axes: ["Risk Domain", "Entity", "Timing", "Intent"])
   }
 `;
