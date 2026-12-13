@@ -3,6 +3,7 @@ import { CloudinaryImage } from '@cloudinary/base';
 import { useLocalization } from 'plugins/gatsby-theme-i18n';
 import { graphql } from 'gatsby';
 import HeadContent from 'components/HeadContent';
+import IncidentStructuredData from 'components/IncidentStructuredData';
 import {
   getTranslatedReports,
   sortIncidentsByDatePublished,
@@ -169,7 +170,19 @@ export const Head = (props) => {
 
   const metaImage = image.createCloudinaryURL();
 
-  return <HeadContent {...{ metaTitle, metaDescription, path, metaImage }} metaType="website" />;
+  return (
+    <HeadContent {...{ metaTitle, metaDescription, path, metaImage }} metaType="website">
+      <IncidentStructuredData
+        path={path}
+        heading={metaTitle}
+        title={translation ? translation.title : incident.title}
+        description={metaDescription}
+        date={incident.date}
+        image={metaImage}
+        editors={incident.editors}
+      />
+    </HeadContent>
+  );
 };
 
 export const query = graphql`

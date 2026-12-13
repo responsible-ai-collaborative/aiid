@@ -426,6 +426,26 @@ test.describe('Cite pages', () => {
         expect(data.incident.flagged_dissimilar_incidents).toContain(1);
     });
 
+    test('Should describe the incident for search engines', async ({ page }) => {
+        await page.goto(url);
+
+        const data = JSON.parse(await page.locator('head script[type="application/ld+json"]').textContent());
+
+        const [article, breadcrumbs] = data['@graph'];
+
+        expect(article['@type']).toBe('Article');
+        expect(article.headline).toMatch(new RegExp(`^Incident ${incidentId}: `));
+        expect(article.about['@type']).toBe('Event');
+        expect(article.isPartOf['@id']).toMatch(/\/#dataset$/);
+
+        expect(breadcrumbs['@type']).toBe('BreadcrumbList');
+        expect(breadcrumbs.itemListElement.map((item) => new URL(item.item).pathname)).toEqual([
+            '/',
+            '/apps/incidents/',
+            `/cite/${incidentId}/`,
+        ]);
+    });
+
     test('Should have OpenGraph meta tags', async ({ page, baseURL }) => {
         await page.goto(url);
 
