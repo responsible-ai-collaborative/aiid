@@ -10,6 +10,8 @@ import useApiAccess from 'hooks/useApiAccess';
 
 const allNamespaces = ['CSETv1_Annotator-1', 'CSETv1_Annotator-2', 'CSETv1_Annotator-3'];
 
+// One client-only page for every incident (/apps/csettool/:incident_id). It used to be built once
+// per incident and language (7,400 pages) although it shows nothing without a login.
 const ToolPage = (props) => {
   const { hasApiAccess, loading: apiAccessLoading } = useApiAccess();
 
