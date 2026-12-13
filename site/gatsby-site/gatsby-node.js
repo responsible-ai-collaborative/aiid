@@ -1,7 +1,5 @@
 const path = require('path');
 
-const { Client: GoogleMapsAPIClient } = require('@googlemaps/google-maps-services-js');
-
 const { startCase } = require('lodash');
 
 const { sentryWebpackPlugin } = require('@sentry/webpack-plugin');
@@ -39,8 +37,6 @@ const { MongoClient } = require('mongodb');
 const { getLanguages } = require('./i18n');
 
 const typeDefs = require('./typeDefs');
-
-const googleMapsApiClient = new GoogleMapsAPIClient({});
 
 const LookupIndex = require('./src/utils/LookupIndex');
 
@@ -243,41 +239,6 @@ exports.onCreateNode = async ({ node, getNode, actions }) => {
       value: node.frontmatter.previewText || startCase(parent.name),
     });
   }
-
-  if (node.internal.type == 'mongodbAiidprodClassifications') {
-    let value = { geometry: { location: { lat: 0, lng: 0 } } };
-
-    if (config.google.mapsApiKey) {
-      const locationAttribute = node.attributes.find((a) => a.short_name == 'Location');
-
-      try {
-        if (locationAttribute) {
-          const locationValue = JSON.parse(locationAttribute.value_json);
-
-          if (locationValue && locationValue !== '') {
-            const {
-              data: {
-                results: { 0: geometry },
-              },
-            } = await googleMapsApiClient.geocode({
-              params: { key: config.google.mapsApiKey, address: locationValue },
-            });
-
-            value = geometry;
-          }
-        }
-      } catch (e) {
-        console.log(e);
-        console.log('Error fetching geocode data for', locationAttribute?.value_json);
-      }
-    }
-
-    createNodeField({
-      name: 'geocode',
-      node,
-      value,
-    });
-  }
 };
 
 exports.createSchemaCustomization = ({ actions }) => {
@@ -334,10 +295,4 @@ exports.onPreInit = async ({ reporter }) => {
   await staticIndex.run();
 
   reporter.log('Lookup index created.');
-};
-
-exports.onPreBuild = function ({ reporter }) {
-  if (!config.google.mapsApiKey) {
-    reporter.warn('Missing environment variable GOOGLE_MAPS_API_KEY.');
-  }
 };

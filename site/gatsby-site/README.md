@@ -99,8 +99,6 @@ Once you have cloned the repository, to set up a local development environment f
 
    # Other
 
-   # API key for accessing Google Maps services
-   GOOGLE_MAPS_API_KEY=
    GATSBY_SITE_URL=http://localhost:8000
    SITE_URL=http://localhost:8000
    # List of page creator functions to skip during build

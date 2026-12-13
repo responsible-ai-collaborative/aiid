@@ -185,16 +185,6 @@ NOTIFICATIONS_SENDER= # The email address from which the emails will be sent
 NOTIFICATIONS_SENDER_NAME= # The name of the sender
 ```
 
-## Google APIs
-
-### Google Maps
-
-There is a visualization of the location of incidents on the map. To enable this feature, you need to create a Google Maps API key.
-
-```
-GOOGLE_MAPS_API_KEY=XXXXXXXXXXXX
-```
-
 ## Google Translate
 
 The system uses Google Translate to translate the content of the site. To enable this feature, you need to create a Google Translate API key.
@@ -275,7 +265,6 @@ CLOUDFLARE_R2_SECRET_ACCESS_KEY
 CLOUDFLARE_R2_WRITE_ACCESS_KEY_ID
 CLOUDFLARE_R2_WRITE_SECRET_ACCESS_KEY
 CYPRESS_RECORD_KEY
-GOOGLE_MAPS_API_KEY
 GOOGLE_TRANSLATE_API_KEY
 MAILERSEND_API_KEY
 MONGODB_CONNECTION_STRING

@@ -183,9 +183,6 @@ const config = {
     replicaSet: process.env.MONGODB_REPLICA_SET,
     translationsConnectionString: process.env.MONGODB_TRANSLATIONS_CONNECTION_STRING,
   },
-  google: {
-    mapsApiKey: process.env.GOOGLE_MAPS_API_KEY,
-  },
   i18n: {
     availableLanguages: String(process.env.GATSBY_AVAILABLE_LANGUAGES).split(',') || ['en'],
     translateApikey: process.env.GOOGLE_TRANSLATE_API_KEY,
@@ -230,7 +227,6 @@ const requiredEnvs = {
   // GATSBY_ALGOLIA_SEARCH_KEY: process.env.GATSBY_ALGOLIA_SEARCH_KEY,
   // GATSBY_ALGOLIA_APP_ID: process.env.GATSBY_ALGOLIA_APP_ID,
   // ALGOLIA_ADMIN_KEY: process.env.ALGOLIA_ADMIN_KEY,
-  // GOOGLE_MAPS_API_KEY: process.env.GOOGLE_MAPS_API_KEY,
   // GOOGLE_TRANSLATE_API_KEY: process.env.GOOGLE_TRANSLATE_API_KEY,
   // CLOUDFLARE_R2_ACCOUNT_ID: process.env.CLOUDFLARE_R2_ACCOUNT_ID,
   // CLOUDFLARE_R2_ACCESS_KEY_ID: process.env.CLOUDFLARE_R2_ACCESS_KEY_ID,
