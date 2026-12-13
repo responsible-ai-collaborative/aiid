@@ -1,13 +1,5 @@
 import { gql } from '../../server/generated';
 
-export const DELETE_SUBMISSION = gql(`
-  mutation DeleteSubmission($_id: ObjectId!) {
-    deleteOneSubmission(filter: { _id: { EQ: $_id } }) {
-      _id
-    }
-  }
-`);
-
 export const REJECT_SUBMISSION = gql(`
   mutation RejectSubmission($input: RejectSubmissionInput!) {
     rejectSubmission(input: $input) {
