@@ -18,8 +18,6 @@ const createBackupsPage = require('./page-creators/createBackupsPage');
 
 const createTaxonomyPages = require('./page-creators/createTaxonomyPages');
 
-const createDownloadIndexPage = require('./page-creators/createDownloadIndexPage');
-
 const createDuplicatePages = require('./page-creators/createDuplicatePages');
 
 const createTsneVisualizationPage = require('./page-creators/createTsneVisualizationPage');
@@ -52,7 +50,6 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     ['/about_apps/2-submit', '/about_apps'],
     ['/about_apps/3-your_app_here', '/about_apps'],
     ['/apps/quickadd', '/apps/submit'],
-    ['/discover', '/apps/discover'],
     ['/discover', '/apps/discover'],
     ['/summaries', '/about_apps'],
     ['/about/1-governance', '/about'],
@@ -120,7 +117,6 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     createLandingPage,
     createBackupsPage,
     createTaxonomyPages,
-    createDownloadIndexPage,
     createDuplicatePages,
     createTsneVisualizationPage,
     createEntitiesPages,
@@ -142,9 +138,7 @@ exports.onCreateWebpackConfig = ({ actions, stage }) => {
         components: path.resolve(__dirname, 'src/components'),
         hooks: path.resolve(__dirname, 'src/hooks'),
         contexts: path.resolve(__dirname, 'src/contexts'),
-        mongodb: path.resolve(__dirname, 'src/mongodb'),
         pages: path.resolve(__dirname, 'src/pages'),
-        services: path.resolve(__dirname, 'src/services'),
         templates: path.resolve(__dirname, 'src/templates'),
         utils: path.resolve(__dirname, 'src/utils'),
         plugins: path.resolve(__dirname, 'plugins'),
