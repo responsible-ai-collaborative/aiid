@@ -21,6 +21,21 @@ export const FIND_USERS = gql(`
  * the users table used to make, which tripped Netlify's per-IP rate limit on
  * `/api/graphql` as soon as there were more accounts than the limit allows.
  */
+/**
+ * The names of the accounts a page shows, looked up by id with
+ * `{ userId: { IN: ids } }`. Only editors and admins may list accounts without
+ * naming them (SEE: server/fields/users.ts).
+ */
+export const FIND_USER_NAMES = gql(`
+  query FindUserNames($filter: UserFilterType!) {
+    users(filter: $filter) {
+      userId
+      first_name
+      last_name
+    }
+  }
+`);
+
 export const FIND_USERS_ADMIN = gql(`
   query FindUsersAdmin {
     users {

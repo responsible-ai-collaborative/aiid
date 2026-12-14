@@ -1,5 +1,5 @@
 import { MongoClient, ObjectId } from 'mongodb';
-import { Classification, Duplicate, Entity, Incident, Report, Submission, Subscription, User, Notification, History_Report, History_Incident, Checklist } from './generated/graphql';
+import { Classification, Duplicate, Entity, Incident, Report, Submission, Subscription, User, Notification, History_Report, History_Incident } from './generated/graphql';
 import { IncomingMessage } from 'http';
 
 export interface Context {
@@ -54,7 +54,6 @@ export type NotificationTypes = 'new-report-incident' | 'incident-updated' | 'en
 
 export type DBNotification = Omit<Notification, 'userId'> & { userId?: string, type: NotificationTypes }
 
-export type DBChecklist = Checklist;
 
 export type DBEntityDuplicate = {
   _id: ObjectId;

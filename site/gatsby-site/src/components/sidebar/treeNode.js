@@ -15,7 +15,6 @@ import {
   faPlusCircle,
   faSearch,
   faShapes,
-  faSquareCheck,
   faTable,
   faUser,
 } from '@fortawesome/free-solid-svg-icons';
@@ -169,9 +168,6 @@ function getIcon(label, current = false) {
         <FontAwesomeIcon titleId="entities" icon={faBuilding} className={fontAwesomeStyles} />
       ),
       user: <FontAwesomeIcon titleId="user" icon={faUser} className={fontAwesomeStyles} />,
-      checklists: (
-        <FontAwesomeIcon titleId="checklists" icon={faSquareCheck} className={fontAwesomeStyles} />
-      ),
       random: <FontAwesomeIcon titleId="random" icon={faDice} className={fontAwesomeStyles} />,
       spatial: (
         <svg
