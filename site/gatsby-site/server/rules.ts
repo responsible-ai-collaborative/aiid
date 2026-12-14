@@ -275,17 +275,6 @@ const mentionsApiAccessField = (node: unknown): boolean => {
 }
 
 /**
- * Refuses a `user`/`users` query whose `filter` or `sort` mentions one of
- * `API_ACCESS_USER_FIELDS`.
- *
- * Those fields resolve as `null` for anyone but an admin or the account itself
- * (SEE: server/types/user.ts), but the generated `filter` and `sort` arguments
- * are derived from the same field list, so without this rule a non-admin could
- * still learn which accounts are blocked — `users(filter: {api_access_blocked:
- * {EQ: true}}) { userId }` — or order the list by it. Composed with `or(isRole
- * ('admin'), ...)` in `server/fields/users.ts`, so admins are unaffected.
- */
-/**
  * Passes when a `user`/`users` query names the accounts it returns, i.e. its filter
  * is exactly `{ userId: { EQ: id } }` or `{ userId: { IN: [ids] } }`. Pages look up
  * the accounts they show this way, such as the editors on a history page. Any
@@ -323,6 +312,17 @@ export const filtersOnlyByUserIds = () => rule()(
     },
 );
 
+/**
+ * Refuses a `user`/`users` query whose `filter` or `sort` mentions one of
+ * `API_ACCESS_USER_FIELDS`.
+ *
+ * Those fields resolve as `null` for anyone but an admin or the account itself
+ * (SEE: server/types/user.ts), but the generated `filter` and `sort` arguments
+ * are derived from the same field list, so without this rule a non-admin could
+ * still learn which accounts are blocked — `users(filter: {api_access_blocked:
+ * {EQ: true}}) { userId }` — or order the list by it. Composed with `or(isRole
+ * ('admin'), ...)` in `server/fields/users.ts`, so admins are unaffected.
+ */
 export const notFiltersByApiAccessFields = () => rule()(
     async (parent, args, context: Context, info) => {
 
