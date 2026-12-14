@@ -51,7 +51,7 @@
     "deep-equal-in-any-order": "^2.2.0",
     "deepmerge": "^4.3.1",
     "dotenv": "^18.0.9",
-    "flowbite": "^1.8.1",
+    "flowbite": "^5.0.0",
     "flowbite-react": "^0.4.11",
     "formik": "^2.4.9",
     "gatsby": "^5.16.1",
