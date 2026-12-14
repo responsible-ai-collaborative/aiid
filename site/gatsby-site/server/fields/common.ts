@@ -98,14 +98,6 @@ export const linkReportsToIncidents = async (client: MongoClient, report_numbers
     );
 }
 
-export interface UserAdminData {
-    email?: string;
-    creationDate?: Date;
-    lastAuthenticationDate?: Date;
-    disabled?: boolean;
-    userId?: string;
-}
-
 // Whether a report counts as a new issue report in notification emails: an issue report that is
 // not a variant (it has a title, URL, and source, the test new incident reports must pass) and is
 // not quiet, since quiet reports are kept out of the homepage's Latest Reports. SEE: #4123

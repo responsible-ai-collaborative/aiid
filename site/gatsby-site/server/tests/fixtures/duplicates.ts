@@ -1,6 +1,6 @@
 import { ObjectId } from "bson";
 import { Fixture } from "../utils";
-import { Duplicate, DuplicateUpdateType, DuplicateInsertType } from "../../generated/graphql";
+import { Duplicate, DuplicateInsertType } from "../../generated/graphql";
 import { DBDuplicate } from "../../interfaces";
 
 const duplicate1: DBDuplicate = {
@@ -48,7 +48,7 @@ const admin = {
     userId: 'admin',
 }
 
-const fixture: Fixture<Duplicate, DuplicateUpdateType, DuplicateInsertType> = {
+const fixture: Fixture<Duplicate, any, DuplicateInsertType> = {
     name: 'duplicates',
     query: `
         _id
