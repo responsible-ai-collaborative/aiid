@@ -1,9 +1,5 @@
 import { expect, Page, Download } from '@playwright/test';
-import { conditionalIntercept, mockDate, waitForRequest, test } from '../utils';
-import flaggedReport from '../fixtures/reports/flagged.json';
-import unflaggedReport from '../fixtures/reports/unflagged.json';
-import { getUnixTime } from 'date-fns';
-import { deleteReportTypenames, transformReportData } from '../../src/utils/reports';
+import { test } from '../utils';
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -166,84 +162,6 @@ test.describe('The Discover app', () => {
             const count = await page.locator('div[data-cy="hits-container"] > div').count();
             await expect(count).toBeGreaterThanOrEqual(1);
         }).toPass();
-    });
-
-    // TODO: this test needs to be moved to e2e-full folder
-    test.skip('Should flag an incident', async ({ page, skipOnEmptyEnvironment }) => {
-
-        await conditionalIntercept(
-            page,
-            '**/graphql',
-            (req) => req.postDataJSON().operationName === 'FindReport',
-            unflaggedReport,
-            'findReport',
-        );
-
-
-        const now = new Date('June 21 2026 13:00:00');
-
-        await mockDate(page, now);
-
-        await page.goto(
-            url +
-            '?display=details&incident_id=10&s=%E2%80%8BIs%20Starbucks%20shortchanging%20its%20baristas%3F'
-        );
-
-        const _id = '5d34b8c29ced494f010ed470';
-
-
-        await page.click(`[data-cy="${_id}"] [data-cy="flag-button"]`);
-
-        const modal = page.locator('[data-cy="flag-report-23"]');
-        await expect(modal).toBeVisible();
-
-        await conditionalIntercept(
-            page,
-            '**/graphql',
-            (req) => req.postDataJSON().operationName === 'UpdateReport',
-            flaggedReport,
-            'updateReport',
-        );
-
-        await conditionalIntercept(
-            page,
-            '**/graphql',
-            (req) => req.postDataJSON().operationName === 'logReportHistory',
-            {
-                data: {
-                    logReportHistory: {
-                        report_number: 10,
-                    },
-                },
-            },
-            'logReportHistory',
-        );
-
-        await modal.locator('[data-cy="flag-toggle"]').click();
-
-        const updateReportRequest = await waitForRequest('updateReport');
-        const updateVariables = updateReportRequest.postDataJSON().variables;
-        expect(updateVariables.query.report_number).toBe(23);
-        expect(updateVariables.set).toEqual({
-            flag: true,
-            date_modified: now.toISOString(),
-        });
-
-        const logReportHistoryRequest = await waitForRequest('logReportHistory');
-        const input = logReportHistoryRequest.postDataJSON().variables.input;
-
-        const expectedReport = deleteReportTypenames(
-            transformReportData(flaggedReport.data.updateOneReport)
-        );
-
-        expectedReport.modifiedBy = '';
-        expectedReport.date_modified = now.toISOString();
-
-        expect(input).toEqual(expectedReport);
-
-        await expect(modal.locator('[data-cy="flag-toggle"]')).toBeDisabled();
-        await modal.locator('[aria-label="Close"]').click();
-        await expect(modal).not.toBeVisible();
     });
 
     test('Opens an archive link', async ({ page, skipOnEmptyEnvironment }) => {
