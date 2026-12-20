@@ -1,6 +1,6 @@
 import { expect, jest, it } from '@jest/globals';
 import { ApolloServer } from "@apollo/server";
-import { makeRequest, mockSession, seedFixture, startTestServer } from "./utils";
+import { getCollection, makeRequest, mockSession, seedFixture, startTestServer } from "./utils";
 import * as context from '../context';
 
 describe(`Incidents`, () => {
@@ -216,5 +216,61 @@ describe(`Incidents`, () => {
                 ]
             }
         })
+    });
+
+    const updateIncidentTranslation = (input: Record<string, unknown>) => makeRequest(url, {
+        query: `
+            mutation ($input: UpdateOneIncidentTranslationInput!) {
+                updateOneIncidentTranslation(input: $input) {
+                    incident_id
+                }
+            }`,
+        variables: { input },
+    });
+
+    it(`Refuses an incident translation whose title or description is blank`, async () => {
+
+        await seedFixture({
+            translations: { incidents: [] },
+            customData: { users: [{ userId: "123", roles: ['incident_editor'] }] },
+            aiidprod: { incidents: [{ incident_id: 1 }] },
+        });
+
+        mockSession('123');
+
+        // The edit page used to save the empty fields it shows for a missing translation
+        const response = await updateIncidentTranslation({
+            incident_id: 1, language: "ja", title: "", description: "", dirty: true,
+        });
+
+        expect(response.body.errors[0]).toMatchObject({
+            message: 'A translation needs a non-empty title and description',
+            extensions: { code: 'BAD_USER_INPUT' },
+        });
+
+        expect(await getCollection('translations', 'incidents').countDocuments()).toBe(0);
+    });
+
+    it(`Keeps a pending re-translation when an incident translation is saved without dirty`, async () => {
+
+        await seedFixture({
+            translations: {
+                incidents: [{ incident_id: 1, language: "es", title: "título", description: "descripción", dirty: true }],
+            },
+            customData: { users: [{ userId: "123", roles: ['incident_editor'] }] },
+            aiidprod: { incidents: [{ incident_id: 1 }] },
+        });
+
+        mockSession('123');
+
+        const response = await updateIncidentTranslation({
+            incident_id: 1, language: "es", title: "título nuevo", description: "descripción",
+        });
+
+        expect(response.body.errors).toBeUndefined();
+
+        const translation = await getCollection('translations', 'incidents').findOne({ incident_id: 1, language: "es" });
+
+        expect(translation).toMatchObject({ title: "título nuevo", dirty: true });
     });
 });

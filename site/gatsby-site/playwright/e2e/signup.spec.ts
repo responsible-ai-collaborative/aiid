@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { test } from '../utils';
+import { expectPageToLoad, test } from '../utils';
 
 test.describe('Signup', () => {
   const url = '/signup';
 
   test('Should successfully load sign up page', async ({ page }) => {
-    await page.goto(url);
+    await expectPageToLoad(page, url, page.locator('input[name="email"]'));
   });
 
   test('Should send callback url parameter and show magic link message after a sign up', async ({ page }) => {

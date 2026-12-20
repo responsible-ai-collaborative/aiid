@@ -37,5 +37,9 @@
   "View all the variants in the database.": "データベース内のすべてのバリアントを表示",
   "A \"variant\" is an AI incident similar to a known case—it has the same causes, harms, and AI system. Instead of listing it separately, we group it under the first reported incident. Unlike other incidents, variants do not need to have been reported outside the AIID. <2>Learn more from the research paper.</2>": "「バリアント」は既存のAIインシデントと同じ原因要素を共有し、同様な被害を引き起こし、同じ知的システムを含んだインシデントです。バリアントは完全に独立したインシデントとしてインデックスするのではなく、データベースに最初に投稿された同様なインシデントの元にインシデントのバリエーションとして一覧します。インシデントデータベースの他の投稿タイプとは違い、バリアントではインシデントデータベース以外の根拠のレポートは要求されません。<2>詳細についてはこの研究論文を参照してください</2>",
   "Seen something similar?": "似たようなものを見つけましたか？",
-  "Submit a Variant": "バリアントを提出"
+  "Submit a Variant": "バリアントを提出",
+  "Incident Date": "インシデント発生日",
+  "Enter your name for the leaderboard or leave blank for 'Anonymous'.": "リストに表示してもよい場合は、あなたの名前を入力してください。この欄を空欄にした場合、あなたの投稿は「匿名」として表示されます。",
+  "Submitter(s)": "投稿者",
+  "Tags": "タグ"
 }

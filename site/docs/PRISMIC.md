@@ -51,12 +51,11 @@ The alternative is to delete or unpublish the Prismic document with that slug an
 
 Pages that moved to another site are listed under `movedPages` in `site/gatsby-site/config.js`. They redirect there in every language, and `createDocPages.js` skips any Prismic document still published at one of their slugs.
 
-The site footer is set in the `footer` section of `config.js`, not in Prismic, because docs.incidentdatabase.ai and bib.incidentdatabase.ai share it. Prismic `footer` documents are no longer used.
+The site footer is set in the `footer` section of `config.js`, not in Prismic, because docs.incidentdatabase.ai and bib.incidentdatabase.ai share it. The `footer` custom type has been removed from the site, so any remaining `footer` documents in Prismic can be archived.
 
-#### Prismic & Netlify Hook integration
+#### Rebuilding when content is published
 
-In order for your recently published Prismic content to be available on your page, a Netlify build needs to be triggered.
-In order to do this, you need to create a Netlify Build Hook.
+Publishing or unpublishing a document starts a new build through the GitHub workflow webhook described in [Prismic github action webhook](#prismic-github-action-webhook) below.
 
 #### Prismic environment variables
 
