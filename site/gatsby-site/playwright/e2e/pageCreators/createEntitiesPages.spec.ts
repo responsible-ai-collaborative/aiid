@@ -128,6 +128,16 @@ test.describe('createEntitiesPages', () => {
       'ai-developer-2',
       'party-3',
     ]);
+    // The page reads the names of only this entity and those it shares an incident with
+    expect(firstPage.context.entity_ids).toEqual([
+      'ai-developer-1',
+      'party-1',
+      'ai-deployer-1',
+      'party-2',
+      'ai-deployer-3',
+      'ai-developer-2',
+      'party-3',
+    ]);
     expect(firstPage.context.responses).toEqual([
       { report_number: 2, incident_id: 1 },
       { report_number: 3, incident_id: 2 },
