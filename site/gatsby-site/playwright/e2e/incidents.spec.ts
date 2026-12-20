@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { query, test } from '../utils';
+import { expectPageToLoad, query, test } from '../utils';
 import gql from 'graphql-tag';
 import { init } from '../memory-mongo';
 
@@ -8,7 +8,7 @@ const url = '/summaries/incidents';
 test.describe('Incidents Summary', () => {
   
   test('Successfully loads', async ({ page }) => {
-    await page.goto(url);
+    await expectPageToLoad(page, url, page.getByRole('heading', { level: 1, name: 'Incident List', exact: true }));
   });
 
   test('Displays the correct number of incidents', async ({ page, skipOnEmptyEnvironment }) => {

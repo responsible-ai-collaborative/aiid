@@ -22,6 +22,27 @@ export const toUnixTime = (date: string | Date, field: string): number => {
     return Math.floor(time / 1000);
 }
 
+/**
+ * Refuses a translation with a blank field. The translation job counts any stored translation as
+ * done, so a blank one is never replaced, and the database integrity tests fail on it.
+ */
+export const assertTranslationFilled = (input: Record<string, unknown>, fields: string[]) => {
+
+    const blank = fields.filter((field) => typeof input[field] !== 'string' || !(input[field] as string).trim());
+
+    if (blank.length > 0) {
+
+        throw new GraphQLError(`A translation needs a non-empty ${blank.join(' and ')}`, { extensions: { code: 'BAD_USER_INPUT' } });
+    }
+};
+
+/**
+ * The `dirty` flag to store with an edited translation. An edit that changed the source text
+ * sends `dirty: true`; without a value the stored flag is kept, so an unrelated save does not
+ * cancel a re-translation that is still pending.
+ */
+export const translationDirtyUpdate = (dirty: unknown) => (typeof dirty === 'boolean' ? { dirty } : {});
+
 export const incidentEmbedding = (reports: Record<string, any>[]) => {
     reports = reports.filter((report) => report.embedding);
     return reports.length == 0

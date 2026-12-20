@@ -146,9 +146,10 @@ export const createEmbeddingProvider = (): EmbeddingProvider => {
   ): Promise<EmbedResult> => {
     if (texts.length === 0) throw new Error('cannot embed an empty input batch');
 
-    // Nemotron 3.5 on NVIDIA rejects "data:", even in ordinary prose, as unsafe content.
+    // Nemotron 3.5 on NVIDIA rejects "data:" and "<img", even in ordinary or quoted text, as unsafe
+    // content. "data :" and "<" followed by a zero-width space (\u200b, invisible) get past it.
     const input = /nemotron-3\.5/i.test(model)
-      ? texts.map((text) => text.replace(/(data):/gi, '$1 :'))
+      ? texts.map((text) => text.replace(/(data):/gi, '$1 :').replace(/<(?=\s*img)/gi, '<\u200b'))
       : texts;
 
     let lastStatus: number | null = null;

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import * as d3 from 'd3';
-import { Trans } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import Link from 'components/ui/Link';
 
 const DAY = 86400000;
@@ -66,6 +66,8 @@ export function computeLags(incidents) {
 }
 
 export default function ReportingLag({ incidents }) {
+  const { t } = useTranslation();
+
   const all = useMemo(() => computeLags(incidents), [incidents]);
 
   const years = useMemo(() => all.map((lag) => new Date(lag.incidentDate).getUTCFullYear()), [all]);
@@ -121,10 +123,10 @@ export default function ReportingLag({ incidents }) {
 
   const formatDays = (days) =>
     Math.abs(days) >= 365
-      ? `${(days / 365).toFixed(1)} years`
+      ? t('{{value}} years', { value: (days / 365).toFixed(1) })
       : Math.abs(days) >= 30
-      ? `${Math.round(days / 30)} months`
-      : `${days} days`;
+      ? t('{{value}} months', { value: Math.round(days / 30) })
+      : t('{{value}} days', { value: days });
 
   return (
     <div className="flex flex-col gap-4" data-cy="reporting-lag">
@@ -154,11 +156,14 @@ export default function ReportingLag({ incidents }) {
           />
         </label>
         <span className="text-gray-600" data-cy="lag-summary">
-          {lags.length} <Trans>incidents</Trans>
+          {t('{{incidents}} incidents', { incidents: lags.length })}
           {median !== null && (
             <>
-              , <Trans>median lag</Trans> {formatDays(median)}, {withinMonth}%{' '}
-              <Trans>reported within 30 days</Trans>
+              ,{' '}
+              {t('median lag {{lag}}, {{percent}}% reported within 30 days', {
+                lag: formatDays(median),
+                percent: withinMonth,
+              })}
             </>
           )}
         </span>
@@ -172,7 +177,7 @@ export default function ReportingLag({ incidents }) {
             {counts.map((bucket, i) => (
               <g key={bucket.key} transform={`translate(0,${i * 34})`} data-cy="lag-bucket">
                 <text x={150} y={20} textAnchor="end" fontSize={12} fill="#374151">
-                  {bucket.label}
+                  {t(bucket.label)}
                 </text>
                 <rect
                   x={158}
@@ -225,7 +230,7 @@ export default function ReportingLag({ incidents }) {
               fontSize={12}
               fill="#374151"
             >
-              days from incident to first report
+              {t('days from incident to first report')}
             </text>
             {lags.map((lag) => {
               const isPinned = pinned && pinned.incident_id === lag.incident_id;
