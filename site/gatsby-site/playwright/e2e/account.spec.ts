@@ -1,4 +1,4 @@
-import { test, testUser } from '../utils';
+import { expectPageToLoad, test, testUser } from '../utils';
 import { expect } from '@playwright/test';
 import { init } from '../memory-mongo';
 
@@ -6,7 +6,8 @@ test.describe('Account', () => {
   const url = '/account';
 
   test('Should successfully load account page', async ({ page }) => {
-    await page.goto(url);
+    // Visitors who aren't logged in get a link to log in
+    await expectPageToLoad(page, url, page.getByRole('link', { name: 'Login', exact: true }));
   });
 
   test('Should display account information if the user is logged in', async ({ page, login }) => {
