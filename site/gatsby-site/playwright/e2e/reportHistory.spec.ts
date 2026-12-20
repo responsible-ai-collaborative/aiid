@@ -1,4 +1,4 @@
-import { test, query } from '../utils';
+import { expectPageToLoad, test, query } from '../utils';
 import { format, fromUnixTime } from 'date-fns';
 import supportedLanguages from '../../src/components/i18n/languages.json';
 import { expect } from '@playwright/test';
@@ -18,7 +18,7 @@ test.describe('Report History', () => {
   const urlNoHistory = '/cite/history?report_number=2';
 
   test('Successfully loads', async ({ page }) => {
-    await page.goto(url);
+    await expectPageToLoad(page, url, page.locator('[data-cy="history-table"]'));
   });
 
   test('Should display the Report Version History table data', async ({ page }) => {

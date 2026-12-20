@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import { test } from '../utils';
+import { expectPageToLoad, test } from '../utils';
 
 test.describe('TSNE visualization page', () => {
 
   const url = '/summaries/spatial';
 
   test('Successfully loads', async ({ page }) => {
-      await page.goto(url);
+      await expectPageToLoad(page, url, page.locator('[data-cy="tsne-visualization"]'));
   });
 
   test.skip('Should show an incident card on hover', async ({ page, skipOnEmptyEnvironment }) => {

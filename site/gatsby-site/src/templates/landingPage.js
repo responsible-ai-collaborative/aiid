@@ -1,5 +1,5 @@
 import React from 'react';
-import Featured from 'components/landing/Featured';
+import Journalism from 'components/landing/Journalism';
 import Blog from 'components/landing/Blog';
 import Sponsors from 'components/landing/Sponsors';
 import AboutDatabase from 'components/landing/AboutDatabase ';
@@ -7,6 +7,7 @@ import LatestReports from 'components/landing/LatestReports';
 import QuickSearch from 'components/landing/QuickSearch';
 import Hero from 'components/landing/Hero';
 import NewsletterSignup from 'components/landing/NewsletterSignup';
+import Scholarship from 'components/landing/Scholarship';
 import { useTranslation } from 'react-i18next';
 import { graphql } from 'gatsby';
 import { useLocalization } from 'plugins/gatsby-theme-i18n';
@@ -117,8 +118,12 @@ const LandingPage = (props) => {
 
         <div className="mb-10 md:mb-16">
           <div>
-            <Featured />
+            <Journalism />
           </div>
+        </div>
+
+        <div className="mb-10 md:mb-16">
+          <Scholarship />
         </div>
 
         <div>

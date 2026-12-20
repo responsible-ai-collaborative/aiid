@@ -74,6 +74,9 @@ class ReportTranslator {
    * Works out which of `items` have to be sent to Google Translate for language `to`: reports
    * with no complete stored translation, and reports whose stored translation is dirty.
    * Nothing is sent from here, so a run can add up its cost before it starts.
+   *
+   * A stored translation whose title or text is blank counts as missing, so a blank one left in
+   * the collection (the integrity tests fail on them) is translated again and replaced.
    */
   async getReportsToTranslate({ items, to }) {
     const reportsTranslatedCollection = this.mongoClient.db('translations').collection('reports');
@@ -81,7 +84,7 @@ class ReportTranslator {
     const query = {
       report_number: { $in: items.map((item) => item.report_number) },
       $and: [{ language: to }].concat(
-        [...keys, 'plain_text'].map((key) => ({ [key]: { $exists: true } }))
+        keys.map((key) => ({ [key]: { $regex: '\\S' } })).concat({ plain_text: { $exists: true } })
       ),
     };
 

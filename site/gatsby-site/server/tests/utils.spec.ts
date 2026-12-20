@@ -90,6 +90,58 @@ describe(`Utils`, () => {
         }]);
     });
 
+    it(`Stores an id listed twice once - insertOne`, async () => {
+
+        // Two entity names that only differ in case share an id (Sentry AIID-DN)
+        await seedFixture({
+            customData: { users: [{ userId: "123", roles: ['admin'] }] },
+            aiidprod: {
+                entities: [
+                    { entity_id: 'turnitin', name: 'Turnitin' },
+                    { entity_id: 'ai-text-detection-system-developers', name: 'AI text detection system developers' },
+                ],
+                reports: [{ report_number: 1 }],
+                incidents: [],
+            },
+        });
+
+        mockSession('123');
+
+        const response = await makeRequest(url, {
+            query: `
+                mutation($data: IncidentInsertType!) {
+                    insertOneIncident(data: $data) {
+                        incident_id
+                        AllegedDeveloperOfAISystem {
+                            entity_id
+                        }
+                    }
+                }
+            `,
+            variables: {
+                data: {
+                    incident_id: 9999,
+                    AllegedDeveloperOfAISystem: {
+                        link: ['turnitin', 'ai-text-detection-system-developers', 'ai-text-detection-system-developers'],
+                    },
+                    reports: { link: [1] },
+                    date: "2029-01-01",
+                    title: "Test",
+                    editor_notes: "",
+                    flagged_dissimilar_incidents: [],
+                    date_modified: "2029-01-01T00:00:00.000Z",
+                },
+            },
+        });
+
+        expect(response.body.errors).toBeUndefined();
+
+        expect(response.body.data.insertOneIncident.AllegedDeveloperOfAISystem).toEqual([
+            { entity_id: 'turnitin' },
+            { entity_id: 'ai-text-detection-system-developers' },
+        ]);
+    });
+
     // TODO: add insertMany tests once classifications are migrated to the new schema
 
     it(`Should return invalid linked id error - updateMany`, async () => {

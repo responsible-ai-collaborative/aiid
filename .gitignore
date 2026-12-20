@@ -37,20 +37,11 @@ build/Release
 # Dependency directory
 # https://www.npmjs.org/doc/misc/npm-faq.html#should-i-check-my-node_modules-folder-into-git
 node_modules
-examples/biz-website/public/
-examples/blog/public/
-integration-tests/gatsby-cli/execution-folder/*
 *.un~
 dist
-bin/published.js
-
-# Build Path of Test Fixtures
-test/**/public
-.gatsby-context.js
 .DS_Store
 public/
 node_modules/
-e2e-tests/gatsby-pnp/
 .cache/
 .netlify
 
@@ -70,16 +61,7 @@ package-lock.json
 !/yarn.lock
 !/site/gatsby-site/package-lock.json
 
-# starters are special; we want to persist the lock files
-!starters/*/package-lock.json
-!themes/gatsby-starter-blog-theme/package-lock.json
-!themes/gatsby-starter-notes-theme/package-lock.json
-!themes/gatsby-starter-theme/package-lock.json
-!themes/gatsby-starter-theme-workspace/package-lock.json
-
 .nyc_output
-
-site/gatsby-site/src/api/lookupIndex.json
 
 # Excel export pipeline (generated/downloaded artifacts)
 data/snapshots/
