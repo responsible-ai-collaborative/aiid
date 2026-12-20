@@ -1,8 +1,12 @@
 /* global GATSBY_THEME_I18N_REACT_I18NEXT */
 import * as React from 'react';
 import i18n from 'i18next';
-import { I18nextProvider } from 'react-i18next';
+import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { withDefaults } from '../utils/default-options';
+
+// Gatsby renders each page's Head outside this provider, so useTranslation() there falls back to
+// the instance registered here. It is set to the page's language below before the Head renders.
+i18n.use(initReactI18next);
 
 const wrapPageElement = ({ element, props }, themeOptions) => {
   const { i18nextOptions } = withDefaults(themeOptions);
