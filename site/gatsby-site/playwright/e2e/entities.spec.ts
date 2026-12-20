@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { query, test } from '../utils';
+import { expectPageToLoad, query, test } from '../utils';
 import { gql } from '@apollo/client';
 import { init } from '../memory-mongo';
 
@@ -7,8 +7,7 @@ test.describe('Entities page', () => {
   const url = '/entities';
 
   test('Successfully loads', async ({ page }) => {
-    await page.goto(url);
-    await page.locator('[data-cy="entities"]').isVisible();
+    await expectPageToLoad(page, url, page.locator('[data-cy="entities"]'));
   });
 
   test('Displays a list of entities', async ({ page, skipOnEmptyEnvironment }) => {

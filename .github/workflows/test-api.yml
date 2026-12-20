@@ -52,11 +52,6 @@ jobs:
         run: npm ci
         working-directory: site/gatsby-site
 
-      - name: Extract branch name
-        shell: bash
-        run: echo "branch=$(echo ${GITHUB_REF#refs/heads/})" >> $GITHUB_ENV
-        id: extract_branch
-
       - name: Jest run
         run: npm run test:api:ci
         env:

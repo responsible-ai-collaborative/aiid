@@ -79,10 +79,12 @@ export const permissions = {
     candidate: allow,
     candidates: allow,
   },
+  // The news pipeline (nlp-monitoring) writes candidates to the database directly,
+  // not through the API, so no account needs to add them here.
   Mutation: {
     deleteOneCandidate: isAdmin,
     deleteManyCandidates: isAdmin,
-    insertOneCandidate: allow,
+    insertOneCandidate: isAdmin,
     insertManyCandidates: isAdmin,
     updateOneCandidate: isAdmin,
     updateManyCandidates: isAdmin,

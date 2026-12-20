@@ -1,12 +1,12 @@
 
-import { test } from '../utils';
+import { expectPageToLoad, test } from '../utils';
 import { expect } from '@playwright/test';
 
 test.describe('The Word Counts Page', () => {
   const url = '/summaries/wordcounts';
 
   test('successfully loads', async ({ page }) => {
-    await page.goto(url);
+    await expectPageToLoad(page, url, page.getByRole('heading', { level: 1, name: 'Word Counts' }));
   });
 
   test('Should display a message if no data is presented', async ({ page }) => {

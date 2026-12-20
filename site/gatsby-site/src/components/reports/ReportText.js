@@ -19,7 +19,12 @@ import { Trans } from 'react-i18next';
  * @param {number} continueLink -
  *     The link to the source text to show if maxQuotationChars is reached
  */
-function ReportText({ text, maxUiChars = null, maxQuotationChars = null, continueLink = null }) {
+function ReportText({
+  text = '',
+  maxUiChars = null,
+  maxQuotationChars = null,
+  continueLink = null,
+}) {
   const rehypePlugins = [];
 
   let maxChars = null;

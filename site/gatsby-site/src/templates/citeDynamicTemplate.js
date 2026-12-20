@@ -12,7 +12,6 @@ import { FIND_CLASSIFICATION } from '../graphql/classifications';
 
 function CiteDynamicTemplate({
   allMongodbAiidprodTaxa,
-  entitiesData,
   responses,
   incident_id,
   nlp_similar_incidents,
@@ -80,9 +79,17 @@ function CiteDynamicTemplate({
         incidentTemp.AllegedHarmedOrNearlyHarmedParties.map((e) => e.entity_id);
       incidentTemp.implicated_systems = incidentTemp.implicated_systems.map((e) => e.entity_id);
 
+      // The API returns each entity with its name, so no list of names is needed
+      const liveEntities = [
+        ...incidentData.incident.AllegedDeployerOfAISystem,
+        ...incidentData.incident.AllegedDeveloperOfAISystem,
+        ...incidentData.incident.AllegedHarmedOrNearlyHarmedParties,
+        ...incidentData.incident.implicated_systems,
+      ];
+
       const entities = computeEntities({
         incidents: [incidentTemp],
-        entities: entitiesData.nodes,
+        entities: liveEntities,
         responses: responses.nodes,
       });
 
