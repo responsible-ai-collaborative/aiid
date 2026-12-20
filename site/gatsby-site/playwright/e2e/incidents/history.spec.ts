@@ -1,5 +1,5 @@
 import { format, fromUnixTime } from 'date-fns';
-import { test, query } from '../../utils';
+import { expectPageToLoad, test, query } from '../../utils';
 import { expect } from '@playwright/test';
 import { init } from '../../memory-mongo';
 const { gql } = require('@apollo/client');
@@ -16,7 +16,7 @@ test.describe('Incidents', () => {
   const urlNoHistory = '/incidents/history/?incident_id=2';
 
   test('Successfully loads', async ({ page }) => {
-    await page.goto(url);
+    await expectPageToLoad(page, url, page.locator('[data-cy="history-table"]'));
   });
 
   test('Should display the Version History table data', async ({ page }) => {

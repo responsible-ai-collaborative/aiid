@@ -1,5 +1,5 @@
 import { expect, Page, Download } from '@playwright/test';
-import { test } from '../utils';
+import { expectPageToLoad, test } from '../utils';
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -7,7 +7,7 @@ test.describe('The Discover app', () => {
     const url = '/apps/discover';
 
     test('Successfully loads', async ({ page }) => {
-        await page.goto(url);
+        await expectPageToLoad(page, url, page.locator('div[data-cy="hits-container"] > div').first());
     });
 
     test('Should display empty state when no incidents are available', async ({ page, runOnlyOnEmptyEnvironment }) => {

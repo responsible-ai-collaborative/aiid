@@ -76,7 +76,7 @@ export default function AnyMerge() {
 
   const handleMergeClick = () => {
     const message = t(
-      'Are you sure you want to merge entity "{{deleted}}" into "{{kept}}"? \n\n This operation is not reversible.',
+      'Are you sure you want to merge entity "{{deleted}}" into "{{kept}}"?\n\nThis operation is not reversible.',
       { deleted: deletedEntityName, kept: keptEntityName }
     );
 

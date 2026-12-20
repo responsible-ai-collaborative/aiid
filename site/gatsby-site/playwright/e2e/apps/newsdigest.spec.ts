@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { test, query } from '../../utils';
+import { expectPageToLoad, test, query } from '../../utils';
 import { gql } from '@apollo/client';
 import { init } from '../../memory-mongo';
 import config from '../../config';
@@ -15,7 +15,7 @@ test.describe('News Digest', () => {
   const url = '/apps/newsdigest';
 
   test('Successfully loads', async ({ page }) => {
-    await page.goto(url);
+    await expectPageToLoad(page, url, page.getByRole('heading', { level: 1, name: 'Related News Digest' }));
   });
 
   test('Should load candidate cards', async ({ page }) => {

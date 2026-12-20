@@ -74,5 +74,15 @@
   "Alleged implicated AI systems": "Systèmes IA impliqués présumés",
   "Which AI systems were involved?": "Quels systèmes IA étaient impliqués ?",
   "Report Type": "Type de rapport",
-  "{{current}} / {{max}} characters": "{{current}} / {{max}} caractères"
+  "{{current}} / {{max}} characters": "{{current}} / {{max}} caractères",
+  "YYYY-MM-DD": "AAAA-MM-JJ",
+  "Maximum Displayed Characters": "Nombre maximal de caractères affichés",
+  "Quiet": "Silencieux",
+  "Unable to upload: ": "Échec du téléversement : ",
+  "Error fetching news. Scraping was blocked by {{newsUrl}}. Please enter the text manually.": "Erreur lors de la récupération de l'article. L'extraction a été bloquée par {{newsUrl}}. Veuillez saisir le texte manuellement.",
+  "Error reaching news info endpoint, please try again in a few seconds.": "Impossible de joindre le service d'informations sur les articles, veuillez réessayer dans quelques secondes.",
+  "Incident Title": "Titre de l'incident",
+  "Incident title": "Titre de l'incident",
+  "Related News Digest": "Résumé des actualités connexes",
+  "This summary features AI-related news, identified and matched to our database via NLP for textual similarity, including potential incidents and highlighted harm keywords.": "Ce résumé présente des actualités liées à l'IA, identifiées et appariées à notre base de données via le TAL pour une similarité textuelle, incluant des incidents potentiels et des mots-clés de dommage mis en évidence."
 }

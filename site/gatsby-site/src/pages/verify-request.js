@@ -30,7 +30,7 @@ const VerifyRequest = ({ location: { state } }) => {
           <Trans>Check your email</Trans>
         </h1>
         <p>
-          <Trans>A sign in link has been sent to {state.email}</Trans>
+          <Trans>A sign in link has been sent to {{ email: state.email }}</Trans>
         </p>
       </>
     );
