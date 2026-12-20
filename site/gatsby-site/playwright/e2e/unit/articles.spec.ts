@@ -107,8 +107,11 @@ test.describe('AI Incident Review catalog', () => {
     for (const article of journalRecord) {
       expect(article.path).toMatch(/^\/journal\/[a-z0-9-]+$/);
       expect(articleTypes).toContain(article.type);
-      if (article.doi) {
-        expect(article.doi).toMatch(/^10\.\d{4,9}\/\S+$/);
+      // Articles in the record have a DOI only once one is minted
+      const { doi } = article as { doi?: string | null };
+
+      if (doi) {
+        expect(doi).toMatch(/^10\.\d{4,9}\/\S+$/);
       }
     }
   });
