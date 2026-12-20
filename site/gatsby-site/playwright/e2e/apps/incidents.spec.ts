@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { fillAutoComplete, query, test, waitForRequest } from '../../utils';
+import { expectPageToLoad, fillAutoComplete, query, test, waitForRequest } from '../../utils';
 import { init } from '../../memory-mongo';
 import gql from 'graphql-tag';
 
@@ -7,8 +7,7 @@ test.describe('Incidents App', () => {
   const url = '/apps/incidents/';
 
   test('Successfully loads', async ({ page }) => {
-    await page.goto(url);
-    await expect(page).toHaveURL(url);
+    await expectPageToLoad(page, url, page.locator('[data-cy="row"]').first());
   });
 
   test('Should display a list of incidents', async ({ page }) => {

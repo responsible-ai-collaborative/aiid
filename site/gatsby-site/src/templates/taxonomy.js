@@ -39,16 +39,6 @@ export const pageQuery = graphql`
           short_name
           value_json
         }
-        fields {
-          geocode {
-            geometry {
-              location {
-                lat
-                lng
-              }
-            }
-          }
-        }
         publish
       }
     }

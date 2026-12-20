@@ -2,7 +2,7 @@ import { GraphQLBoolean, GraphQLFieldConfigMap, GraphQLInputObjectType, GraphQLI
 import { allow } from "graphql-shield";
 import { generateMutationFields, generateQueryFields, getQueryResolver } from "../utils";
 import { isRole } from "../rules";
-import { linkReportsToIncidents, logReportHistory, toUnixTime } from "./common";
+import { assertTranslationFilled, linkReportsToIncidents, logReportHistory, toUnixTime, translationDirtyUpdate } from "./common";
 import { ReportType } from "../types/report";
 import { Context, DBReport } from "../interfaces";
 
@@ -154,6 +154,8 @@ export const mutationFields: GraphQLFieldConfigMap<any, any> = {
         },
         type: ReportType,
         resolve: getQueryResolver(ReportType, async (filter, projection, options, obj, args, context) => {
+            assertTranslationFilled(args.input, ['title', 'text']);
+
             // update the translation in the `reports` collection
             const translationsCollection = context.client.db('translations').collection("reports");
 
@@ -162,7 +164,7 @@ export const mutationFields: GraphQLFieldConfigMap<any, any> = {
                 text: args.input.text,
                 plain_text: args.input.plain_text,
                 language: args.input.language,
-                dirty: args.input.dirty,
+                ...translationDirtyUpdate(args.input.dirty),
             };
             
             await translationsCollection.updateOne(

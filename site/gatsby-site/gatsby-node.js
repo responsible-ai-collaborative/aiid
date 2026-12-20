@@ -1,7 +1,5 @@
 const path = require('path');
 
-const { Client: GoogleMapsAPIClient } = require('@googlemaps/google-maps-services-js');
-
 const { startCase } = require('lodash');
 
 const { sentryWebpackPlugin } = require('@sentry/webpack-plugin');
@@ -17,8 +15,6 @@ const createLandingPage = require('./page-creators/createLandingPage');
 const createBackupsPage = require('./page-creators/createBackupsPage');
 
 const createTaxonomyPages = require('./page-creators/createTaxonomyPages');
-
-const createDownloadIndexPage = require('./page-creators/createDownloadIndexPage');
 
 const createDuplicatePages = require('./page-creators/createDuplicatePages');
 
@@ -44,8 +40,6 @@ const { getLanguages } = require('./i18n');
 
 const typeDefs = require('./typeDefs');
 
-const googleMapsApiClient = new GoogleMapsAPIClient({});
-
 const LookupIndex = require('./src/utils/LookupIndex');
 
 exports.createPages = async ({ actions, graphql, reporter }) => {
@@ -56,7 +50,6 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     ['/about_apps/2-submit', '/about_apps'],
     ['/about_apps/3-your_app_here', '/about_apps'],
     ['/apps/quickadd', '/apps/submit'],
-    ['/discover', '/apps/discover'],
     ['/discover', '/apps/discover'],
     ['/summaries', '/about_apps'],
     ['/about/1-governance', '/about'],
@@ -94,6 +87,28 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     }
   }
 
+  // Client-only routes are kept off paths that have static pages: Gatsby lists every static page a
+  // matchPath covers in the route list it ships in app.js, and /cite/:id and /es/* made that list
+  // 58,000 entries (4 MB). Netlify applies these rules only where no file matches, so built pages
+  // are served as before.
+  for (const prefix of localePrefixes) {
+    // An incident created since the last build has no page yet; its page reads it from the API.
+    createRedirect({
+      fromPath: `${prefix}/cite/:id`,
+      toPath: `${prefix}/cite/new/:id/`,
+      statusCode: 302,
+    });
+
+    // A missing localized path gets that language's 404 page, with a 404 status.
+    if (prefix) {
+      createRedirect({
+        fromPath: `${prefix}/*`,
+        toPath: `${prefix}/404/index.html`,
+        statusCode: 404,
+      });
+    }
+  }
+
   for (const pageCreator of [
     createMissingTranslationsPage,
     createBlogPages,
@@ -102,7 +117,6 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     createLandingPage,
     createBackupsPage,
     createTaxonomyPages,
-    createDownloadIndexPage,
     createDuplicatePages,
     createTsneVisualizationPage,
     createEntitiesPages,
@@ -125,9 +139,7 @@ exports.onCreateWebpackConfig = ({ actions, stage }) => {
         components: path.resolve(__dirname, 'src/components'),
         hooks: path.resolve(__dirname, 'src/hooks'),
         contexts: path.resolve(__dirname, 'src/contexts'),
-        mongodb: path.resolve(__dirname, 'src/mongodb'),
         pages: path.resolve(__dirname, 'src/pages'),
-        services: path.resolve(__dirname, 'src/services'),
         templates: path.resolve(__dirname, 'src/templates'),
         utils: path.resolve(__dirname, 'src/utils'),
         plugins: path.resolve(__dirname, 'plugins'),
@@ -226,41 +238,6 @@ exports.onCreateNode = async ({ node, getNode, actions }) => {
       value: node.frontmatter.previewText || startCase(parent.name),
     });
   }
-
-  if (node.internal.type == 'mongodbAiidprodClassifications') {
-    let value = { geometry: { location: { lat: 0, lng: 0 } } };
-
-    if (config.google.mapsApiKey) {
-      const locationAttribute = node.attributes.find((a) => a.short_name == 'Location');
-
-      try {
-        if (locationAttribute) {
-          const locationValue = JSON.parse(locationAttribute.value_json);
-
-          if (locationValue && locationValue !== '') {
-            const {
-              data: {
-                results: { 0: geometry },
-              },
-            } = await googleMapsApiClient.geocode({
-              params: { key: config.google.mapsApiKey, address: locationValue },
-            });
-
-            value = geometry;
-          }
-        }
-      } catch (e) {
-        console.log(e);
-        console.log('Error fetching geocode data for', locationAttribute?.value_json);
-      }
-    }
-
-    createNodeField({
-      name: 'geocode',
-      node,
-      value,
-    });
-  }
 };
 
 exports.createSchemaCustomization = ({ actions }) => {
@@ -332,10 +309,4 @@ exports.onPreInit = async ({ reporter }) => {
   await staticIndex.run();
 
   reporter.log('Lookup index created.');
-};
-
-exports.onPreBuild = function ({ reporter }) {
-  if (!config.google.mapsApiKey) {
-    reporter.warn('Missing environment variable GOOGLE_MAPS_API_KEY.');
-  }
 };

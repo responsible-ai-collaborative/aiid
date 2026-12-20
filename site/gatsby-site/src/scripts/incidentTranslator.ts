@@ -124,7 +124,9 @@ export default class IncidentTranslator {
 
     const query = {
       incident_id: { $in: items.map((item) => item.incident_id) },
-      $and: [{ language: to }, ...keys.map((key) => ({ [key]: { $exists: true } }))],
+      // A stored translation whose title or description is blank counts as missing, so a blank
+      // one left in the collection (the integrity tests fail on them) is translated and replaced.
+      $and: [{ language: to }, ...keys.map((key) => ({ [key]: { $regex: '\\S' } }))],
     };
 
     const translated = await incidentsTranslatedCollection

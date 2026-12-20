@@ -8,6 +8,18 @@ const getEntityId = (name) => {
 
 module.exports.getEntityId = getEntityId;
 
+const incidentEntityFields = [
+  'Alleged_deployer_of_AI_system',
+  'Alleged_developer_of_AI_system',
+  'Alleged_harmed_or_nearly_harmed_parties',
+  'implicated_systems',
+];
+
+/** The ids of the entities an incident names, each once. */
+module.exports.incidentEntityIds = (incident) => [
+  ...new Set(incidentEntityFields.flatMap((field) => incident[field] || [])),
+];
+
 module.exports.computeEntities = ({ incidents, entities, responses }) => {
   // Runs at build time and, for /entities, in the browser (SEE: src/templates/entities.js), so it
   // avoids scanning every incident for every entity.
@@ -215,6 +227,11 @@ module.exports.processEntities = async (allEntities, entitiesNames, createEntity
 
   for (const entityName of entitiesNames) {
     const entityId = getEntityId(entityName.customOption ? entityName.label : entityName);
+
+    // Names that differ only in case or punctuation share an id. SEE: getEntityId
+    if (entityIds.includes(entityId)) {
+      continue;
+    }
 
     entityIds.push(entityId);
 

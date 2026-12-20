@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
-import { test } from '../utils';
+import { expectPageToLoad, test } from '../utils';
 
 test.describe('The Database Snapshots Page', () => {
   const url = '/research/snapshots';
 
   test('Successfully loads', async ({ page }) => {
-    await page.goto(url);
+    await expectPageToLoad(page, url, page.getByRole('heading', { level: 1, name: 'Database Snapshots' }));
   });
 
   test(

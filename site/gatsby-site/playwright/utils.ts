@@ -1,5 +1,5 @@
 import { ApolloClient, HttpLink, InMemoryCache, OperationVariables, QueryOptions } from '@apollo/client';
-import { Page, Route, test as base, Request, expect } from '@playwright/test';
+import { Locator, Page, Route, test as base, Request, Response, expect } from '@playwright/test';
 import { minimatch } from 'minimatch'
 import config from './config';
 import assert from 'node:assert';
@@ -559,4 +559,59 @@ export async function mockAlgolia(page: Page) {
             json: algoliaMock,
         });
     });
+}
+
+/**
+ * Opens `url` and checks that the page loaded: the server answered without an error, the site's
+ * own scripts loaded, `content` (something the page shows only when it works, such as its
+ * heading) became visible, and no uncaught error was thrown in the page meanwhile.
+ *
+ * `page.goto` alone passes on a 404, a 500, a page whose scripts crashed and a page whose scripts
+ * never loaded, so a test that only opens a page checks almost nothing.
+ */
+export async function expectPageToLoad(page: Page, url: string, content: Locator) {
+
+    const errors: string[] = [];
+
+    const failedScripts: Response[] = [];
+
+    const recordError = (error: Error) => errors.push(error.message);
+
+    const recordScript = (response: Response) => {
+
+        if (response.request().resourceType() === 'script' && response.status() >= 400) {
+
+            failedScripts.push(response);
+        }
+    };
+
+    page.on('pageerror', recordError);
+
+    page.on('response', recordScript);
+
+    try {
+
+        const response = await page.goto(url);
+
+        expect(response?.status(), `HTTP status of ${url}`).toBeLessThan(400);
+
+        await expect(content).toBeVisible();
+
+        // Third-party scripts (analytics and the like) are not the page's concern
+        const { origin } = new URL(response!.url());
+
+        const failedSiteScripts = failedScripts
+            .filter((script) => new URL(script.url()).origin === origin)
+            .map((script) => `${script.status()} ${script.url()}`);
+
+        expect(failedSiteScripts, `Scripts of ${url} that failed to load`).toEqual([]);
+
+        expect(errors, `Uncaught errors while opening ${url}`).toEqual([]);
+
+    } finally {
+
+        page.off('pageerror', recordError);
+
+        page.off('response', recordScript);
+    }
 }
