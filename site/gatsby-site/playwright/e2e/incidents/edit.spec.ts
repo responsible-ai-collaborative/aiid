@@ -289,10 +289,11 @@ test.describe('Incidents', () => {
           dirty: true,
         },
         {
+          // No Japanese translation yet: the next translation run writes one, so no blank is saved
           language: 'ja',
-          title: "",
-          description: "",
-          dirty: true,
+          title: null,
+          description: null,
+          dirty: null,
         },
       ],
     });
@@ -342,10 +343,11 @@ test.describe('Incidents', () => {
           dirty: true,
         },
         {
+          // No Japanese translation yet: the next translation run writes one, so no blank is saved
           language: 'ja',
-          title: "",
-          description: "",
-          dirty: true,
+          title: null,
+          description: null,
+          dirty: null,
         },
       ],
     });

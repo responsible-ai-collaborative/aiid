@@ -2,7 +2,7 @@ import { format, fromUnixTime } from 'date-fns';
 import { LocalizedLink } from 'plugins/gatsby-theme-i18n';
 import React from 'react';
 import { Highlight } from 'react-instantsearch';
-import { VIEW_TYPES } from 'utils/discover';
+import { VIEW_TYPES, showsIncident } from 'utils/discover';
 import WebArchiveLink from '../../../components/ui/WebArchiveLink';
 
 export function citationReportUrl(item, viewType) {
@@ -32,7 +32,7 @@ export function HeaderTitle({ item, ...props }) {
         >
           <Highlight
             hit={item}
-            attribute={props.viewType === VIEW_TYPES.INCIDENTS ? 'incident_title' : 'title'}
+            attribute={showsIncident(item, props.viewType) ? 'incident_title' : 'title'}
           />
         </LocalizedLink>
       </h5>

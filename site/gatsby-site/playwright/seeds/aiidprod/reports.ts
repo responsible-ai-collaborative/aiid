@@ -281,7 +281,10 @@ const items: DBReport[] = [
         description: "Response Report",
         epoch_date_published: 1440633600,
         epoch_date_submitted: 1559347200,
-        image_url: "https://cdn.ttgtmedia.com/visuals/searchFinancialApplications/hr_technology/financialapplications_article_004.jpg",
+        // No image, so that incident 4, whose only report this is, tests the
+        // similar-incident placeholder (SEE: cite.spec.ts). A new imageless report
+        // would shift report numbers, counts and dates that other tests rely on.
+        image_url: "",
         language: "en",
         report_number: 9,
         source_domain: "searchhrsoftware.techtarget.com",
@@ -294,7 +297,7 @@ const items: DBReport[] = [
         tags: ["response"],
         plain_text: "Response report 9 text",
         editor_notes: "",
-        cloudinary_id: "reports/cdn.ttgtmedia.com/visuals/searchFinancialApplications/hr_technology/financialapplications_article_004.jpg",
+        cloudinary_id: "",
         embedding: {
             vector: [
                 -0.09370243549346924,
@@ -309,7 +312,7 @@ const items: DBReport[] = [
 
         // TODO: ditto
         // created_at: 1559347200000
-        
+
         snippet_max_characters: 3000,
     },
 ]

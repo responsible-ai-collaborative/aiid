@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
-import { Trans } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import Link from 'components/ui/Link';
 
 const WIDTH = 960;
@@ -116,6 +116,8 @@ const fitLabel = (label, width) =>
   label.length * 6 > width ? label.slice(0, Math.max(3, Math.floor(width / 6) - 1)) + '…' : label;
 
 export default function MediaTreemap({ reports }) {
+  const { t } = useTranslation();
+
   const years = useMemo(() => {
     const set = new Set();
 
@@ -223,7 +225,7 @@ export default function MediaTreemap({ reports }) {
               setYear(event.target.value === 'all' ? 'all' : Number(event.target.value))
             }
           >
-            <option value="all">all years</option>
+            <option value="all">{t('all years')}</option>
             {years.map((y) => (
               <option key={y} value={y}>
                 {y}
@@ -258,9 +260,14 @@ export default function MediaTreemap({ reports }) {
         </label>
       </div>
       <p className="text-sm text-gray-600" data-cy="treemap-summary">
-        {total} <Trans>reports from</Trans> {domains} <Trans>domains</Trans>;{' '}
-        <Trans>the domains shown account for</Trans> {total ? Math.round((100 * shown) / total) : 0}
-        %.{' '}
+        {t(
+          '{{total}} reports from {{domains}} domains; the domains shown account for {{percent}}%.',
+          {
+            total,
+            domains,
+            percent: total ? Math.round((100 * shown) / total) : 0,
+          }
+        )}{' '}
         <Trans>
           Tile area is the number of reports. Click a publication to zoom into its authors, and an
           author to open those reports in Discover.
@@ -278,8 +285,11 @@ export default function MediaTreemap({ reports }) {
               ← <Trans>All domains</Trans>
             </button>
             <span>
-              <strong>{focus.domain}</strong>: {authorTree.total} <Trans>reports</Trans>,{' '}
-              {authorTree.authors} <Trans>authors</Trans>
+              <strong>{focus.domain}</strong>:{' '}
+              {t('{{reports}} reports, {{authors}} authors', {
+                reports: authorTree.total,
+                authors: authorTree.authors,
+              })}
             </span>
           </>
         ) : (
@@ -338,16 +348,14 @@ export default function MediaTreemap({ reports }) {
                 data-cy="treemap-tile"
                 data-domain={label}
                 className="cursor-pointer"
-                onMouseEnter={() =>
-                  setHovered({ leaf, name: label, value: leaf.value, of: total, what: 'reports' })
-                }
+                onMouseEnter={() => setHovered({ leaf, name: label, value: leaf.value, of: total })}
                 onMouseLeave={() => setHovered(null)}
                 onClick={() => zoomIn(leaf)}
               >
-                <title>{`${label}: ${leaf.value} reports (${(
-                  (100 * leaf.value) /
-                  (total || 1)
-                ).toFixed(1)}%)`}</title>
+                <title>{`${label}: ${t('{{value}} reports ({{percent}}%)', {
+                  value: leaf.value,
+                  percent: ((100 * leaf.value) / (total || 1)).toFixed(1),
+                })}`}</title>
                 <rect
                   width={w}
                   height={h}
@@ -384,7 +392,7 @@ export default function MediaTreemap({ reports }) {
 
               const h = leaf.y1 - leaf.y0;
 
-              const label = leaf.data.name;
+              const label = leaf.data.unknown ? t(NO_AUTHOR) : leaf.data.name;
 
               const isHovered = hovered && hovered.leaf === leaf;
 
@@ -407,12 +415,12 @@ export default function MediaTreemap({ reports }) {
                         name: label,
                         value: leaf.value,
                         of: authorTree.total,
-                        what: `reports from ${focus.domain}`,
+                        domain: focus.domain,
                       })
                     }
                     onMouseLeave={() => setHovered(null)}
                   >
-                    <title>{`${label}: ${leaf.value} reports`}</title>
+                    <title>{`${label}: ${t('{{value}} reports', { value: leaf.value })}`}</title>
                     <rect
                       width={w}
                       height={h}
@@ -440,8 +448,17 @@ export default function MediaTreemap({ reports }) {
       <p className="text-sm min-h-[1.5rem]" data-cy="treemap-hover">
         {hovered ? (
           <>
-            <strong>{hovered.name}</strong>: {hovered.value} {hovered.what} (
-            {((100 * hovered.value) / (hovered.of || 1)).toFixed(1)}%)
+            <strong>{hovered.name}</strong>:{' '}
+            {t(
+              hovered.domain
+                ? '{{value}} reports from {{domain}} ({{percent}}%)'
+                : '{{value}} reports ({{percent}}%)',
+              {
+                value: hovered.value,
+                domain: hovered.domain,
+                percent: ((100 * hovered.value) / (hovered.of || 1)).toFixed(1),
+              }
+            )}
           </>
         ) : (
           <span className="text-gray-600">

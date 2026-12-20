@@ -1,9 +1,9 @@
-import { test } from '../utils';
+import { expectPageToLoad, test } from '../utils';
 
 test.describe('Incidents Summary', () => {
   const url = '/summaries/flagged';
 
   test('Successfully loads', async ({ page }) => {
-    await page.goto(url);
+    await expectPageToLoad(page, url, page.getByRole('heading', { level: 1, name: 'Flagged Incident List' }));
   });
 });

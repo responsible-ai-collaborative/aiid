@@ -1,12 +1,12 @@
 import { expect } from '@playwright/test';
-import { generateMagicLink, test } from '../utils';
+import { expectPageToLoad, generateMagicLink, test } from '../utils';
 import { init } from '../memory-mongo';
 
 test.describe('Login', () => {
   const url = '/login';
 
   test('Should successfully load login page', async ({ page }) => {
-    await page.goto(url);
+    await expectPageToLoad(page, url, page.locator('input[name="email"]'));
   });
 
   test('Should redirect to home page after login by default',

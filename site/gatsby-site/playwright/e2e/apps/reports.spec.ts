@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { test } from "../../utils";
+import { expectPageToLoad, test } from "../../utils";
 import { init } from "../../memory-mongo";
 import reports from "../../seeds/aiidprod/reports";
 import { DBReport } from "../../../server/interfaces";
@@ -9,11 +9,11 @@ test.describe('Reports App', () => {
   const url = '/apps/incidents';
 
   test('Successfully loads reports', async ({ page }) => {
-    await page.goto(url + '?view=reports');
+    await expectPageToLoad(page, url + '?view=reports', page.locator('[data-cy="row"]').first());
   });
 
   test('Successfully loads issue reports', async ({ page }) => {
-    await page.goto(url + '?view=issueReports');
+    await expectPageToLoad(page, url + '?view=issueReports', page.locator('[data-cy="row"]').first());
   });
 
   test('Filters a report by title', async ({ page }) => {

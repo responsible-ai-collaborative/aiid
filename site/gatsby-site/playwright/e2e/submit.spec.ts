@@ -1,5 +1,5 @@
 import parseNews from '../fixtures/api/parseNews.json';
-import { conditionalIntercept, waitForRequest, setEditorText, test, trackRequest, query, fillAutoComplete, testUser } from '../utils';
+import { expectPageToLoad, conditionalIntercept, waitForRequest, setEditorText, test, trackRequest, query, fillAutoComplete, testUser } from '../utils';
 import { expect } from '@playwright/test';
 import { init } from '../memory-mongo';
 import gql from 'graphql-tag';
@@ -31,7 +31,7 @@ test.describe('The Submit form', () => {
     });
 
     test('Successfully loads', async ({ page }) => {
-        await page.goto(url);
+        await expectPageToLoad(page, url, page.getByRole('heading', { level: 1, name: 'Submit a New Report' }));
     });
 
     test('Shows a live character count and the limit next to the report text', async ({ page }) => {
@@ -102,7 +102,7 @@ test.describe('The Submit form', () => {
         // Any submitter can propose the new incident's title, not only editors. SEE: #4197
         await page.locator('[name="incident_title"]').fill('YouTube Kids Showed Inappropriate Videos');
 
-        await page.locator('[name="description"]').fill('Description');
+        await page.locator('textarea[name="description"]').fill('Description');
 
         await expect(page.locator('[name="incident_editors"]')).not.toBeVisible();
 
@@ -240,7 +240,7 @@ test.describe('The Submit form', () => {
 
         await page.locator('[name="incident_title"]').fill('Elsagate');
 
-        await page.locator('[name="description"]').fill('Description');
+        await page.locator('textarea[name="description"]').fill('Description');
 
         await fillAutoComplete(page, "#input-incident_editors", 'John', 'John Doe');
 
@@ -332,7 +332,7 @@ test.describe('The Submit form', () => {
 
         await expect(page.locator('[name="incident_title"]')).not.toBeVisible();
 
-        await expect(page.locator('[name="description"]')).not.toBeVisible();
+        await expect(page.locator('textarea[name="description"]')).not.toBeVisible();
 
         await expect(page.locator('[name="incident_editors"]')).not.toBeVisible();
 
