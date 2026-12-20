@@ -51,13 +51,6 @@ const typeDefs = `
         implicated_systems: [String]
     }
     
-    type mongodbAiidprodSubmissions implements Node {
-        nlp_similar_incidents: [nlpSimilarIncident]
-        editor_similar_incidents: [Int]
-        editor_dissimilar_incidents: [Int]
-        snippet_max_characters: Int
-    }
-
     type mongodbAiidprodReports implements Node {
         title: String
         description: String

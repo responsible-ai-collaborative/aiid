@@ -42,7 +42,6 @@
     "cors": "^2.8.6",
     "cross-fetch": "^4.1.0",
     "csv-parse": "^7.0.3",
-    "csvtojson": "^2.0.14",
     "d3": "^7.9.2",
     "date-fns": "^2.30.0",
     "date-fns-tz": "^2.0.1",
@@ -139,8 +138,8 @@
   "scripts": {
     "start": "netlify dev -c \"gatsby develop -p 7999\" --target-port 7999 --port 8000 --offline --no-open",
     "build": "npm run codegen && netlify build --offline --context=${npm_config_context:-branch-deploy}",
-    "format": "prettier --write \"{src,page-creators,pages,constants}/**/*.{js,jsx,css,json}\"",
-    "lint": "eslint --fix \"{src,page-creators,pages,constants}/**/*.{js,jsx}\"",
+    "format": "prettier --write \"{src,page-creators,constants}/**/*.{js,jsx,css,json}\"",
+    "lint": "eslint --fix \"{src,page-creators,constants}/**/*.{js,jsx}\"",
     "serve": "netlify dev --target-port 9000 --port 8000 -d public --offline",
     "test:e2e": "npx playwright test playwright/e2e --ui",
     "test:e2e:ci": "DEBUG=pw:webserver npx playwright test $TEST_FOLDER --shard=$SHARD_INDEX/$SHARD_TOTAL",

@@ -87,37 +87,15 @@ You can find a list of all custom types in the `custom_types` folder.
 5. Remember, the new content won't be available on your page until it is published.
 6. To publish, click `Publish`.
 
-#### Prismic & Netlify Hook integration
+#### Rebuilding when Prismic content is published
 
-> [!WARNING]
-> This is outdated: [GitHub Issue #3306](https://github.com/responsible-ai-collaborative/aiid/issues/3306)
-
-To make your recently published Prismic content available on your page, a Netlify build must be triggered. To do this, create a Netlify Build Hook.
+Publishing or unpublishing a document in Prismic calls the `prismicWebhook` Netlify function, which starts the `staging.yml` or `production.yml` workflow on GitHub. [PRISMIC.md](PRISMIC.md#prismic-github-action-webhook) explains how to set it up.
 
 #### Prismic environment variables
 
 Add the following environment variables to Netlify:
 - `GATSBY_PRISMIC_REPO_NAME=[name_of_your_repository]` (from step 3 in the Prismic Setup section)
 - `PRISMIC_ACCESS_TOKEN=[your_prismic_access_token]` (from step 6 in the Prismic Setup section)
-
-#### Create Prismic/Netlify Hook
-
-> [!WARNING]
-> This is outdated: [GitHub Issue #3306](https://github.com/responsible-ai-collaborative/aiid/issues/3306)
-
-1. Log in to your Netlify account.
-2. Navigate to `Deploys`.
-3. Go to `Deploy settings`.
-4. Scroll to `Build Hooks`.
-5. Click `Add build hook`.
-6. Name it and assign a branch.
-7. Click `Save`.
-8. Copy the generated URL.
-9. Go to your Prismic repository.
-10. Navigate to `Settings` > `Webhooks`.
-11. Create a new webhook and paste the URL into the URL field.
-12. In `Triggers`, select `A document is published` and `A document is unpublished` options.
-13. Click `Add this webhook`.
 
 
 ## Algolia
@@ -233,7 +211,6 @@ Variables
 ```
 CLOUDFLARE_R2_ACCOUNT_ID
 CLOUDFLARE_R2_BUCKET_NAME
-CYPRESS_PROJECT_ID
 GATSBY_ALGOLIA_APP_ID
 GATSBY_ALGOLIA_SEARCH_KEY
 GATSBY_AVAILABLE_LANGUAGES

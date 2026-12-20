@@ -88,15 +88,15 @@ Administering data requires administrative access to the database. This access i
 * `url`: "https://blogs.wsj.com/digits/2015/05/19/googles-youtube-kids-app-criti" # The fully qualified URL to the report as hosted on the web.
 * `cloudinary_id`: "reports/<some URL>" Public ID used by Cloudinary to host the report's main image.
 
-[site/realm/data_sources/mongodb-atlas/aiidprod/incidents/schema.json](site/realm/data_sources/mongodb-atlas/aiidprod/incidents/schema.json)
+GraphQL type: [site/gatsby-site/server/types/incidents.ts](../gatsby-site/server/types/incidents.ts)
 
 ## QuickAdd Collection
 
-[site/realm/data_sources/mongodb-atlas/aiidprod/quickadd/schema.json](site/realm/data_sources/mongodb-atlas/aiidprod/quickadd/schema.json)
+GraphQL type: [site/gatsby-site/server/fields/quickadds.ts](../gatsby-site/server/fields/quickadds.ts)
 
 ## Submissions Collection
 
-[site/realm/data_sources/mongodb-atlas/aiidprod/submissions/schema.json](site/realm/data_sources/mongodb-atlas/aiidprod/submissions/schema.json)
+GraphQL type: [site/gatsby-site/server/types/submission.ts](../gatsby-site/server/types/submission.ts)
 
 ### Status
 
@@ -115,7 +115,7 @@ Systems
 * `duplicate_incident_number`: 90
 * `true_incident_number`: 77
 
-[site/realm/data_sources/mongodb-atlas/aiidprod/duplicates/schema.json](site/realm/data_sources/mongodb-atlas/aiidprod/duplicates/schema.json)
+GraphQL type: [site/gatsby-site/server/types/duplicate.ts](../gatsby-site/server/types/duplicate.ts)
 
 ## Taxa Collection Details
 
@@ -172,7 +172,7 @@ Systems
 
 **MongoDB System Schema**
 
-[site/realm/ data_sources/mongodb-atlas/aiidprod/taxa/schema.json](site/realm/data_sources/mongodb-atlas/aiidprod/taxa/schema.json)
+GraphQL type: [site/gatsby-site/server/types/taxa.ts](../gatsby-site/server/types/taxa.ts)
 
 ## Classifications Collection
 
