@@ -168,7 +168,7 @@ Systems
   * enum: a single selection from a list of values
   * date: a timestamp dereferences to a specific day. The number of seconds into the day are dropped
   * bool: generally a checkbox
-  * location: the string represents a named place which is geocoded as latitude and longitude values
+  * location: the string represents a named place
 
 **MongoDB System Schema**
 
