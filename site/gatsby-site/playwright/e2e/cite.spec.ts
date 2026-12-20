@@ -349,12 +349,14 @@ test.describe('Cite pages', () => {
 
     test('Should render a placeholder thumbnail for similar incidents whose first report has no image', async ({ page }) => {
         // Incident 1 has editor_similar_incidents = [4]; incident 4's first report
-        // (report 100) has empty image_url and cloudinary_id, so the similar-incident
+        // (report 9) has empty image_url and cloudinary_id, so the similar-incident
         // card must fall back to PlaceholderImage rather than skipping the image
         // area entirely (regression for issue #3648).
         await page.goto('/cite/1');
 
-        const card = page.locator('[data-cy="similar-incident-card"]', {
+        // The page renders the list twice, in the main column and in the side column,
+        // and shows one of them depending on the screen width.
+        const card = page.locator('[data-cy="similar-incident-card"]:visible', {
             has: page.locator('h3', { hasText: 'Test title 4' }),
         });
 

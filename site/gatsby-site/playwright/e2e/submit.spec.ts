@@ -102,7 +102,7 @@ test.describe('The Submit form', () => {
         // Any submitter can propose the new incident's title, not only editors. SEE: #4197
         await page.locator('[name="incident_title"]').fill('YouTube Kids Showed Inappropriate Videos');
 
-        await page.locator('[name="description"]').fill('Description');
+        await page.locator('textarea[name="description"]').fill('Description');
 
         await expect(page.locator('[name="incident_editors"]')).not.toBeVisible();
 
@@ -240,7 +240,7 @@ test.describe('The Submit form', () => {
 
         await page.locator('[name="incident_title"]').fill('Elsagate');
 
-        await page.locator('[name="description"]').fill('Description');
+        await page.locator('textarea[name="description"]').fill('Description');
 
         await fillAutoComplete(page, "#input-incident_editors", 'John', 'John Doe');
 
@@ -332,7 +332,7 @@ test.describe('The Submit form', () => {
 
         await expect(page.locator('[name="incident_title"]')).not.toBeVisible();
 
-        await expect(page.locator('[name="description"]')).not.toBeVisible();
+        await expect(page.locator('textarea[name="description"]')).not.toBeVisible();
 
         await expect(page.locator('[name="incident_editors"]')).not.toBeVisible();
 
