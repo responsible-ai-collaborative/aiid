@@ -141,7 +141,8 @@ const config = {
   ],
   // Pages of no use to crawlers: tools that need a login (anonymous visitors see only a login
   // prompt), account pages, and pages that only redirect. robots.txt disallows them and the
-  // sitemap leaves them out, in every language. SEE: gatsby-node.js onPostBuild, gatsby-config.js
+  // sitemap leaves them out, in every language. The login and signup pages stay in, so people
+  // can find them by search. SEE: gatsby-node.js onPostBuild, gatsby-config.js
   crawlerExcludedPaths: [
     '/account',
     '/admin',
@@ -159,11 +160,9 @@ const config = {
     '/incidents/edit',
     '/incidents/history',
     '/incidents/new',
-    '/login',
     '/logout',
     '/magic-link',
     '/random',
-    '/signup',
     '/unsubscribe',
     '/verify-request',
   ],
