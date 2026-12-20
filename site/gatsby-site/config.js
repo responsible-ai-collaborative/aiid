@@ -7,15 +7,10 @@ const config = {
     gaTrackingId: 'UA-23867277-2',
   },
   realm: {
-    review_db: {
-      db_name: 'aiidprod',
-      db_collection: 'submissions',
-    },
     production_db: {
       db_name: 'aiidprod',
       db_history_name: 'history',
       db_custom_data: 'customData',
-      db_collection: 'incidents',
       db_auth: 'auth',
     },
   },
@@ -37,8 +32,6 @@ const config = {
 		    </a>
 		  </li>`,
     search: {
-      enabled: false,
-      indexName: '',
       algoliaAppId: process.env.GATSBY_ALGOLIA_APP_ID || 'JD5JCVZEVS',
       algoliaSearchKey: process.env.GATSBY_ALGOLIA_SEARCH_KEY || 'c5e99d93261645721a1765fe4414389c',
       algoliaAdminKey: process.env.ALGOLIA_ADMIN_KEY,
@@ -90,8 +83,6 @@ const config = {
       { title: 'AI Incident Review', label: 'blog', url: '/journal/', items: [] },
       { title: 'AI News Digest', label: 'newsdigest', url: '/apps/newsdigest/', items: [] },
     ],
-    frontline: true,
-    ignoreIndex: false,
   },
   // The footer shared with docs.incidentdatabase.ai and bib.incidentdatabase.ai, so readers can move
   // between the three sites. When changing a link here, change it in the other two as well:
@@ -152,28 +143,8 @@ const config = {
     title: 'Artificial Intelligence Incident Database',
     description: 'a collection of intelligent system harms in the real world ',
     ogImage: 'https://incidentdatabase.ai/logos/AIID_1000x1000px.png',
-    docsLocation: '/',
     favicon: '/favicon.png',
     twitterAccount: '@IncidentsDB',
-  },
-  pwa: {
-    enabled: false, // disabling this will also remove the existing service worker.
-    manifest: {
-      name: 'The Artificial Intelligence Incident Database',
-      short_name: 'AIID',
-      start_url: '/',
-      background_color: '#6b37bf',
-      theme_color: '#6b37bf',
-      display: 'standalone',
-      crossOrigin: 'use-credentials',
-      icons: [
-        {
-          src: 'src/pwa-512.png',
-          sizes: `512x512`,
-          type: `image/png`,
-        },
-      ],
-    },
   },
   cloudinary: {
     cloudName: 'pai',
@@ -183,12 +154,8 @@ const config = {
     replicaSet: process.env.MONGODB_REPLICA_SET,
     translationsConnectionString: process.env.MONGODB_TRANSLATIONS_CONNECTION_STRING,
   },
-  google: {
-    mapsApiKey: process.env.GOOGLE_MAPS_API_KEY,
-  },
   i18n: {
     availableLanguages: String(process.env.GATSBY_AVAILABLE_LANGUAGES).split(',') || ['en'],
-    translateApikey: process.env.GOOGLE_TRANSLATE_API_KEY,
     defaultLanguage: 'en',
   },
   discover: {
@@ -230,7 +197,6 @@ const requiredEnvs = {
   // GATSBY_ALGOLIA_SEARCH_KEY: process.env.GATSBY_ALGOLIA_SEARCH_KEY,
   // GATSBY_ALGOLIA_APP_ID: process.env.GATSBY_ALGOLIA_APP_ID,
   // ALGOLIA_ADMIN_KEY: process.env.ALGOLIA_ADMIN_KEY,
-  // GOOGLE_MAPS_API_KEY: process.env.GOOGLE_MAPS_API_KEY,
   // GOOGLE_TRANSLATE_API_KEY: process.env.GOOGLE_TRANSLATE_API_KEY,
   // CLOUDFLARE_R2_ACCOUNT_ID: process.env.CLOUDFLARE_R2_ACCOUNT_ID,
   // CLOUDFLARE_R2_ACCESS_KEY_ID: process.env.CLOUDFLARE_R2_ACCESS_KEY_ID,
