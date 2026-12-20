@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test';
 import { gql } from '@apollo/client';
-import { query, test } from '../utils';
+import { expectPageToLoad, query, test } from '../utils';
 
 const urls = [
   { namespace: 'CSETv0', url: '/taxonomies/csetv0' },
@@ -9,7 +9,7 @@ const urls = [
 
 urls.forEach(({ namespace, url }) => {
   test(`successfully loads ${namespace}`, async ({ page }) => {
-    await page.goto(url);
+    await expectPageToLoad(page, url, page.locator('h1', { hasText: namespace }));
   });
 
   if (namespace === 'CSETv0') {

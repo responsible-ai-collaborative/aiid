@@ -57,7 +57,7 @@ const SubmittedIncidentsPage = () => {
       addToast({
         message: (
           <Trans i18n={i18n} ns="submitted">
-            Error deleting quick added incident: {error.message}
+            Error deleting quick added incident: {{ message: error.message }}
           </Trans>
         ),
         severity: SEVERITY.danger,

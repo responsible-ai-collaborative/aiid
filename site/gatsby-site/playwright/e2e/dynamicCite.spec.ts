@@ -1,4 +1,4 @@
-import { test } from '../utils';
+import { expectPageToLoad, test } from '../utils';
 import config from '../config';
 import { expect } from '@playwright/test';
 import { init, seedCollection } from '../memory-mongo';
@@ -12,7 +12,8 @@ test.describe('Dynamic Cite pages', () => {
     // SEE: server/apiAccess.ts
     await login();
 
-    await page.goto(url);
+    // Only logged-in users can switch the page to live data
+    await expectPageToLoad(page, url, page.locator('[data-cy="toogle-live-data"]'));
   });
 
   test("Shouldn't display live data option if it's not logged in", async ({ page }) => {

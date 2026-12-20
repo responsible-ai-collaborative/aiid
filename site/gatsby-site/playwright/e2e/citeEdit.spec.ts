@@ -1,4 +1,4 @@
-import { query, setEditorText, getEditorText, test } from '../utils';
+import { expectPageToLoad, query, setEditorText, getEditorText, test } from '../utils';
 import { expect } from '@playwright/test';
 import { init } from '../memory-mongo';
 import reports from '../seeds/aiidprod/reports';
@@ -13,8 +13,11 @@ test.describe('Edit report', () => {
     await init();
   });
 
-  test('Successfully loads', async ({ page }) => {
-    await page.goto(url);
+  test('Successfully loads', async ({ page, login }) => {
+    // Visitors who aren't logged in see only a notice asking them to log in
+    await login();
+
+    await expectPageToLoad(page, url, page.getByRole('heading', { level: 1, name: 'Editing Incident Report 3' }));
   });
 
   test('Should load and update report values', async ({ page, login }) => {

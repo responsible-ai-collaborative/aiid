@@ -73,7 +73,7 @@ function NewIncidentPage() {
   });
 
   const updateErrorToast = ({ newIncidentId, error }) => ({
-    message: t('Error creating incident {{incidentId}}.', { newIncidentId }),
+    message: t('Error creating incident {{incidentId}}.', { incidentId: newIncidentId }),
     severity: SEVERITY.danger,
     error,
   });
