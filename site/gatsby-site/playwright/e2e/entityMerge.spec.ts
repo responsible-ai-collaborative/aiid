@@ -1,4 +1,4 @@
-import { test, query, fillAutoComplete } from '../utils';
+import { expectPageToLoad, test, query, fillAutoComplete } from '../utils';
 import { expect } from '@playwright/test';
 import { init } from '../memory-mongo';
 import gql from 'graphql-tag';
@@ -10,8 +10,11 @@ test.describe('Entity Merge Page', () => {
     await init();
   });
 
-  test('Successfully loads', async ({ page }) => {
-    await page.goto(url);
+  test('Successfully loads', async ({ page, login }) => {
+    // Visitors who aren't logged in see only a notice asking them to log in
+    await login();
+
+    await expectPageToLoad(page, url, page.getByRole('heading', { level: 1, name: 'Entity Merge Tool' }));
   });
 
   test('Should require authentication', async ({ page }) => {

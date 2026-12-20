@@ -1,5 +1,5 @@
 import { expect, Page, Download } from '@playwright/test';
-import { conditionalIntercept, mockDate, waitForRequest, test } from '../utils';
+import { expectPageToLoad, conditionalIntercept, mockDate, waitForRequest, test } from '../utils';
 import flaggedReport from '../fixtures/reports/flagged.json';
 import unflaggedReport from '../fixtures/reports/unflagged.json';
 import { getUnixTime } from 'date-fns';
@@ -11,7 +11,7 @@ test.describe('The Discover app', () => {
     const url = '/apps/discover';
 
     test('Successfully loads', async ({ page }) => {
-        await page.goto(url);
+        await expectPageToLoad(page, url, page.locator('div[data-cy="hits-container"] > div').first());
     });
 
     test('Should display empty state when no incidents are available', async ({ page, runOnlyOnEmptyEnvironment }) => {

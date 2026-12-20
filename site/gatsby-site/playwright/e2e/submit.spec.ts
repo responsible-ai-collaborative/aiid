@@ -1,5 +1,5 @@
 import parseNews from '../fixtures/api/parseNews.json';
-import { conditionalIntercept, waitForRequest, setEditorText, test, trackRequest, query, fillAutoComplete, testUser } from '../utils';
+import { expectPageToLoad, conditionalIntercept, waitForRequest, setEditorText, test, trackRequest, query, fillAutoComplete, testUser } from '../utils';
 import { expect } from '@playwright/test';
 import { init } from '../memory-mongo';
 import gql from 'graphql-tag';
@@ -31,7 +31,7 @@ test.describe('The Submit form', () => {
     });
 
     test('Successfully loads', async ({ page }) => {
-        await page.goto(url);
+        await expectPageToLoad(page, url, page.getByRole('heading', { level: 1, name: 'Submit a New Report' }));
     });
 
     test('Shows a live character count and the limit next to the report text', async ({ page }) => {

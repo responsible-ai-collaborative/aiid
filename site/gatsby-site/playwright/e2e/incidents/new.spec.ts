@@ -1,13 +1,16 @@
 import { expect } from '@playwright/test';
 import gql from 'graphql-tag';
-import { test, conditionalIntercept, waitForRequest, query, fillAutoComplete } from '../../utils';
+import { expectPageToLoad, test, conditionalIntercept, waitForRequest, query, fillAutoComplete } from '../../utils';
 import { init } from '../../memory-mongo';
 
 test.describe('New Incident page', () => {
   const url = '/incidents/new';
 
-  test('Successfully loads', async ({ page }) => {
-    await page.goto(url);
+  test('Successfully loads', async ({ page, login }) => {
+    // Visitors who aren't logged in see only a notice asking them to log in
+    await login();
+
+    await expectPageToLoad(page, url, page.locator('[data-cy="incident-form"]'));
   });
 
   test('Should successfully create a new incident', async ({ page, login }) => {
