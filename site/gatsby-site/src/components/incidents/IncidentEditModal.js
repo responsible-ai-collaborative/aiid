@@ -13,6 +13,7 @@ import { Formik } from 'formik';
 import { LocalizedLink } from 'plugins/gatsby-theme-i18n';
 import { useTranslation, Trans } from 'react-i18next';
 import { processEntities } from '../../utils/entities';
+import { translationUpdates } from '../../utils/translationUpdates';
 import { useUserContext } from 'contexts/UserContext';
 import { useLocalization } from 'plugins/gatsby-theme-i18n';
 import pick from 'lodash/pick';
@@ -157,26 +158,18 @@ export default function IncidentEditModal({ show, onClose, incidentId }) {
         },
       });
 
-      // update incident translations
-      for (const { code } of availableLanguages.filter((c) => c.code !== 'en')) {
-        const updatedTranslation = pick(values[`translations_${code}`], translationsFields);
+      const translations = translationUpdates({
+        values,
+        languages: availableLanguages.map((c) => c.code).filter((code) => code !== 'en'),
+        fields: translationsFields,
+        sourceChanged:
+          values.title !== incident.title || values.description !== incident.description,
+      });
 
-        // check if at least one of the translationsFields is not empty
-        const shouldUpdateTranslation = translationsFields.some(
-          (field) => updatedTranslation[field] && updatedTranslation[field] !== ''
-        );
-
-        if (shouldUpdateTranslation) {
-          await updateIncidentTranslation({
-            variables: {
-              input: {
-                ...updatedTranslation,
-                language: code,
-                incident_id: incidentId,
-              },
-            },
-          });
-        }
+      for (const translation of translations) {
+        await updateIncidentTranslation({
+          variables: { input: { ...translation, incident_id: incidentId } },
+        });
       }
 
       addToast(updateSuccessToast({ incidentId }));
