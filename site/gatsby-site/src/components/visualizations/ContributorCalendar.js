@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import * as d3 from 'd3';
-import { Trans } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import Link from 'components/ui/Link';
 
 const CELL = 13;
@@ -79,6 +79,8 @@ export function buildCalendar({ reports, year, submitter }) {
 }
 
 export default function ContributorCalendar({ incidents }) {
+  const { t } = useTranslation();
+
   const reports = useMemo(() => flattenReports(incidents), [incidents]);
 
   // every year with a submission, latest first: one calendar row each
@@ -140,7 +142,7 @@ export default function ContributorCalendar({ incidents }) {
               setSelectedDay(null);
             }}
           >
-            <option value="all">all submitters</option>
+            <option value="all">{t('all submitters')}</option>
             {submitters.map(([name, count]) => (
               <option key={name} value={name}>
                 {name} ({count})
@@ -150,16 +152,20 @@ export default function ContributorCalendar({ incidents }) {
         </label>
       </div>
       <p className="text-sm text-gray-600" data-cy="calendar-summary">
-        {total} <Trans>reports submitted</Trans>
-        {years.length > 0 && (
-          <>
-            {' '}
-            <Trans>from</Trans> {years[years.length - 1]} <Trans>to</Trans> {years[0]}
-          </>
-        )}
+        {years.length > 0
+          ? t('{{total}} reports submitted from {{first}} to {{last}}', {
+              total,
+              first: years[years.length - 1],
+              last: years[0],
+            })
+          : t('{{total}} reports submitted', { total })}
         {busiest && busiest.reports.length > 0 && (
           <>
-            , <Trans>busiest day</Trans> {busiest.key} ({busiest.reports.length})
+            ,{' '}
+            {t('busiest day {{day}} ({{reports}})', {
+              day: busiest.key,
+              reports: busiest.reports.length,
+            })}
           </>
         )}
         . <Trans>One row per year. Click a day to list its reports.</Trans>
@@ -233,7 +239,9 @@ export default function ContributorCalendar({ incidents }) {
                         setSelectedDay(selectedDay === day.key ? null : day.key)
                       }
                     >
-                      <title>{`${day.key}: ${day.reports.length} reports`}</title>
+                      <title>{`${day.key}: ${t('{{value}} reports', {
+                        value: day.reports.length,
+                      })}`}</title>
                     </rect>
                   ))}
                 </svg>
@@ -276,7 +284,7 @@ export default function ContributorCalendar({ incidents }) {
             </ul>
             {selected.reports.length > 300 && (
               <p className="text-sm text-gray-600 mt-2">
-                +{selected.reports.length - 300} <Trans>more</Trans>
+                {t('+{{extra}} more', { extra: selected.reports.length - 300 })}
               </p>
             )}
           </>

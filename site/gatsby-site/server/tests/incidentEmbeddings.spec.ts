@@ -96,10 +96,10 @@ describe('embedding provider profiles and validation', () => {
   });
 
   it.each([
-    ['nvidia/nemotron-3.5-embed-1b', 'your data : where, Data : when'],
-    ['nvidia/nemotron-3.5-embed-8b', 'your data : where, Data : when'],
-    ['vendor/new-model', 'your data: where, Data: when'],
-  ])('spaces "data:" only for Nemotron 3.5 (%s)', async (model, expected) => {
+    ['nvidia/nemotron-3.5-embed-1b', 'data : x, Data : y, <\u200bimg src=z>, <\u200b IMG>'],
+    ['nvidia/nemotron-3.5-embed-8b', 'data : x, Data : y, <\u200bimg src=z>, <\u200b IMG>'],
+    ['vendor/new-model', 'data: x, Data: y, <img src=z>, < IMG>'],
+  ])('rewrites "data:" and "<img" only for Nemotron 3.5 (%s)', async (model, expected) => {
     process.env.EMBEDDING_MODEL = model;
     const fetchMock = jest
       .fn()
@@ -108,7 +108,7 @@ describe('embedding provider profiles and validation', () => {
       );
     global.fetch = fetchMock;
 
-    await createEmbeddingProvider().embed(['your data: where, Data: when']);
+    await createEmbeddingProvider().embed(['data: x, Data: y, <img src=z>, < IMG>']);
 
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).input).toEqual([expected]);
   });

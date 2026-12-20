@@ -1,4 +1,4 @@
-import { test } from '../utils';
+import { expectPageToLoad, test } from '../utils';
 import { expect } from '@playwright/test';
 import { SUBSCRIPTION_TYPE } from '../../src/utils/subscriptions.js';
 import { DBSubscription } from '../seeds/customData/subscriptions';
@@ -15,7 +15,7 @@ test.describe('Individual Entity page', () => {
   const url = `/entities/${entity.entity_id}`;
 
   test('Successfully loads', async ({ page, skipOnEmptyEnvironment }) => {
-    await page.goto(url);
+    await expectPageToLoad(page, url, page.getByRole('heading', { level: 1, name: entity.name, exact: true }));
   });
 
   test('Should subscribe to new Entity incidents (authenticated user)', async ({ page, login }) => {

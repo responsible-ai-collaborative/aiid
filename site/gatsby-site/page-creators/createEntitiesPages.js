@@ -83,6 +83,15 @@ const createEntitiesPages = async (graphql, createPage) => {
         relatedEntities: entity.relatedEntities,
         responses: entity.responses,
         entityRelationships: currentEntityRelationships,
+        // The page query reads the names of only these entities: this one, those it shares an
+        // incident with, and those it has a relationship with.
+        entity_ids: [
+          ...new Set([
+            id,
+            ...entity.relatedEntities,
+            ...currentEntityRelationships.flatMap((rel) => [rel.sub, rel.obj]),
+          ]),
+        ],
       },
     });
   }

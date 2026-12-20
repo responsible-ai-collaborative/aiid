@@ -21,20 +21,21 @@ const HeadContent = ({
         <>
           <title>{metaTitle}</title>
           <meta property="og:title" content={metaTitle} />
-          <meta property="twitter:title" content={metaTitle} />
+          <meta name="twitter:title" content={metaTitle} />
         </>
       )}
 
       {metaDescription && (
         <>
+          <meta name="description" content={metaDescription} />
           <meta property="og:description" content={metaDescription} />
-          <meta property="twitter:description" content={metaDescription} />
+          <meta name="twitter:description" content={metaDescription} />
         </>
       )}
 
       {metaImage && (
         <>
-          <meta property="twitter:image" content={metaImage} />
+          <meta name="twitter:image" content={metaImage} />
           <meta property="og:image" content={metaImage} />
         </>
       )}
@@ -52,11 +53,11 @@ const HeadContent = ({
         <>
           <link rel="canonical" href={canonicalUrl} />
           <meta property="og:url" content={canonicalUrl} />
-          <meta property="twitter:url" content={canonicalUrl} />
+          <meta name="twitter:url" content={canonicalUrl} />
         </>
       )}
 
-      <meta property="twitter:card" content="summary_large_image" />
+      <meta name="twitter:card" content="summary_large_image" />
       {config.siteMetadata.favicon && (
         <link rel="shortcut icon" type="image/svg" href={config.siteMetadata.favicon} />
       )}

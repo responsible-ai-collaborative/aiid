@@ -17,7 +17,7 @@ const incidents: DBIncident[] = [
         // TODO: this aren't required but break the build if missing
         editor_notes: "",
         nlp_similar_incidents: [],
-        editor_similar_incidents: [],
+        editor_similar_incidents: [4],
         editor_dissimilar_incidents: [],
         flagged_dissimilar_incidents: [],
         date_modified: "2020-01-01T00:00:00.000Z",

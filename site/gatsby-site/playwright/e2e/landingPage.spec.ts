@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import { test } from '../utils';
+import { expectPageToLoad, test } from '../utils';
 
 test.describe('The Landing page', () => {
   test('successfully loads', async ({ page }) => {
-    await page.goto('/');
+    await expectPageToLoad(page, '/', page.locator('h1', { hasText: 'Welcome to the' }));
   });
 
   test('Sends a search to the Discover app', async ({ page }) => {
@@ -56,6 +56,72 @@ test.describe('The Landing page', () => {
 
     await expect(financials.locator('a[href="https://donate.stripe.com/28E7sDbq18xN82kbJ8bQY00"]')).toHaveText('una donación.');
     await expect(page.locator('[data-cy="raic-contributors"] a[href="/es/summaries/leaderboard/"]')).toHaveText('tabla de clasificación');
+  });
+
+  test('Shows the institutions whose research cites the database', async ({ page }) => {
+    await page.goto('/');
+
+    const scholarship = page.getByTestId('scholarship');
+
+    await expect(scholarship.getByRole('heading', { name: 'AI Incident Scholarship' })).toBeVisible();
+    await expect(scholarship).toContainText(
+      'The following institutions have published research citing AIID data.'
+    );
+    await expect(scholarship.getByTestId('scholarship-bibliography')).toHaveAttribute(
+      'href',
+      'https://bib.incidentdatabase.ai/'
+    );
+    await expect(
+      scholarship.getByRole('row', { name: /Carnegie Mellon University/ }).getByRole('cell')
+    ).toHaveText(['21', '49']);
+
+    // Each institution is its logo, linked to its site, with no name beside it
+    await expect(
+      scholarship.getByRole('link', { name: 'Carnegie Mellon University' })
+    ).toHaveAttribute('href', 'https://www.cmu.edu/');
+    await expect(scholarship.getByRole('rowheader').first()).toHaveText('');
+
+    const logos = await scholarship
+      .locator('img')
+      .evaluateAll((images) => images.map((image) => image.getAttribute('src')));
+
+    expect(logos.length).toBeGreaterThan(20);
+
+    for (const logo of logos) {
+      const response = await page.request.get(logo!);
+
+      expect(response.ok(), logo!).toBe(true);
+      expect(response.headers()['content-type'], logo!).toMatch(/^image\//);
+    }
+
+    // The block sits above the Collaborative's
+    const below = await page
+      .getByRole('heading', { name: 'The Responsible AI Collaborative' })
+      .evaluate((heading) =>
+        Boolean(
+          document
+            .querySelector('[data-testid="scholarship"]')!
+            .compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING
+        )
+      );
+
+    expect(below).toBe(true);
+  });
+
+  test('Translates the scholarship block with its link in place', async ({
+    page,
+    skipIfLanguageUnavailable,
+  }) => {
+    await skipIfLanguageUnavailable('es');
+
+    await page.goto('/es/');
+
+    const scholarship = page.getByTestId('scholarship');
+
+    await expect(
+      scholarship.getByRole('heading', { name: 'Investigación académica sobre incidentes de IA' })
+    ).toBeVisible();
+    await expect(scholarship.getByTestId('scholarship-bibliography')).toHaveText('bibliografía');
   });
 
   test.skip('Should redirect to the account page when logged in',
@@ -117,6 +183,55 @@ test.describe('The Landing page', () => {
   test('Renders commit sha in the footer', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('[data-cy="commit-sha"]')).toBeVisible();
+  });
+
+  test('Shows the journalism about and citing the database', async ({ page }) => {
+    await page.goto('/');
+
+    const journalism = page.getByTestId('journalism');
+
+    await expect(
+      journalism.getByRole('heading', { name: 'The AI Incident Database in Media' })
+    ).toBeVisible();
+    await expect(journalism.getByTestId('journalism-read-more')).toHaveText(
+      'Read more about AIID journalism'
+    );
+    await expect(journalism.getByTestId('journalism-read-more')).toHaveAttribute(
+      'href',
+      'https://bib.incidentdatabase.ai/#journalism'
+    );
+    await expect(journalism.getByRole('link', { name: 'TIME logo' })).toHaveAttribute(
+      'href',
+      'https://time.com/7346091/ai-harm-risk/'
+    );
+
+    const logos = await journalism
+      .locator('img')
+      .evaluateAll((images) => images.map((image) => image.getAttribute('src')));
+
+    expect(logos.length).toBeGreaterThan(50);
+
+    for (const logo of logos) {
+      const response = await page.request.get(logo!);
+
+      expect(response.ok(), logo!).toBe(true);
+      expect(response.headers()['content-type'], logo!).toMatch(/^image\//);
+    }
+  });
+
+  test('Shows the media heading in other languages', async ({
+    page,
+    skipIfLanguageUnavailable,
+  }) => {
+    await skipIfLanguageUnavailable('es');
+
+    await page.goto('/es/');
+
+    await expect(
+      page
+        .getByTestId('journalism')
+        .getByRole('heading', { name: 'La base de datos de incidentes de IA en los medios' })
+    ).toBeVisible();
   });
 
   test('Renders the footer shared with the docs and bibliography sites', async ({ page }) => {
