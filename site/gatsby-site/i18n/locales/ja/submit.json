@@ -74,5 +74,15 @@
   "Alleged implicated AI systems": "推定される関連AIシステム",
   "Which AI systems were involved?": "どのAIシステムが関わっていましたか？",
   "Report Type": "レポートの種類",
-  "{{current}} / {{max}} characters": "{{current}} / {{max}} 文字"
+  "{{current}} / {{max}} characters": "{{current}} / {{max}} 文字",
+  "YYYY-MM-DD": "YYYY-MM-DD",
+  "Maximum Displayed Characters": "最大表示文字数",
+  "Quiet": "静か",
+  "Unable to upload: ": "アップロードできませんでした: ",
+  "Error fetching news. Scraping was blocked by {{newsUrl}}. Please enter the text manually.": "ニュースの取得中にエラーが発生しました。{{newsUrl}} によってスクレイピングがブロックされました。テキストを手動で入力してください。",
+  "Error reaching news info endpoint, please try again in a few seconds.": "ニュース情報エンドポイントに接続できませんでした。数秒後にもう一度お試しください。",
+  "Incident Title": "インシデントタイトル",
+  "Incident title": "インシデントのタイトル",
+  "Related News Digest": "関連ニュースダイジェスト",
+  "This summary features AI-related news, identified and matched to our database via NLP for textual similarity, including potential incidents and highlighted harm keywords.": "この要約には、AI関連のニュースが含まれており、テキストの類似性に基づいてデータベースに特定され、一致させられた潜在的なインシデントと強調された危害キーワードが含まれています。"
 }

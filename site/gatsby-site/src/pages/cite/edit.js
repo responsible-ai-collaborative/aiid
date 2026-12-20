@@ -13,6 +13,7 @@ import { FIND_INCIDENTS } from '../../graphql/incidents';
 import { useMutation, useQuery } from '@apollo/client/react/hooks';
 import { getUnixTime } from 'date-fns';
 import { stripMarkdown } from '../../utils/typography';
+import { translationUpdates } from '../../utils/translationUpdates';
 import { Formik } from 'formik';
 import pick from 'lodash/pick';
 import { useLocalization, LocalizedLink } from 'plugins/gatsby-theme-i18n';
@@ -239,21 +240,20 @@ function EditCitePage(props) {
 
       const hasTextChanged = values.text !== reportData.report.text;
 
-      for (const { code } of availableLanguages.filter((c) => c.code !== values.language)) {
-        const updatedTranslation = pick(values[`translations_${code}`], translationsFields);
+      const translations = translationUpdates({
+        values,
+        languages: availableLanguages.map((c) => c.code).filter((code) => code !== values.language),
+        fields: translationsFields,
+        sourceChanged: hasTitleChanged || hasTextChanged,
+      });
 
-        // If the title or text has changed, mark the translation as dirty
-        if (hasTitleChanged || hasTextChanged) {
-          updatedTranslation.dirty = true;
-        }
-
+      for (const translation of translations) {
         await updateReportTranslations({
           variables: {
             input: {
-              ...updatedTranslation,
-              language: code,
+              ...translation,
               report_number: reportNumber,
-              plain_text: await stripMarkdown(updatedTranslation.text),
+              plain_text: await stripMarkdown(translation.text),
             },
           },
         });

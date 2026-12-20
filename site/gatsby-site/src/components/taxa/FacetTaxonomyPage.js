@@ -7,7 +7,6 @@ import bb, { donut } from 'billboard.js';
 import BillboardJS from '@billboard.js/react';
 
 import Link from 'components/ui/Link';
-import LocationMap from 'components/visualizations/LocationMap';
 import { Card, Badge, Button } from 'flowbite-react';
 import { getClassificationValue } from 'utils/classifications';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -34,8 +33,6 @@ export default function FacetTaxonomyPage(props) {
     .filter((entry) => entry.public === null || entry.public);
 
   const stats = getStats(props.pageContext.taxonomy, allMongodbAiidprodClassifications.nodes);
-
-  const geocodes = getGeocodes(allMongodbAiidprodClassifications.nodes);
 
   const { t } = useTranslation();
 
@@ -90,7 +87,6 @@ export default function FacetTaxonomyPage(props) {
                   short_name={short_name}
                   permitted_values={permitted_values}
                   stats={stats}
-                  geocodes={geocodes}
                 />
                 <Markdown className="taxonomy-markdown">
                   {`**${t('Definition')}**: ` + t(long_description)}
@@ -103,7 +99,7 @@ export default function FacetTaxonomyPage(props) {
   );
 }
 
-const FacetList = ({ namespace, instant_facet, short_name, stats, geocodes }) => {
+const FacetList = ({ namespace, instant_facet, short_name, stats }) => {
   const { t } = useTranslation();
 
   if (!instant_facet) {
@@ -192,33 +188,25 @@ const FacetList = ({ namespace, instant_facet, short_name, stats, geocodes }) =>
           </Button>
         )}
         <div className="my-3 h-[500px] [&>div]:h-full">
-          {short_name == 'Location' ? (
-            <LocationMap
-              data={{ columns: sortedStatsArray.map((a) => [a.item, a.value]) }}
-              geocodes={geocodes}
-              className="mt-4 border rounded"
-            />
-          ) : (
-            <BillboardJS
-              bb={bb}
-              options={{
-                data: {
-                  ...data,
-                  onclick: (column) => {
-                    if (column.name == 'All Others') {
-                      window.open('/apps/discover');
-                    } else {
-                      window.open(
-                        '/apps/discover?classifications=' +
-                          [namespace, short_name, column.name].join(':')
-                      );
-                    }
-                  },
-                  names,
+          <BillboardJS
+            bb={bb}
+            options={{
+              data: {
+                ...data,
+                onclick: (column) => {
+                  if (column.name == 'All Others') {
+                    window.open('/apps/discover');
+                  } else {
+                    window.open(
+                      '/apps/discover?classifications=' +
+                        [namespace, short_name, column.name].join(':')
+                    );
+                  }
                 },
-              }}
-            />
-          )}
+                names,
+              },
+            }}
+          />
         </div>
       </div>
     );
@@ -344,18 +332,4 @@ const getStats = (taxa, classification) => {
     });
 
   return stats;
-};
-
-const getGeocodes = (classifications) => {
-  const map = {};
-
-  classifications.forEach((c) => {
-    const Location = getClassificationValue(c, 'Location', { spaceToUnderScore: true });
-
-    if (Location && !(Location in map)) {
-      map[Location] = c.fields ? c.fields.geocode : {};
-    }
-  });
-
-  return map;
 };
