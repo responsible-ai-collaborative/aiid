@@ -94,7 +94,6 @@ jobs:
       - name: Set branch context URL
         continue-on-error: true
         run: |
-          # Extract branch name from ref (removes refs/heads/ prefix)
           if [[ ! -z "${{ inputs.netlify-alias }}" ]]; then
             netlify env:set NEXTAUTH_URL ${{ inputs.site-url || vars.SITE_URL }} --context "branch:${{ inputs.netlify-alias }}"
             netlify env:set SITE_URL ${{ inputs.site-url || vars.SITE_URL }} --context "branch:${{ inputs.netlify-alias }}"
@@ -103,7 +102,6 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
-          GITHUB_HEAD_REF: ${{ github.head_ref }}
 
       - name: Build using Netlify
         run: npm run build --context=${{ inputs.netlify-context }}
@@ -119,7 +117,6 @@ jobs:
           MONGODB_CONNECTION_STRING: ${{ secrets.MONGODB_CONNECTION_STRING }}
           MONGODB_REPLICA_SET: ${{ secrets.MONGODB_REPLICA_SET }}
           MONGODB_TRANSLATIONS_CONNECTION_STRING: ${{ secrets.MONGODB_TRANSLATIONS_CONNECTION_STRING }}
-          MONGODB_MIGRATIONS_CONNECTION_STRING: ${{ secrets.MONGODB_MIGRATIONS_CONNECTION_STRING }}
           GATSBY_PRISMIC_REPO_NAME: ${{ vars.GATSBY_PRISMIC_REPO_NAME }}
           PRISMIC_ACCESS_TOKEN: ${{ secrets.PRISMIC_ACCESS_TOKEN }}
           NODE_OPTIONS: --dns-result-order=ipv4first

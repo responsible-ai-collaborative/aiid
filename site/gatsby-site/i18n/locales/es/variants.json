@@ -37,5 +37,9 @@
   "View all the variants in the database.": "Ver todas las variantes en la base de datos.",
   "A \"variant\" is an AI incident similar to a known case—it has the same causes, harms, and AI system. Instead of listing it separately, we group it under the first reported incident. Unlike other incidents, variants do not need to have been reported outside the AIID. <2>Learn more from the research paper.</2>": "Una \"Variante\" es un incidente de IA similar a un caso conocido—tiene los mismos causantes, daños y sistema de IA. En lugar de enumerarlo por separado, lo agrupamos bajo el primer incidente informado. A diferencia de otros incidentes, las variantes no necesitan haber sido informadas fuera de la AIID. <2>Obtenga más información del trabajo de investigación.</2>",
   "Seen something similar?": "¿Has visto algo similar?",
-  "Submit a Variant": "Enviar una Variante"
+  "Submit a Variant": "Enviar una Variante",
+  "Incident Date": "Fecha del Incidente",
+  "Enter your name for the leaderboard or leave blank for 'Anonymous'.": "Ingresa tu nombre para la clasificación o deja en blanco para 'Anónimo'.",
+  "Submitter(s)": "Reportadores",
+  "Tags": "Etiquetas"
 }

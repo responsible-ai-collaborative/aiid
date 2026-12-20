@@ -84,8 +84,6 @@ const plugins = [
       dbName: 'aiidprod',
       collection: [
         'incidents',
-        'submissions',
-        'quickadd',
         'duplicates',
         'taxa',
         'classifications',
@@ -281,7 +279,6 @@ const plugins = [
       schemas: {
         blog: require('./custom_types/blog.json'),
         doc: require('./custom_types/doc.json'),
-        footer: require('./custom_types/footer.json'),
         sidebar: require('./custom_types/sidebar.json'),
         sidebar_item: require('./custom_types/sidebar_item.json'),
         sponsor: require('./custom_types/sponsor.json'),
@@ -303,7 +300,6 @@ module.exports = {
   siteMetadata: {
     title: config.siteMetadata.title,
     description: config.siteMetadata.description,
-    docsLocation: config.siteMetadata.docsLocation,
     ogImage: config.siteMetadata.ogImage,
     favicon: config.siteMetadata.favicon,
     logo: {
@@ -317,7 +313,6 @@ module.exports = {
     linkedInUrl: config.header.linkedInUrl,
     helpUrl: config.header.helpUrl,
     tweetText: config.header.tweetText,
-    headerLinks: config.header.links,
     siteUrl: config.gatsby.siteUrl,
   },
   plugins: plugins,

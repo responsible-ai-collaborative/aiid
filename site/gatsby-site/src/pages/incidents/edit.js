@@ -19,6 +19,7 @@ import { LocalizedLink, useLocalization } from 'plugins/gatsby-theme-i18n';
 import { useTranslation, Trans } from 'react-i18next';
 import { Link } from 'gatsby';
 import { processEntities } from '../../utils/entities';
+import { translationUpdates } from '../../utils/translationUpdates';
 import DefaultSkeleton from 'elements/Skeletons/Default';
 import { useUserContext } from 'contexts/UserContext';
 import ApiLoginRequired from 'components/ui/ApiLoginRequired';
@@ -187,32 +188,17 @@ function EditCitePage(props) {
 
       const hasDescriptionChanged = values.description !== incident.description;
 
-      const hasDirty = hasTitleChanged || hasDescriptionChanged;
+      const translations = translationUpdates({
+        values,
+        languages: availableLanguages.map((c) => c.code).filter((code) => code !== 'en'),
+        fields: translationsFields,
+        sourceChanged: hasTitleChanged || hasDescriptionChanged,
+      });
 
-      // update incident translations
-      for (const { code } of availableLanguages.filter((c) => c.code !== 'en')) {
-        const updatedTranslation = pick(values[`translations_${code}`], translationsFields);
-
-        // check if at least one of the translationsFields is not empty
-        const shouldUpdateTranslation = translationsFields.some(
-          (field) => updatedTranslation[field] && updatedTranslation[field] !== ''
-        );
-
-        if (hasDirty) {
-          updatedTranslation.dirty = true;
-        }
-
-        if (shouldUpdateTranslation || hasDirty) {
-          await updateIncidentTranslation({
-            variables: {
-              input: {
-                ...updatedTranslation,
-                language: code,
-                incident_id: incidentId,
-              },
-            },
-          });
-        }
+      for (const translation of translations) {
+        await updateIncidentTranslation({
+          variables: { input: { ...translation, incident_id: incidentId } },
+        });
       }
 
       await updateSimilarIncidentsReciprocal(
