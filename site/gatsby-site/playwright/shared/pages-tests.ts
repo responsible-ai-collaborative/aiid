@@ -125,11 +125,12 @@ export function testPages(paths: string[]) {
         await expect(page.locator('head meta[property="og:url"]')).toHaveCount(1);
         await expect(page.locator('head meta[property="og:type"]')).toHaveCount(1);
         await expect(page.locator('head meta[property="og:title"]')).toHaveCount(1);
+        await expect(page.locator('head meta[name="description"]')).toHaveCount(1);
         await expect(page.locator('head meta[property="og:description"]')).toHaveCount(1);
         await expect(page.locator('head meta[property="og:image"]').first()).toHaveCount(1);
-        await expect(page.locator('head meta[property="twitter:title"]')).toHaveCount(1);
-        await expect(page.locator('head meta[property="twitter:description"]')).toHaveCount(1);
-        await expect(page.locator('head meta[property="twitter:image"]')).toHaveCount(1);
+        await expect(page.locator('head meta[name="twitter:title"]')).toHaveCount(1);
+        await expect(page.locator('head meta[name="twitter:description"]')).toHaveCount(1);
+        await expect(page.locator('head meta[name="twitter:image"]')).toHaveCount(1);
       });
     });
   });
