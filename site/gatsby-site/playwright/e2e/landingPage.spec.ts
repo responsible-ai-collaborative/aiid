@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import { test } from '../utils';
+import { expectPageToLoad, test } from '../utils';
 
 test.describe('The Landing page', () => {
   test('successfully loads', async ({ page }) => {
-    await page.goto('/');
+    await expectPageToLoad(page, '/', page.locator('h1', { hasText: 'Welcome to the' }));
   });
 
   test('Sends a search to the Discover app', async ({ page }) => {

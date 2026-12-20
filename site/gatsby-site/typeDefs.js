@@ -51,13 +51,6 @@ const typeDefs = `
         implicated_systems: [String]
     }
     
-    type mongodbAiidprodSubmissions implements Node {
-        nlp_similar_incidents: [nlpSimilarIncident]
-        editor_similar_incidents: [Int]
-        editor_dissimilar_incidents: [Int]
-        snippet_max_characters: Int
-    }
-
     type mongodbAiidprodReports implements Node {
         title: String
         description: String
@@ -136,24 +129,6 @@ const typeDefs = `
         attributes: [mongodbAiidprodClassificationsAttribute]
         publish: Boolean
         notes: String
-        fields: mongodbAiidprodClassificationsFields
-    }
-
-    type mongodbAiidprodClassificationsFields {
-        geocode: mongodbAiidprodClassificationsFieldsGeocode
-    }
-
-    type mongodbAiidprodClassificationsFieldsGeocode {
-        geometry: mongodbAiidprodClassificationsFieldsGeocodeGeometry
-    }
-
-    type mongodbAiidprodClassificationsFieldsGeocodeGeometry {
-        location: mongodbAiidprodClassificationsFieldsGeocodeGeometryLocation
-    }
-
-    type mongodbAiidprodClassificationsFieldsGeocodeGeometryLocation {
-        lat: Float
-        lng: Float
     }
 
     type completeFrom {

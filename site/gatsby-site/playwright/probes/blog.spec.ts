@@ -147,10 +147,11 @@ test.describe('Blog', () => {
     await expect(page.locator('head meta[property="og:url"]')).toHaveAttribute('content', `${config.SITE_URL}/blog/${postSlug}/`);
     await expect(page.locator('head meta[property="og:type"]')).toHaveAttribute('content', 'website');
     await expect(page.locator('head meta[property="og:title"]')).toHaveAttribute('content', title);
+    await expect(page.locator('head meta[name="description"]')).toHaveAttribute('content', description);
     await expect(page.locator('head meta[property="og:description"]')).toHaveAttribute('content', description);
     await expect(page.locator('head meta[property="og:image"]')).toHaveAttribute('content', imageUrl);
-    await expect(page.locator('head meta[property="twitter:title"]')).toHaveAttribute('content', title);
-    await expect(page.locator('head meta[property="twitter:description"]')).toHaveAttribute('content', description);
-    await expect(page.locator('head meta[property="twitter:image"]')).toHaveAttribute('content', imageUrl);
+    await expect(page.locator('head meta[name="twitter:title"]')).toHaveAttribute('content', title);
+    await expect(page.locator('head meta[name="twitter:description"]')).toHaveAttribute('content', description);
+    await expect(page.locator('head meta[name="twitter:image"]')).toHaveAttribute('content', imageUrl);
   });
 });

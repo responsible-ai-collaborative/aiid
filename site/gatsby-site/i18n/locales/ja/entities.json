@@ -19,7 +19,7 @@
     "Incidents Harmed By": "影響を受けたインシデント",
     "Alleged: <2></2> developed and deployed an AI system, which harmed <5></5>.": "推定: <2></2>が開発し提供したAIシステムで、<5></5>に影響を与えた",
     "Alleged: <2></2> developed and deployed an AI system, which harmed <6></6>.": "推定: <2></2>が開発し提供したAIシステムで、<6></6>に影響を与えた",
-    "Alleged: <1></1> developed an AI system deployed by <4></4>, which harmed <6></6>.": "推定: <1></1>が開発し、<4></4>が提供したAIシステムで、<6></6>に影響を与えた",
+    "Alleged: <1></1> developed an AI system deployed by <4></4>, which harmed <7></7>.": "推定: <1></1>が開発し、<4></4>が提供したAIシステムで、<7></7>に影響を与えた",
     "Entities involved in AI Incidents": "AIインシデントに関係する組織",
     "{{count}} Incident responses": "{{count}} インシデントレスポンス",
     "Editing Entity": "組織の編集",
@@ -37,7 +37,7 @@
     "Alleged implicated AI systems:": "関与が疑われるAIシステム:",
     "Merge Duplicate Entities": "重複する組織をマージ",
     "Select which entity to keep:": "保持する組織を選択:",
-    "Warning: This will delete entity \"{{deleted}}\" and update all references to use \"{{kept}}\".": "警告: エンティティ「{{deleted}}」を削除し、すべての参照を「{{kept}}」に更新します。",
+    "Warning: This will delete entity “{{deleted}}” and update all references to use “{{kept}}”.": "警告: エンティティ「{{deleted}}」を削除し、すべての参照を「{{kept}}」に更新します。",
     "Cancel": "キャンセル",
     "Merge": "マージ",
     "Merged {{secondary}} into {{primary}}": "{{secondary}}を{{primary}}にマージしました",
@@ -58,5 +58,8 @@
     "Entity Pairs to Review": "レビュー対象のエンティティペア",
     "Review these potential matches and merge entities that represent the same organization or individual.": "これらの潜在的な一致を確認し、同じ組織または個人を表すエンティティをマージしてください。",
     "No matching entities found at current threshold": "現在の閾値では一致するエンティティが見つかりません",
-    "Load more": "さらに読み込む"
+    "Load more": "さらに読み込む",
+    "As Implicated system": "関与したシステムとして関係",
+    "Actions": "アクション",
+    "Error loading similar entities": "類似する組織の読み込み中にエラーが発生しました"
 }

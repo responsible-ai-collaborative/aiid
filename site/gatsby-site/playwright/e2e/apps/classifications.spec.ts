@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { test } from '../../utils';
+import { expectPageToLoad, test } from '../../utils';
 
 const url = '/apps/classifications/';
 
@@ -13,8 +13,7 @@ test.describe('Classifications App', () => {
       await login();
     });
     test('Should successfully load', async ({ page }) => {
-        await page.goto(url);
-        await expect(page).toHaveURL(url);
+        await expectPageToLoad(page, url, page.locator('[data-cy="taxonomy"]'));
     });
 
     test('Should successfully load the table', async ({ page }) => {
