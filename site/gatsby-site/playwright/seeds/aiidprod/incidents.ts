@@ -101,7 +101,6 @@ const incidents: DBIncident[] = [
         incident_id: 4,
         date: "2014-08-14",
         reports: [
-            100,
             9
         ],
         "Alleged deployer of AI system": [
