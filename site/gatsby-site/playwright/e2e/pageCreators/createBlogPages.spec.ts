@@ -1,7 +1,6 @@
 import path from 'path';
 import sinon from 'sinon';
 import createBlogPages from '../../../page-creators/createBlogPages';
-import { journalRecord } from '../../../src/utils/articles';
 import { CreatePagesArgs } from 'gatsby';
 import { expect } from '@playwright/test';
 import { test } from '../../utils';
@@ -14,7 +13,13 @@ test.describe('createBlogPages', () => {
           nodes: [
             {
               uid: 'incident-report-2024-january',
-              data: { slug: 'incident-report-2024-january', language: 'en', date: '2024-02-08' },
+              data: {
+                slug: 'incident-report-2024-january',
+                language: 'en',
+                date: '2024-02-08',
+                article_number: 26,
+                article_type: 'Roundup',
+              },
             },
             {
               uid: 'a-new-article',
@@ -27,7 +32,11 @@ test.describe('createBlogPages', () => {
             {
               absolutePath: 'blog/the-first-taxonomy-of-ai-incidents/index.mdx',
               childMdx: {
-                frontmatter: { slug: '/journal/the-first-taxonomy-of-ai-incidents' },
+                frontmatter: {
+                  slug: '/journal/the-first-taxonomy-of-ai-incidents',
+                  articleNumber: 1,
+                  articleType: 'news',
+                },
                 internal: { contentFilePath: 'blog/the-first-taxonomy-of-ai-incidents/index.mdx' },
               },
             },
@@ -64,10 +73,10 @@ test.describe('createBlogPages', () => {
 
     expect(createPage.args.every(([page]) => page.path.startsWith('/journal/'))).toBe(true);
 
-    // Only the article missing from data/journal-articles.json is reported, with its next number
+    // Only the article without a number is reported, with the lowest free number
     expect(reporter.warn.calledOnce).toBe(true);
-    expect(reporter.warn.firstCall.args[0]).toMatch(
-      new RegExp(`: ${journalRecord.length + 1} /journal/a-new-article$`)
+    expect(reporter.warn.firstCall.args[0]).toBe(
+      'AI Incident Review articles to give the number they show: 2 /journal/a-new-article'
     );
   });
 });

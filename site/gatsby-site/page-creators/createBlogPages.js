@@ -1,6 +1,6 @@
 const path = require('path');
 
-const { articlePath, catalogArticles } = require('../src/utils/articles');
+const { articlePath, articleProblems, catalogArticles } = require('../src/utils/articles');
 
 const createBlogPages = async (graphql, createPage, { languages, reporter }) => {
   const result = await graphql(
@@ -19,6 +19,8 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
                 richText
               }
               date
+              article_number
+              article_type
               image {
                 url
                 gatsbyImageData
@@ -45,6 +47,8 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
               frontmatter {
                 slug
                 date
+                articleNumber
+                articleType
               }
               internal {
                 contentFilePath
@@ -61,30 +65,38 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
     mdxBlogPosts: { nodes: oldPosts },
   } = result.data;
 
-  // Numbers of articles missing from the record still follow publication order, so they would
-  // change if an earlier unrecorded article were removed or backdated. Recording them fixes them.
-  const unrecorded = [
-    ...catalogArticles([
-      ...posts.map((post) => ({
-        path: articlePath(post.data.slug),
-        date: post.data.date,
-        firstPublished: post.first_publication_date,
+  const articles = [
+    ...posts.map((post) => ({
+      path: articlePath(post.data.slug),
+      date: post.data.date,
+      firstPublished: post.first_publication_date,
+      number: post.data.article_number,
+      type: post.data.article_type,
+    })),
+    ...oldPosts
+      .filter((node) => node.childMdx.frontmatter.slug)
+      .map((node) => ({
+        path: node.childMdx.frontmatter.slug,
+        date: node.childMdx.frontmatter.date,
+        number: node.childMdx.frontmatter.articleNumber,
+        type: node.childMdx.frontmatter.articleType,
       })),
-      ...oldPosts
-        .filter((node) => node.childMdx.frontmatter.slug)
-        .map((node) => ({
-          path: node.childMdx.frontmatter.slug,
-          date: node.childMdx.frontmatter.date,
-        })),
-    ]),
-  ].filter(([, article]) => !article.recorded);
+  ];
 
-  if (unrecorded.length > 0) {
+  // An article without a number follows publication order, so its number would change if an
+  // earlier one were removed or backdated. Giving it the number it shows fixes it.
+  const unnumbered = [...catalogArticles(articles)].filter(([, article]) => !article.numbered);
+
+  if (unnumbered.length > 0) {
     reporter.warn(
-      `AI Incident Review articles to add to data/journal-articles.json: ${unrecorded
+      `AI Incident Review articles to give the number they show: ${unnumbered
         .map(([path, { number }]) => `${number} ${path}`)
         .join(', ')}`
     );
+  }
+
+  for (const problem of articleProblems(articles)) {
+    reporter.warn(`AI Incident Review article number or type not used: ${problem}`);
   }
 
   posts.forEach((post) => {
