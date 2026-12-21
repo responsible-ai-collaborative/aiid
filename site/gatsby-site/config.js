@@ -84,6 +84,10 @@ const config = {
       { title: 'AI News Digest', label: 'newsdigest', url: '/apps/newsdigest/', items: [] },
     ],
   },
+  // The AI Incident Review's publisher, named in its citations.
+  journal: {
+    publisher: 'Responsible AI Collaborative',
+  },
   // The footer shared with docs.incidentdatabase.ai and bib.incidentdatabase.ai, so readers can move
   // between the three sites. When changing a link here, change it in the other two as well:
   // src/footer.js in responsible-ai-collaborative/docs and the footer in

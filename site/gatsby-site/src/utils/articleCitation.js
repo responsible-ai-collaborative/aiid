@@ -25,24 +25,22 @@ const escapeBibTex = (text) => text.replace(/([&%$#_{}])/g, '\\$1');
 /**
  * The recommended citation of an article, as text and as BibTeX.
  *
- * @param {{ title: string, authors: string, date: string, number?: number, doi?: string,
+ * @param {{ title: string, authors: string, date: string, number?: number,
  *   path: string }} article the article in its original language, path without a trailing slash
  */
-export function articleCitation({ title, authors, date, number, doi, path }) {
+export function articleCitation({ title, authors, date, number, path }) {
   const names = splitAuthors(authors);
 
   const year = new Date(date).getUTCFullYear();
 
   const url = `${config.gatsby.siteUrl}${path}/`;
 
-  const link = doi ? `https://doi.org/${doi}` : url;
-
   const text = [
     `${listNames(names)} (${year}).`,
     `${title}.`,
     `${journalTitle}${number ? `, Article ${number}` : ''}.`,
     `${config.journal.publisher}.`,
-    link,
+    url,
   ].join(' ');
 
   const key = number ? `aiir${number}` : `aiir-${path.split('/').pop()}`;
@@ -57,8 +55,6 @@ export function articleCitation({ title, authors, date, number, doi, path }) {
     ['year', year],
     number && ['note', `Article ${number}`],
     ['publisher', config.journal.publisher],
-    config.journal.issn && ['issn', config.journal.issn],
-    doi && ['doi', doi],
     ['url', url],
   ].filter(Boolean);
 

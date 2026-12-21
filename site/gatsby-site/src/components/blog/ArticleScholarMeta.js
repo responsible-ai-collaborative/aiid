@@ -21,11 +21,9 @@ export default function ArticleScholarMeta({ article, language }) {
     datePublished: date,
     inLanguage: language,
     url,
-    ...(article.doi && { identifier: `https://doi.org/${article.doi}` }),
     isPartOf: {
       '@type': 'Periodical',
       name: journalTitle,
-      ...(config.journal.issn && { issn: config.journal.issn }),
       publisher: { '@type': 'Organization', name: config.journal.publisher },
     },
   };
@@ -39,8 +37,6 @@ export default function ArticleScholarMeta({ article, language }) {
       <meta name="citation_publication_date" content={date.replace(/-/g, '/')} />
       <meta name="citation_journal_title" content={journalTitle} />
       <meta name="citation_publisher" content={config.journal.publisher} />
-      {config.journal.issn && <meta name="citation_issn" content={config.journal.issn} />}
-      {article.doi && <meta name="citation_doi" content={article.doi} />}
       <meta name="citation_language" content={language} />
       <meta name="citation_fulltext_html_url" content={url} />
       <meta property="article:published_time" content={date} />

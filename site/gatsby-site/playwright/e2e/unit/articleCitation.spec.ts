@@ -68,19 +68,16 @@ test.describe('AI Incident Review citations', () => {
     );
   });
 
-  test('Cites the DOI when there is one and keeps organizations whole', async () => {
+  test('Keeps organizations whole', async () => {
     const { text, bibTex } = articleCitation({
       title: 'Researching AI Incidents to Build a Safer Future',
       authors: 'TheCollab Board of Directors',
       date: '2024-02-20',
       number: 27,
-      doi: '10.5281/zenodo.1234567',
       path: '/journal/researching-ai-incidents-to-build-a-safer-future',
     });
 
     expect(text).toMatch(/^TheCollab Board of Directors \(2024\)\. /);
-    expect(text).toMatch(/ https:\/\/doi\.org\/10\.5281\/zenodo\.1234567$/);
     expect(bibTex).toContain('  author = {{TheCollab Board of Directors}},');
-    expect(bibTex).toContain('  doi = {10.5281/zenodo.1234567},');
   });
 });

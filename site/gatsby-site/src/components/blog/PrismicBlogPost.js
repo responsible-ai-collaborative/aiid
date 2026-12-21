@@ -18,7 +18,6 @@ export const prismicArticle = (post, path = `/journal/${post.data.slug}`) => ({
   authors: post.data.author,
   date: post.data.date,
   number: post.articleNumber,
-  doi: post.articleDoi,
   path,
 });
 

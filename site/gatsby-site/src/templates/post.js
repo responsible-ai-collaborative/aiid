@@ -108,7 +108,6 @@ const mdxArticle = (mdx, path = mdx.frontmatter.slug) => ({
   authors: mdx.frontmatter.author,
   date: mdx.frontmatter.date,
   number: mdx.articleNumber,
-  doi: mdx.articleDoi,
   path,
 });
 
