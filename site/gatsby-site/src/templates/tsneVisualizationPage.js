@@ -1,15 +1,20 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import HeadContent from 'components/HeadContent';
 import TsneVisualization from 'components/cite/TsneVisualization';
 import { Trans, useTranslation } from 'react-i18next';
 import { LocalizedLink } from 'plugins/gatsby-theme-i18n';
+import { unpackSpatialClassifications } from 'utils/spatialAxes';
 
 function TsneVisulizationPage(props) {
   const { t } = useTranslation();
 
   const spatialIncidents = props.pageContext.spatialIncidents;
 
-  const classifications = props.pageContext.classifications;
+  // Packed by the page creator (SEE: src/utils/spatialAxes.js)
+  const classifications = useMemo(
+    () => unpackSpatialClassifications(props.pageContext.classifications),
+    [props.pageContext.classifications]
+  );
 
   const taxa = props.pageContext.taxa;
 

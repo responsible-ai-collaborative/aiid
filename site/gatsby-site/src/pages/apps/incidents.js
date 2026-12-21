@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import IncidentsTable from '../../components/incidents/IncidentsTable';
 import { FIND_INCIDENTS_TABLE } from '../../graphql/incidents';
 import { useQuery } from '@apollo/client';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import HeadContent from '../../components/HeadContent';
 import ListSkeleton from 'elements/Skeletons/List';
 import { graphql } from 'gatsby';
@@ -32,6 +32,42 @@ const IncidentsPage = ({ data, ...props }) => {
   const [isLiveData, setIsLiveData] = useState(false);
 
   const [selectedView, setSelectedView] = useState(null);
+
+  // The Reports and Issue Reports tables are fetched when opened, not with the page
+  // (SEE: page-creators/createIncidentsTableData.js). `reports` is also needed for live
+  // reports, to link each one to its incident.
+  const [tables, setTables] = useState({});
+
+  const [tableErrors, setTableErrors] = useState({});
+
+  useEffect(() => {
+    if (
+      !['reports', 'issueReports'].includes(selectedView) ||
+      tables[selectedView] ||
+      tableErrors[selectedView]
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+
+    fetch(`/data/incidents-table/${selectedView}.json`)
+      .then((response) => {
+        if (!response.ok) throw new Error(`${response.status} ${response.url}`);
+        return response.json();
+      })
+      .then((table) => {
+        if (!cancelled) setTables((tables) => ({ ...tables, [selectedView]: table }));
+      })
+      .catch((error) => {
+        console.error(error);
+        if (!cancelled) setTableErrors((errors) => ({ ...errors, [selectedView]: error }));
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedView, tables, tableErrors]);
 
   // Live queries are only fetched on demand: they are expensive, and the static
   // build-time data is used unless the user enables the "Show Live data" toggle.
@@ -92,28 +128,28 @@ const IncidentsPage = ({ data, ...props }) => {
       case 'issueReports':
         if (isLiveData && issueReports) {
           setIssueReportsData(transformReports(issueReports.reports));
-        } else if (data?.issueReports?.nodes) {
-          setIssueReportsData(transformReports(data.issueReports.nodes));
+        } else if (tables.issueReports?.nodes) {
+          setIssueReportsData(transformReports(tables.issueReports.nodes));
         }
         break;
 
       case 'reports':
-        if (isLiveData && reports && !reportsLoading) {
+        if (isLiveData && reports && !reportsLoading && tables.reports) {
           setReportsData(transformReports(reports.reports));
-        } else if (!isLiveData && data?.reports?.nodes) {
-          setReportsData(transformReports(data.reports.nodes));
+        } else if (!isLiveData && tables.reports?.nodes) {
+          setReportsData(transformReports(tables.reports.nodes));
         }
         break;
       default:
     }
-  }, [isLiveData, incidents, reports, issueReports, data, selectedView, reportsLoading]);
+  }, [isLiveData, incidents, reports, issueReports, data, tables, selectedView, reportsLoading]);
 
   function transformReports(reports) {
     let reportsData = reports;
 
     // Since we don't currently have report pages for reports, we need to add the incident_id to the reports to create the correct link /cite/:incident_id#r:report_number
     if (selectedView === 'reports') {
-      const incidents = data.reports.nodes;
+      const incidents = tables.reports.nodes;
 
       if (isLiveData) {
         if (incidents) {
@@ -205,6 +241,11 @@ const IncidentsPage = ({ data, ...props }) => {
             Reports
           </Button>
         </Button.Group>
+        {tableErrors[selectedView] && (
+          <p className="px-3 text-red-700" data-cy="table-error">
+            <Trans>Could not load this table. Reload the page to try again.</Trans>
+          </p>
+        )}
         {selectedView === 'incidents' && (
           <>
             {(incidentsData && !isLiveData) ||
@@ -223,7 +264,7 @@ const IncidentsPage = ({ data, ...props }) => {
             )}
           </>
         )}
-        {selectedView === 'issueReports' && (
+        {selectedView === 'issueReports' && !tableErrors.issueReports && (
           <>
             {(issueReportsData && !isLiveData) ||
             (issueReportsData && isLiveData && !issueReportsLoading) ? (
@@ -241,7 +282,7 @@ const IncidentsPage = ({ data, ...props }) => {
             )}
           </>
         )}
-        {selectedView === 'reports' && (
+        {selectedView === 'reports' && !tableErrors.reports && (
           <>
             {(reportsData && !isLiveData) || (reportsData && isLiveData && !reportsLoading) ? (
               <div className="overflow-x-auto">
@@ -295,45 +336,6 @@ export const query = graphql`
       nodes {
         id: entity_id
         name
-      }
-    }
-
-    reports: allMongodbAiidprodIncidents(
-      filter: { reports: { elemMatch: { is_incident_report: { eq: true } } } }
-      sort: { reports: { report_number: DESC } }
-    ) {
-      nodes {
-        incident_id
-        reports {
-          report_number
-          title
-          authors
-          date_modified
-          date_published
-          date_submitted
-          flag
-          language
-          submitters
-          is_incident_report
-        }
-      }
-    }
-
-    issueReports: allMongodbAiidprodReports(
-      filter: { is_incident_report: { eq: false } }
-      sort: { report_number: DESC }
-    ) {
-      nodes {
-        report_number
-        title
-        authors
-        date_modified
-        date_published
-        date_submitted
-        flag
-        language
-        submitters
-        is_incident_report
       }
     }
   }
