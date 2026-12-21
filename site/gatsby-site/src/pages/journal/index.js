@@ -1,4 +1,6 @@
 import React from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faRssSquare } from '@fortawesome/free-solid-svg-icons';
 import { graphql } from 'gatsby';
 import PostsListing from 'components/blog/PostsListing';
 import HeadContent from 'components/HeadContent';
@@ -14,6 +16,12 @@ const JournalPage = (props) => {
       </div>
       <div className="page">
         <PostsListing posts={props.data.posts.edges} mdxBlogPosts={props.data.mdxBlogPosts.nodes} />
+        <p className="mt-8">
+          <a href="/journal/rss.xml" data-testid="journal-feed-link">
+            <FontAwesomeIcon icon={faRssSquare} className="mr-2" />
+            <Trans>Follow the AI Incident Review by RSS</Trans>
+          </a>
+        </p>
       </div>
     </>
   );
