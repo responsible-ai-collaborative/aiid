@@ -335,7 +335,7 @@ const plugins = [
       routes: [
         {
           type: 'blog',
-          path: '/blog/:uid',
+          path: '/journal/:uid',
         },
       ],
       lang: '*',

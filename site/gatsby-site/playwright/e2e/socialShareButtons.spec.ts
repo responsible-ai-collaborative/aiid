@@ -4,7 +4,7 @@ import { test } from '../utils';
 
 const incidentId = 3;
 const incidentUrl = `/cite/${incidentId}/`;
-const blogPostUrl = `/blog/join-raic/`;
+const blogPostUrl = `/journal/join-raic/`;
 const shareButtonsPerSection = 4;
 const urlsToTest = [
   {

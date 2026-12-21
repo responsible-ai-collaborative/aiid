@@ -11,7 +11,7 @@ test.describe('Pages 4', () => {
     paths.push('/reports/2302/');
     paths.push('/cite/1/');
     paths.push('/entities/facebook/');
-    paths.push('/blog/incident-report-2023-january/');
+    paths.push('/journal/incident-report-2023-january/');
     paths.push('/taxonomies/csetv0/');
     paths.push('/taxonomies/csetv1/');
   }

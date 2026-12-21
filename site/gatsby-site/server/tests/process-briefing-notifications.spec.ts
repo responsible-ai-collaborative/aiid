@@ -582,7 +582,7 @@ describe(`Briefing Notifications`, () => {
               description: "",
               image: "image_url",
               title: "Example Blog Post",
-              url: `${config.SITE_URL}/blog/example-blog-post`
+              url: `${config.SITE_URL}/journal/example-blog-post`
             }],
         newIncidents:
           [

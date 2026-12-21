@@ -3,14 +3,14 @@ import { mockAlgolia, test } from '../utils';
 
 test.describe('Translation Badges', () => {
   test('Should be visible on blog post', async ({ page }) => {
-    await page.goto('/es/blog/using-ai-to-connect-ai-incidents');
+    await page.goto('/es/journal/using-ai-to-connect-ai-incidents');
     await expect(page.locator('[data-cy="translation-badge"]').getByText('Traducido por IA')).toBeVisible();
     await expect(page.locator('a', { hasText: 'Ver Original' })).toBeVisible();
-    await expect(page.locator('a', { hasText: 'Ver Original' })).toHaveAttribute('href', '/blog/using-ai-to-connect-ai-incidents/');
+    await expect(page.locator('a', { hasText: 'Ver Original' })).toHaveAttribute('href', '/journal/using-ai-to-connect-ai-incidents/');
   });
 
   test('Should not be visible on Prismic blog post without translation', async ({ page }) => {
-    await page.goto('/es/blog/ai-incident-journalism-analysis');
+    await page.goto('/es/journal/ai-incident-journalism-analysis');
     await expect(page.locator('[data-cy="translation-badge"]').getByText('Traducido por IA')).not.toBeVisible();
     await expect(page.locator('a', { hasText: 'Ver Original' })).not.toBeVisible();
   });
