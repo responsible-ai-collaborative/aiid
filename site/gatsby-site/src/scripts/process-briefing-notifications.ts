@@ -175,7 +175,7 @@ async function notificationsToBriefingIncidents(context: Context) {
     });
 
     newBlogPosts = response.map((blogPost: any) => ({
-      url: `${config.SITE_URL}/blog/${blogPost.data.slug}`,
+      url: `${config.SITE_URL}/journal/${blogPost.data.slug}`,
       title: blogPost.data.title[0]?.text ?? '',
       description: blogPost.data.metadescription ?? '',
       date: blogPost.data.date,

@@ -208,7 +208,7 @@ export default function NewsSearchPage() {
             match
           </span>
           ed to reports in the database according to textual similarity as identified by an{' '}
-          <LocalizedLink to="/blog/using-ai-to-connect-ai-incidents">NLP system</LocalizedLink>.
+          <LocalizedLink to="/journal/using-ai-to-connect-ai-incidents">NLP system</LocalizedLink>.
           Also shown are mentioned{' '}
           <span className="bg-gray-100 text-gray-800 text-xs font-semibold px-2.5 py-0.5 rounded dark:bg-gray-700 dark:text-gray-300">
             <FontAwesomeIcon icon={faBuilding} className="pointer fa mr-1" fixedWidth />
