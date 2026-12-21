@@ -65,6 +65,10 @@ Guide for importing OECD incident relationships into the database
 
 Batch pipeline that embeds each incident overview and its report passages, run on demand via GitHub Actions
 
+17. [AI Incident Review: ISSN and DOIs](JOURNAL.md)
+
+How the journal gets its ISSN, and how to register a DOI for each article with Crossref
+
 ## Getting Help
 
 1. Open issues on [GitHub](https://github.com/responsible-ai-collaborative/aiid/issues)
