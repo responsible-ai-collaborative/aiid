@@ -1,6 +1,6 @@
 const path = require('path');
 
-const { articlePath, catalogArticles } = require('../src/utils/articles');
+const { articleDois, articlePath, catalogArticles } = require('../src/utils/articles');
 
 const createBlogPages = async (graphql, createPage, { languages, reporter }) => {
   const result = await graphql(
@@ -19,6 +19,7 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
                 richText
               }
               date
+              doi
               image {
                 url
                 gatsbyImageData
@@ -45,6 +46,7 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
               frontmatter {
                 slug
                 date
+                doi
               }
               internal {
                 contentFilePath
@@ -61,23 +63,25 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
     mdxBlogPosts: { nodes: oldPosts },
   } = result.data;
 
+  const articles = [
+    ...posts.map((post) => ({
+      path: articlePath(post.data.slug),
+      date: post.data.date,
+      firstPublished: post.first_publication_date,
+      doi: post.data.doi,
+    })),
+    ...oldPosts
+      .filter((node) => node.childMdx.frontmatter.slug)
+      .map((node) => ({
+        path: node.childMdx.frontmatter.slug,
+        date: node.childMdx.frontmatter.date,
+        doi: node.childMdx.frontmatter.doi,
+      })),
+  ];
+
   // Numbers of articles missing from the record still follow publication order, so they would
   // change if an earlier unrecorded article were removed or backdated. Recording them fixes them.
-  const unrecorded = [
-    ...catalogArticles([
-      ...posts.map((post) => ({
-        path: articlePath(post.data.slug),
-        date: post.data.date,
-        firstPublished: post.first_publication_date,
-      })),
-      ...oldPosts
-        .filter((node) => node.childMdx.frontmatter.slug)
-        .map((node) => ({
-          path: node.childMdx.frontmatter.slug,
-          date: node.childMdx.frontmatter.date,
-        })),
-    ]),
-  ].filter(([, article]) => !article.recorded);
+  const unrecorded = [...catalogArticles(articles)].filter(([, article]) => !article.recorded);
 
   if (unrecorded.length > 0) {
     reporter.warn(
@@ -85,6 +89,11 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
         .map(([path, { number }]) => `${number} ${path}`)
         .join(', ')}`
     );
+  }
+
+  // A DOI with a problem is left off the article until it is fixed
+  for (const problem of articleDois(articles).problems) {
+    reporter.warn(`AI Incident Review DOI not shown: ${problem}`);
   }
 
   posts.forEach((post) => {
