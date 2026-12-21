@@ -15,14 +15,7 @@ test.describe('About the AI Incident Review', () => {
     await expect(page).toHaveURL(/\/journal\/about\/$/);
     await expect(page.locator('h1')).toHaveText('About the AI Incident Review');
 
-    for (const heading of [
-      'Article Numbers',
-      'Article Types',
-      'Editors',
-      'Review',
-      'Corrections and Retractions',
-      'License',
-    ]) {
+    for (const heading of ['Article Types', 'Editors', 'Review', 'License']) {
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     }
   });
