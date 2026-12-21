@@ -2,7 +2,7 @@ import { test } from '../utils';
 import { testPages } from '../shared/pages-tests';
 import config from '../../config';
 
-test.describe('Pages 4', () => {
+test.describe('Pages 5', () => {
 
   const paths = [];
 
