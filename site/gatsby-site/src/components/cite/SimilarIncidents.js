@@ -15,7 +15,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import Link from 'components/ui/Link';
 import useApiAccess from 'hooks/useApiAccess';
 
-const blogPostUrl = '/blog/using-ai-to-connect-ai-incidents';
+const blogPostUrl = '/journal/using-ai-to-connect-ai-incidents';
 
 const SimilarIncidentCard = ({ incident, flaggable = true, flagged, parentIncident }) => {
   const parsedDate = incident.date ? parse(incident.date, 'yyyy-MM-dd', new Date()) : null;
