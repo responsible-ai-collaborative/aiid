@@ -1,6 +1,7 @@
 import React from 'react';
 import { graphql } from 'gatsby';
 import PostsListing from 'components/blog/PostsListing';
+import { LocalizedLink } from 'plugins/gatsby-theme-i18n';
 import HeadContent from 'components/HeadContent';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -13,6 +14,11 @@ const JournalPage = (props) => {
         </h1>
       </div>
       <div className="page">
+        <p className="mb-6">
+          <LocalizedLink to="/journal/about" data-testid="journal-about-link">
+            <Trans>About the journal: scope, editors, review, and license</Trans>
+          </LocalizedLink>
+        </p>
         <PostsListing posts={props.data.posts.edges} mdxBlogPosts={props.data.mdxBlogPosts.nodes} />
       </div>
     </>
