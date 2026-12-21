@@ -213,6 +213,7 @@ export const query = graphql`
     ) {
       nodes {
         articleNumber
+        articleType
         data {
           slug
           title {
@@ -236,6 +237,7 @@ export const query = graphql`
     ) {
       nodes {
         articleNumber
+        articleType
         fields {
           slug
           title

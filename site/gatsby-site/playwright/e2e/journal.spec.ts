@@ -14,12 +14,15 @@ test.describe('AI Incident Review', () => {
     await page.goto('/journal/');
 
     await expect(page.locator('.titleWrapper h1')).toHaveText('AI Incident Review');
+    await expect(page.getByTestId('journal-publisher')).toHaveText(
+      /^Published by the Responsible AI Collaborative/
+    );
 
     const preview = page.locator('.tw-post-listing > div', { hasText: firstArticle.title });
 
     await expect(preview.getByTestId('article-authors')).toHaveText(firstArticle.authors);
     await expect(preview.getByTestId('article-line')).toHaveText(
-      `Article 1 · ${firstArticle.date}`
+      `Article 1 · News · ${firstArticle.date}`
     );
   });
 
@@ -33,6 +36,7 @@ test.describe('AI Incident Review', () => {
       page.locator('.titleWrapper a', { hasText: 'AI Incident Review' })
     ).toHaveAttribute('href', '/journal/');
     await expect(page.getByTestId('article-number')).toHaveText(/^\s*·\s*Article 1$/);
+    await expect(page.getByTestId('article-type')).toHaveText(/^\s*·\s*News$/);
     await expect(page.getByTestId('article-authors')).toHaveText(firstArticle.authors);
     await expect(page.getByTestId('article-date')).toHaveText(`Published ${firstArticle.date}`);
     await expect(page.getByText(/Posted .* by/)).toHaveCount(0);
@@ -47,6 +51,7 @@ test.describe('AI Incident Review', () => {
     await page.goto(`/es${firstArticle.path}`);
 
     await expect(page.getByTestId('article-number')).toHaveText(/^\s*·\s*Artículo 1$/);
+    await expect(page.getByTestId('article-type')).toHaveText(/^\s*·\s*Noticias$/);
     await expect(page.getByTestId('article-date')).toHaveText(`Publicado el ${firstArticle.date}`);
   });
 
@@ -55,7 +60,7 @@ test.describe('AI Incident Review', () => {
 
     await expect(page.getByText('Latest Article')).toBeVisible();
     await expect(page.getByTestId('article-line').first()).toHaveText(
-      /^AI Incident Review · Article \d+ · \d{4}-\d{2}-\d{2}$/
+      /^AI Incident Review · Article \d+ · ([^·]+ · )?\d{4}-\d{2}-\d{2}$/
     );
   });
 
