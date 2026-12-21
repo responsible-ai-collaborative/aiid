@@ -57,7 +57,6 @@ export const pageQuery = graphql`
     post: prismicBlog(data: { language: { eq: $locale }, slug: { eq: $slug } }) {
       articleNumber
       articleType
-      articleDoi
       data {
         language
         metatitle
@@ -81,7 +80,6 @@ export const pageQuery = graphql`
     originalPost: prismicBlog(data: { language: { eq: "en" }, slug: { eq: $slug } }) {
       articleNumber
       articleType
-      articleDoi
       data {
         metatitle
         metadescription

@@ -1,7 +1,6 @@
 import { expect } from '@playwright/test';
 import { test } from '../../utils';
 import {
-  articleDois,
   articlePath,
   articleTypes,
   catalogArticles,
@@ -70,7 +69,7 @@ test.describe('AI Incident Review catalog', () => {
 
     const catalog = catalogArticles(
       [
-        { path: '/journal/b', date: '2020-01-01', doi: '10.5281/zenodo.1' },
+        { path: '/journal/b', date: '2020-01-01' },
         { path: '/journal/a', date: '2025-01-01' },
         { path: '/journal/new-later', date: '2026-12-01' },
         { path: '/journal/new-backdated', date: '2019-01-01' },
@@ -85,55 +84,8 @@ test.describe('AI Incident Review catalog', () => {
       '/journal/new-backdated': 4,
       '/journal/new-later': 5,
     });
-    expect(catalog.get('/journal/b')).toEqual({
-      number: 2,
-      type: 'research',
-      doi: '10.5281/zenodo.1',
-      recorded: true,
-    });
-    expect(catalog.get('/journal/new-later')).toEqual({
-      number: 5,
-      type: null,
-      doi: null,
-      recorded: false,
-    });
-  });
-
-  test('Takes DOIs from the articles, in any of their languages', async () => {
-    const catalog = catalogArticles(
-      [
-        { path: '/journal/a', date: '2021-07-08', doi: null },
-        { path: '/journal/a', date: '2021-07-08', doi: '10.5281/zenodo.1' },
-        { path: '/journal/b', date: '2022-01-01', doi: ' https://doi.org/10.5281/ZENODO.2 ' },
-        { path: '/journal/c', date: '2023-01-01', doi: 'doi:10.5281/zenodo.3' },
-      ],
-      [{ number: 1, path: '/journal/a', type: 'news' }]
-    );
-
-    expect(catalog.get('/journal/a')?.doi).toBe('10.5281/zenodo.1');
-    expect(catalog.get('/journal/b')?.doi).toBe('10.5281/zenodo.2');
-    expect(catalog.get('/journal/c')?.doi).toBe('10.5281/zenodo.3');
-  });
-
-  test('Leaves off and reports DOIs with problems', async () => {
-    const articles = [
-      { path: '/journal/malformed', date: '2021-07-08', doi: '5281/zenodo.1' },
-      { path: '/journal/mixed', date: '2022-01-01', doi: '10.5281/zenodo.2' },
-      { path: '/journal/mixed', date: '2022-01-01', doi: '10.5281/zenodo.3' },
-      { path: '/journal/first', date: '2023-01-01', doi: '10.5281/zenodo.4' },
-      { path: '/journal/second', date: '2023-02-01', doi: '10.5281/ZENODO.4' },
-      { path: '/journal/fine', date: '2023-03-01', doi: '10.5281/zenodo.5' },
-    ];
-
-    const { dois, problems } = articleDois(articles);
-
-    expect(Object.fromEntries(dois)).toEqual({ '/journal/fine': '10.5281/zenodo.5' });
-    expect(problems).toEqual([
-      '/journal/malformed has a malformed DOI: 5281/zenodo.1',
-      '/journal/mixed has different DOIs in different languages: 10.5281/zenodo.2, 10.5281/zenodo.3',
-      '10.5281/zenodo.4 is given for more than one article: /journal/first, /journal/second',
-    ]);
-    expect(catalogArticles(articles, []).get('/journal/mixed')?.doi).toBeNull();
+    expect(catalog.get('/journal/b')).toEqual({ number: 2, type: 'research', recorded: true });
+    expect(catalog.get('/journal/new-later')).toEqual({ number: 5, type: null, recorded: false });
   });
 
   test('Has a valid record of articles', async () => {
@@ -145,8 +97,6 @@ test.describe('AI Incident Review catalog', () => {
     for (const article of journalRecord) {
       expect(article.path).toMatch(/^\/journal\/[a-z0-9-]+$/);
       expect(articleTypes).toContain(article.type);
-      // DOIs are kept on the articles themselves
-      expect(article).not.toHaveProperty('doi');
     }
   });
 

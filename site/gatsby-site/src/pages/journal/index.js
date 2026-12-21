@@ -3,7 +3,6 @@ import { graphql } from 'gatsby';
 import PostsListing from 'components/blog/PostsListing';
 import HeadContent from 'components/HeadContent';
 import { Trans, useTranslation } from 'react-i18next';
-import config from '../../../config';
 
 const JournalPage = (props) => {
   return (
@@ -14,7 +13,6 @@ const JournalPage = (props) => {
         </h1>
         <p className="text-muted-gray mt-1 mb-0" data-testid="journal-publisher">
           <Trans>Published by the Responsible AI Collaborative</Trans>
-          {config.journal.issn && <> · ISSN {config.journal.issn}</>}
         </p>
       </div>
       <div className="page">
