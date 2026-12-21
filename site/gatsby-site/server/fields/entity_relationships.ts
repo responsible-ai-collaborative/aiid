@@ -8,7 +8,7 @@ import { Entity_relationshipType } from "../types/entity_relationship";
 
 export const queryFields: GraphQLFieldConfigMap<any, Context> = {
 
-    ...generateQueryFields({ collectionName: 'entity_relationships', Type: Entity_relationshipType })
+    ...generateQueryFields({ collectionName: 'entity_relationships', Type: Entity_relationshipType, generateFields: ['plural'] })
 }
 
 
