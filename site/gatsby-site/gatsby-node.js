@@ -38,9 +38,9 @@ const { getLanguages } = require('./i18n');
 
 const typeDefs = require('./typeDefs');
 
-const LookupIndex = require('./src/utils/LookupIndex');
-
 const { robotsTxt } = require('./src/utils/crawlers');
+
+const LookupIndex = require('./src/utils/LookupIndex');
 
 const { articlePath, numberArticles } = require('./src/utils/articles');
 
