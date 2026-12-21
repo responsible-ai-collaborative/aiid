@@ -53,9 +53,10 @@ export default function ArticleHeader({
           </Trans>
         </span>
         {doi && (
+          // Shown as the full link, as Crossref requires (SEE: https://www.crossref.org/display-guidelines/)
           <span className="text-muted-gray" data-testid="article-doi">
-            {'· DOI '}
-            <a href={`https://doi.org/${doi}`}>{doi}</a>
+            {'· '}
+            <a href={`https://doi.org/${doi}`}>https://doi.org/{doi}</a>
           </span>
         )}
       </div>
