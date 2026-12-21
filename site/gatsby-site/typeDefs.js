@@ -195,6 +195,8 @@ const typeDefs = `
 
     type MdxFrontmatter {
         preferMdx: Boolean
+        articleNumber: Int
+        articleType: String
     }
 `;
 

@@ -275,12 +275,19 @@ const findCatalog = async (nodeModel) => {
       path: articlePath(post.data.slug),
       date: post.data.date,
       firstPublished: post.first_publication_date,
+      number: post.data.article_number,
+      type: post.data.article_type,
     })),
     // MDX articles come from the blog folder, which gives them fields.slug /journal/...; MDX pages
     // from the content folder may also live under /journal/ without being articles.
     ...Array.from(mdxNodes)
       .filter((node) => node.fields?.slug?.startsWith(articlePath('')))
-      .map((node) => ({ path: node.frontmatter.slug, date: node.frontmatter.date })),
+      .map((node) => ({
+        path: node.frontmatter.slug,
+        date: node.frontmatter.date,
+        number: node.frontmatter.articleNumber,
+        type: node.frontmatter.articleType,
+      })),
   ]);
 };
 

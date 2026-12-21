@@ -31,6 +31,12 @@ You can find the list of all custom types in the folder `custom_types`
 5. Keep in mind that the new content won't be available on your page until you Publish it.
 6. In order to publish it, click `Publish`
 
+#### Numbering AI Incident Review articles
+
+Each article of the AI Incident Review (a `blog` document) gives its own number and type. When an article is first published, set **Article number** to the next unused number and **Article type** to Research, Commentary, Roundup or News on its original-language version. Translations share them. The older articles kept as MDX in `site/gatsby-site/blog/` give theirs in front matter, as `articleNumber` and `articleType`.
+
+An article without a number shows the lowest number no other article has, in publication order. The build log lists such articles with the number to give them, and also reports numbers or types it can't use: invalid, different between languages, or given to two articles.
+
 #### Letting an MDX file override a Prismic document
 
 Doc pages can come from two sources: Prismic `doc` documents and MDX files under `site/gatsby-site/content/`. By default, Prismic wins: `page-creators/createDocPages.js` creates the Prismic page first and skips any MDX file whose `slug` is already used by a Prismic document.

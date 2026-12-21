@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-// Labels for the article types recorded in data/journal-articles.json.
+// Labels for the article types articles give (SEE: src/utils/articles.js).
 export default function useArticleTypeLabel() {
   const { t } = useTranslation();
 
