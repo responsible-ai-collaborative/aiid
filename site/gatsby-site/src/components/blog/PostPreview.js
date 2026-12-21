@@ -57,6 +57,7 @@ function PostPreview({ post, latestPost = false }) {
           </p>
           <ArticleLine
             articleNumber={post.articleNumber}
+            articleType={post.articleType}
             date={post.frontmatter.date}
             showJournal={latestPost}
           />

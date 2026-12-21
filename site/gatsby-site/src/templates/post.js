@@ -8,6 +8,8 @@ import TranslationBadge from 'components/i18n/TranslationBadge';
 import { Trans } from 'react-i18next';
 import Outline from 'components/Outline';
 import ArticleHeader from 'components/blog/ArticleHeader';
+import ArticleCitation from 'components/blog/ArticleCitation';
+import ArticleScholarMeta from 'components/blog/ArticleScholarMeta';
 import { useLayoutContext } from 'contexts/LayoutContext';
 import HeadContent from 'components/HeadContent';
 import NewsletterSignup from 'components/landing/NewsletterSignup';
@@ -22,6 +24,9 @@ export default function Post(props) {
   if (!mdx) {
     mdx = enMdx;
   }
+
+  // Citations name the article in its original language
+  const original = enMdx || mdx;
 
   const metaTitle = mdx.frontmatter.metaTitle;
 
@@ -58,6 +63,7 @@ export default function Post(props) {
         title={mdx.fields.title}
         authors={mdx.frontmatter.author}
         articleNumber={mdx.articleNumber}
+        articleType={mdx.articleType}
         date={mdx.frontmatter.date}
       >
         <SocialShareButtons
@@ -89,12 +95,21 @@ export default function Post(props) {
       <div data-testid="blog-content" className={`prose post-styled-main-wrapper`}>
         <MDXProvider components={MdxComponents}>{children}</MDXProvider>
       </div>
+      <ArticleCitation article={mdxArticle(original)} />
       <div className="mt-8 md:mt-10">
         <NewsletterSignup />
       </div>
     </>
   );
 }
+
+const mdxArticle = (mdx, path = mdx.frontmatter.slug) => ({
+  title: mdx.fields.title,
+  authors: mdx.frontmatter.author,
+  date: mdx.frontmatter.date,
+  number: mdx.articleNumber,
+  path,
+});
 
 export const Head = (props) => {
   let {
@@ -123,7 +138,16 @@ export const Head = (props) => {
       metaDescription={metaDescription}
       path={props.location.pathname}
       metaImage={metaImage}
-    />
+      metaType="article"
+    >
+      {/* MDX articles are written in English; other languages are translations */}
+      {props.pageContext.locale === 'en' && (
+        <ArticleScholarMeta
+          article={mdxArticle(mdx, props.location.pathname.replace(/\/$/, ''))}
+          language="en"
+        />
+      )}
+    </HeadContent>
   );
 };
 
@@ -131,6 +155,7 @@ export const pageQuery = graphql`
   query PostTemplateQuery($slug: String!, $locale: String!) {
     mdx(fields: { locale: { eq: $locale } }, frontmatter: { slug: { eq: $slug } }) {
       articleNumber
+      articleType
       fields {
         title
       }
@@ -150,6 +175,7 @@ export const pageQuery = graphql`
     }
     enMdx: mdx(fields: { locale: { eq: "en" } }, frontmatter: { slug: { eq: $slug } }) {
       articleNumber
+      articleType
       fields {
         title
       }

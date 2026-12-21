@@ -145,7 +145,8 @@ test.describe('Blog', () => {
     await expect(page.locator('head meta[name="twitter:creator"]')).toHaveAttribute('content', '@IncidentsDB');
 
     await expect(page.locator('head meta[property="og:url"]')).toHaveAttribute('content', `${config.SITE_URL}/journal/${postSlug}/`);
-    await expect(page.locator('head meta[property="og:type"]')).toHaveAttribute('content', 'website');
+    // Journal articles are scholarly articles (SEE: ArticleScholarMeta)
+    await expect(page.locator('head meta[property="og:type"]')).toHaveAttribute('content', 'article');
     await expect(page.locator('head meta[property="og:title"]')).toHaveAttribute('content', title);
     await expect(page.locator('head meta[name="description"]')).toHaveAttribute('content', description);
     await expect(page.locator('head meta[property="og:description"]')).toHaveAttribute('content', description);
