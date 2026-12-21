@@ -18,6 +18,8 @@
     "Are you sure this is a new incident? This will create a permanent record with all the details you provided about the incident.": "¿Seguro que desea promocionar este Envío a un nuevo Incidente?",
     "Sure you want to promote this Submission and link it to Incident {{incident_id}}?": "¿Seguro que desea promocionar este Envío y vincularlo al Incidente {{incident_id}}?",
     "Are you sure you want to delete “{{url}}”?": "¿Estás seguro de que quieres eliminar “{{url}}”?",
+    "Trusted submitter": "Remitente de confianza",
+    "Marked as spam": "Marcado como spam",
     "Editing Submission": "Editando Envío",
     "Pending Review": "Revisión Pendiente",
     "Back to Submission List": "Volver a la lista de envíos",

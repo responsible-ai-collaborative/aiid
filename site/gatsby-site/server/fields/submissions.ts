@@ -236,6 +236,11 @@ export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
                         incidentHistory.modifiedBy = submission.user;
                     }
 
+                    // The editor who accepted the submission. SEE: server/editorConsole/activity.ts
+                    if (context.user?.id) {
+                        incidentHistory.promotedBy = context.user.id;
+                    }
+
                     await incidentsHistory.insertOne(incidentHistory);
 
                     parentIncidents.push(newIncident);
@@ -301,6 +306,11 @@ export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
                         if (submission.user) {
                             incidentHistory.modifiedBy = submission.user;
                         }
+
+                        if (context.user?.id) {
+                            incidentHistory.promotedBy = context.user.id;
+                        }
+
                         await incidentsHistory.insertOne(incidentHistory);
                     }
                 }
@@ -363,6 +373,10 @@ export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
 
             if (submission.user) {
                 reportHistory.modifiedBy = submission.user;
+            }
+
+            if (context.user?.id) {
+                reportHistory.promotedBy = context.user.id;
             }
 
             await reportsHistory.insertOne(reportHistory);
