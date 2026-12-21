@@ -70,18 +70,6 @@ export const getApiAccessDenial = (error) => {
   return null;
 };
 
-export const denialMessage = (denial) => {
-  if (!denial) return null;
-
-  if (denial.code === API_ACCESS_BLOCKED) {
-    return denial.reason
-      ? `${API_ACCESS_BLOCKED_MESSAGE} (${denial.reason})`
-      : API_ACCESS_BLOCKED_MESSAGE;
-  }
-
-  return API_LOGIN_REQUIRED_MESSAGE;
-};
-
 /**
  * Last denial observed by the Apollo error link, published to subscribers.
  *

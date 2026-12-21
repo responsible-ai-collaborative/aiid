@@ -1,10 +1,6 @@
 {
     "Entities": "組織",
-    "Common Entities": "よく取り上げられる組織",
     "View all entities": "すべての組織を表示",
-    "Involved in <2>{{incidentsCount}}</2> incidents,": "<2>{{incidentsCount}}回のインシデントに関連し",
-    "allegedly harming <2>{{harmedCount}}</2> entities,": "<2>{{harmedCount}}の組織に影響を与えたと推定され",
-    "with <2>{{responsesCount}}</2> incident responses.": "<2>{{responsesCount}}</2>回のインシデントレスポンスがある",
     "{{count}} Incident": "{{count}} インシデント",
     "{{count}} Incident_plural": "{{count}} インシデント",
     "{{count}} Entity": "{{count}} 組織",

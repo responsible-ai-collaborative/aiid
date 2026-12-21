@@ -10,7 +10,6 @@
   "Type and press Enter to add an item": "アイテムを追加するには入力してEnterを押下してください",
   "*Text must have at least 80 characters": "*テキストは少なくとも80文字必要です",
   "Please review report. Some data is missing.": "レポートを確認してください。足りない情報があります",
-  "Please review submission. Some data is missing.": "投稿を確認してください。足りない情報があります",
   "Some data is missing.": "足りない情報があります",
   "Please review. Some data is missing.": "確認してください。足りない情報があります",
   "Alleged implicated AI Systems must have at least 3 characters": "関連システムは3文字以上でなければいけません",
