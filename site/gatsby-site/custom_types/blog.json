@@ -66,13 +66,6 @@
           "placeholder" : "Who wrote this blog post, could be multiple authors (mandatory)"
         }
       },
-      "doi" : {
-        "type" : "Text",
-        "config" : {
-          "label" : "DOI",
-          "placeholder" : "The DOI once registered with Crossref, such as 10.XXXXX/3f9a1c2e. Needed only on the original-language version"
-        }
-      },
       "content" : {
         "type" : "StructuredText",
         "config" : {

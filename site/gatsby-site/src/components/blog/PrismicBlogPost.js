@@ -61,7 +61,6 @@ const PrismicBlogPost = ({ post, location }) => {
         authors={post.data.author}
         articleNumber={post.articleNumber}
         articleType={post.articleType}
-        doi={post.articleDoi}
         date={post.data.date}
       >
         <SocialShareButtons

@@ -262,7 +262,7 @@ exports.createSchemaCustomization = ({ actions }) => {
   createTypes(typeDefs);
 };
 
-// The AI Incident Review's catalog of articles (number, type, DOI), built once per query.
+// The AI Incident Review's catalog of articles (number and type), built once per query.
 const catalogsByQuery = new WeakMap();
 
 const findCatalog = async (nodeModel) => {
@@ -275,17 +275,12 @@ const findCatalog = async (nodeModel) => {
       path: articlePath(post.data.slug),
       date: post.data.date,
       firstPublished: post.first_publication_date,
-      doi: post.data.doi,
     })),
     // MDX articles come from the blog folder, which gives them fields.slug /journal/...; MDX pages
     // from the content folder may also live under /journal/ without being articles.
     ...Array.from(mdxNodes)
       .filter((node) => node.fields?.slug?.startsWith(articlePath('')))
-      .map((node) => ({
-        path: node.frontmatter.slug,
-        date: node.frontmatter.date,
-        doi: node.frontmatter.doi,
-      })),
+      .map((node) => ({ path: node.frontmatter.slug, date: node.frontmatter.date })),
   ]);
 };
 
@@ -309,11 +304,6 @@ const articleFields = (pathOf) => ({
     type: 'String',
     resolve: async (source, args, context) =>
       (await catalogEntry(context, pathOf(source))).type ?? null,
-  },
-  articleDoi: {
-    type: 'String',
-    resolve: async (source, args, context) =>
-      (await catalogEntry(context, pathOf(source))).doi ?? null,
   },
 });
 

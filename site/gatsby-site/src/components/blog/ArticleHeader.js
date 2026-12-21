@@ -5,14 +5,12 @@ import DateLabel from 'components/ui/DateLabel';
 import useArticleTypeLabel from 'components/blog/useArticleTypeLabel';
 
 // The head of an AI Incident Review article: the journal, article number and type, the title, the
-// authors, and the publication date and DOI. Children (sharing and translation links) sit beside
-// the date.
+// authors, and the publication date. Children (sharing and translation links) sit beside the date.
 export default function ArticleHeader({
   title,
   authors,
   articleNumber,
   articleType,
-  doi,
   date,
   children,
 }) {
@@ -52,13 +50,6 @@ export default function ArticleHeader({
             Published <DateLabel date={new Date(date)} />
           </Trans>
         </span>
-        {doi && (
-          // Shown as the full link, as Crossref requires (SEE: https://www.crossref.org/display-guidelines/)
-          <span className="text-muted-gray" data-testid="article-doi">
-            {'· '}
-            <a href={`https://doi.org/${doi}`}>https://doi.org/{doi}</a>
-          </span>
-        )}
       </div>
     </>
   );
