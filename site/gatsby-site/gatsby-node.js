@@ -69,6 +69,14 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     code === config.i18n.defaultLanguage ? '' : `/${code}`
   );
 
+  // The risk checklists app was removed. Its address leads to the GMF taxonomy, whose goals,
+  // methods and failures the checklists were built from.
+  for (const prefix of localePrefixes) {
+    for (const fromPath of [`${prefix}/apps/checklists`, `${prefix}/apps/checklists/`]) {
+      createRedirect({ fromPath, toPath: `${prefix}/taxonomies/gmf/`, isPermanent: true });
+    }
+  }
+
   for (const [movedPath, toPath] of config.movedPages) {
     for (const prefix of localePrefixes) {
       for (const fromPath of [`${prefix}${movedPath}`, `${prefix}${movedPath}/`]) {
