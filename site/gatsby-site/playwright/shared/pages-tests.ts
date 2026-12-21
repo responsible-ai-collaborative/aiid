@@ -56,7 +56,8 @@ export function testPages(paths: string[]) {
         const url = baseUrl + canonicalPath;
 
         await expect(page.locator('[rel="canonical"]')).toHaveAttribute('href', url);
-        await expect(page.locator('[rel="alternate"]')).toHaveCount(6);
+        // One alternate per language and x-default; the RSS feeds are alternates too
+        await expect(page.locator('[rel="alternate"][hreflang]')).toHaveCount(5);
         const defaultPath = switchLocalizedPath({ newLang: 'en', path });
         
         const defaultUrl = baseUrl + defaultPath;
@@ -65,10 +66,10 @@ export function testPages(paths: string[]) {
           'href',
           defaultUrl
         );
-        await expect(page.locator('[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute(
-          'href',
-          '/rss.xml'
-        );
+        // The site's feed; journal pages also list the journal's own
+        await expect(
+          page.locator('[rel="alternate"][type="application/rss+xml"][href="/rss.xml"]')
+        ).toHaveCount(1);
 
         for (const language of languages) {
           const alternatePath = switchLocalizedPath({ newLang: language.code, path });
