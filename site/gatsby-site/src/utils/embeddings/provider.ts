@@ -48,6 +48,16 @@ type EmbeddingProfile = {
 
 /** Unknown models use the portable OpenAI request shape with no vendor-only fields. */
 export const resolveEmbeddingProfile = (model: string): EmbeddingProfile => {
+  const document = process.env.EMBEDDING_DOCUMENT_INPUT_TYPE;
+  const query = process.env.EMBEDDING_QUERY_INPUT_TYPE;
+
+  if (document && query) {
+    return {
+      id: `input-type-${document}-${query}`,
+      requestOptions: (purpose) => ({ input_type: purpose === 'query' ? query : document }),
+    };
+  }
+
   if (/(^|\/)nemotron-[^/]*embed/i.test(model)) {
     return {
       id: 'nemotron-retrieval-v1',

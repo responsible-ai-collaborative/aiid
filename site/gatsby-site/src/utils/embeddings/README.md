@@ -79,6 +79,9 @@ The model name selects an optional local request profile. The Nemotron embedding
 Unrecognized models add no vendor-specific fields, so switching an OpenAI-compatible model normally
 requires only changing `EMBEDDING_MODEL` and, if necessary, `EMBEDDING_API_BASE_URL`.
 
+If a model expects `input_type`, set both `EMBEDDING_DOCUMENT_INPUT_TYPE` and
+`EMBEDDING_QUERY_INPUT_TYPE`. For `mongodb/voyage-4-lite`, use `document` and `query`.
+
 Provider responses are rejected if indices are missing or duplicated, dimensions differ, or a
 vector is empty or contains non-finite values. Large incidents are sent in bounded batches.
 
