@@ -82,6 +82,12 @@ const config = {
       { title: 'Random Incident', label: 'random', url: '/random/', items: [] },
       { title: 'AI Incident Review', label: 'blog', url: '/journal/', items: [] },
       { title: 'AI News Digest', label: 'newsdigest', url: '/apps/newsdigest/', items: [] },
+      {
+        title: 'Semantic Search',
+        label: 'semanticsearch',
+        url: '/apps/semantic-search/',
+        items: [],
+      },
     ],
   },
   // The footer shared with docs.incidentdatabase.ai and bib.incidentdatabase.ai, so readers can move
