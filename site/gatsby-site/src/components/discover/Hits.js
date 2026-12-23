@@ -1,5 +1,8 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { useHits, useInstantSearch, useRefinementList } from 'react-instantsearch';
+import * as Sentry from '@sentry/react';
+import { Button } from 'flowbite-react';
+import { Trans } from 'react-i18next';
 import Hit from './Hit';
 import { DisplayModeEnumParam } from './queryParams';
 import { useQueryParam } from 'use-query-params';
@@ -8,7 +11,14 @@ import ListSkeleton from 'elements/Skeletons/List';
 import { VIEW_TYPES } from 'utils/discover';
 
 export default function Hits({ ...props }) {
-  const { status, results, indexUiState } = useInstantSearch();
+  // `catchError` gives a failed search (Algolia unreachable, often the visitor's own
+  // network) an error listener, so it is shown below rather than thrown as an unhandled
+  // error with nothing on screen. It is still reported. SEE: Sentry AIID-3Q, AIID-25
+  const { status, results, indexUiState, error, refresh } = useInstantSearch({ catchError: true });
+
+  useEffect(() => {
+    if (error) Sentry.captureException(error);
+  }, [error]);
 
   const { hits } = useHits(props);
 
@@ -46,6 +56,19 @@ export default function Hits({ ...props }) {
       hasLoadedOnce.current = true;
     }
   }, [status, hits.length]);
+
+  if (status === 'error') {
+    return (
+      <div className="tw-no-results" data-cy="search-error">
+        <p>
+          <Trans>Search is unavailable right now. Check your connection and try again.</Trans>
+        </p>
+        <Button color="gray" className="mx-auto mt-2" onClick={refresh}>
+          <Trans>Try again</Trans>
+        </Button>
+      </div>
+    );
+  }
 
   if (!results.__isArtificial && results.nbHits === 0) {
     return (

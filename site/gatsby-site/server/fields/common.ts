@@ -1,6 +1,47 @@
 import { MongoClient } from "mongodb";
 import { Context, DBIncident, DBIncidentHistory, DBNotification, DBReport, DBReportHistory } from "../interfaces";
 import _ from "lodash";
+import { GraphQLError } from "graphql";
+
+/**
+ * Seconds since 1970 for a report date, refusing anything that is not a date.
+ *
+ * `epoch_date_published` and `epoch_date_submitted` are non-null Ints, so a report stored with
+ * NaN in either one breaks every query that lists it ("Int cannot represent non-integer value:
+ * NaN", Sentry AIID-33), for example the variants table.
+ */
+export const toUnixTime = (date: string | Date, field: string): number => {
+
+    const time = new Date(date).getTime();
+
+    if (!Number.isFinite(time)) {
+
+        throw new GraphQLError(`${field} is not a valid date: ${date}`, { extensions: { code: 'BAD_USER_INPUT' } });
+    }
+
+    return Math.floor(time / 1000);
+}
+
+/**
+ * Refuses a translation with a blank field. The translation job counts any stored translation as
+ * done, so a blank one is never replaced, and the database integrity tests fail on it.
+ */
+export const assertTranslationFilled = (input: Record<string, unknown>, fields: string[]) => {
+
+    const blank = fields.filter((field) => typeof input[field] !== 'string' || !(input[field] as string).trim());
+
+    if (blank.length > 0) {
+
+        throw new GraphQLError(`A translation needs a non-empty ${blank.join(' and ')}`, { extensions: { code: 'BAD_USER_INPUT' } });
+    }
+};
+
+/**
+ * The `dirty` flag to store with an edited translation. An edit that changed the source text
+ * sends `dirty: true`; without a value the stored flag is kept, so an unrelated save does not
+ * cancel a re-translation that is still pending.
+ */
+export const translationDirtyUpdate = (dirty: unknown) => (typeof dirty === 'boolean' ? { dirty } : {});
 
 export const incidentEmbedding = (reports: Record<string, any>[]) => {
     reports = reports.filter((report) => report.embedding);
@@ -84,6 +125,38 @@ export interface UserAdminData {
     lastAuthenticationDate?: Date;
     disabled?: boolean;
     userId?: string;
+}
+
+// Whether a report counts as a new issue report in notification emails: an issue report that is
+// not a variant (it has a title, URL, and source, the test new incident reports must pass) and is
+// not quiet, since quiet reports are kept out of the homepage's Latest Reports. SEE: #4123
+export const isNotifiableIssueReport = (report: Pick<DBReport, 'is_incident_report' | 'quiet' | 'title' | 'url' | 'source_domain'>): boolean =>
+    !report.is_incident_report &&
+    !report.quiet &&
+    !!report.title && !!report.url && !!report.source_domain;
+
+// Queues a newly published issue report for the update emails sent to new-incident subscribers
+// and for the next AI Incident Briefing, the same two places a new incident goes.
+export const createNotificationsOnNewIssueReport = async (report: Pick<DBReport, 'report_number' | 'is_incident_report' | 'quiet' | 'title' | 'url' | 'source_domain'>, context: Context): Promise<void> => {
+
+    if (!isNotifiableIssueReport(report)) return;
+
+    const notificationsCollection = context.client.db('customData').collection<DBNotification>("notifications");
+
+    await notificationsCollection.insertMany([
+        {
+            type: 'new-issue-report',
+            report_number: report.report_number,
+            processed: false,
+            created_at: new Date(),
+        },
+        {
+            type: 'ai-briefing',
+            report_number: report.report_number,
+            processed: false,
+            created_at: new Date(),
+        },
+    ]);
 }
 
 export const createNotificationsOnNewIncident = async (fullDocument: DBIncident, context: Context): Promise<void> => {

@@ -51,7 +51,7 @@ describe(`Users`, () => {
 
         const response = await makeRequest(url, mutationData);
 
-        expect(response.body.data).toMatchObject({ users: null });
+        expect(response.body.data).toBeUndefined();
 
         expect(response.body.errors[0].extensions.code).toBe(API_LOGIN_REQUIRED);
     });

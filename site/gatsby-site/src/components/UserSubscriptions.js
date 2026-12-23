@@ -191,7 +191,7 @@ const UserSubscriptions = () => {
           />
           <p className="text-sm text-gray-500">
             {t(
-              'The AI Incident Briefing is a weekly digest of new incidents, blog posts, and other AIID updates.'
+              'The AI Incident Briefing is a weekly digest of new incidents, AI Incident Review articles, and other AIID updates.'
             )}
           </p>
         </div>
@@ -200,7 +200,7 @@ const UserSubscriptions = () => {
         <ToggleSwitch
           id="subscribe-all"
           checked={isSubscribeToNewIncidents}
-          label={t('Notify me by email of new incidents immediately')}
+          label={t('Notify me by email of new incidents and issue reports immediately')}
           onChange={onSusbcribeToggle}
           name="subscribe-all"
           disabled={loading || deletingSubscription || subscribingToNewIncidents}

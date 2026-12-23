@@ -9,6 +9,7 @@ from src.schema_check import check_schema
 from src.load_data import load_raw_data
 from src.clean import (
     compute_duplicate_ids,
+    compute_entity_names,
     clean_incidents,
     clean_reports,
     clean_entities,
@@ -68,7 +69,9 @@ def main() -> int:
 
     dup_ids = compute_duplicate_ids(raw.duplicates, config.columns.duplicates_id_column)
 
-    inc = clean_incidents(raw.incidents, config, dup_ids)
+    entity_names = compute_entity_names(raw.entities)
+
+    inc = clean_incidents(raw.incidents, config, dup_ids, entity_names)
     rep = clean_reports(raw.reports, config)
     ent = clean_entities(raw.entities, config)
     

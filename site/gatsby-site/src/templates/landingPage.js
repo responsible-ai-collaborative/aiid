@@ -1,5 +1,5 @@
 import React from 'react';
-import Featured from 'components/landing/Featured';
+import Journalism from 'components/landing/Journalism';
 import Blog from 'components/landing/Blog';
 import Sponsors from 'components/landing/Sponsors';
 import AboutDatabase from 'components/landing/AboutDatabase ';
@@ -7,6 +7,7 @@ import LatestReports from 'components/landing/LatestReports';
 import QuickSearch from 'components/landing/QuickSearch';
 import Hero from 'components/landing/Hero';
 import NewsletterSignup from 'components/landing/NewsletterSignup';
+import Scholarship from 'components/landing/Scholarship';
 import { useTranslation } from 'react-i18next';
 import { graphql } from 'gatsby';
 import { useLocalization } from 'plugins/gatsby-theme-i18n';
@@ -103,7 +104,7 @@ const LandingPage = (props) => {
           {(latestBlogPost?.edges?.length > 0 || latestBlogPost?.nodes?.length > 0) && (
             <div className="flex-1 max-w-full sm:max-w-[50%] md:max-w-full lg:max-w-[50%]">
               {latestBlogPost.nodes.length > 0 && latestBlogPost.nodes[0].data ? (
-                <PostPreviewNew post={latestBlogPost.nodes[0]} latestBlogPost={true} />
+                <PostPreviewNew post={latestBlogPost.nodes[0]} latestPost={true} />
               ) : latestBlogPost.nodes.length > 0 ? (
                 <Blog post={latestBlogPost.nodes[0]} />
               ) : (
@@ -115,8 +116,12 @@ const LandingPage = (props) => {
 
         <div className="mb-10 md:mb-16">
           <div>
-            <Featured />
+            <Journalism />
           </div>
+        </div>
+
+        <div className="mb-10 md:mb-16">
+          <Scholarship />
         </div>
 
         <div>
@@ -207,6 +212,7 @@ export const query = graphql`
       limit: 1
     ) {
       nodes {
+        articleNumber
         data {
           slug
           title {
@@ -224,11 +230,12 @@ export const query = graphql`
       }
     }
     latestPostOld: allMdx(
-      filter: { fields: { slug: { glob: "/blog/**" }, locale: { eq: $locale } } }
+      filter: { fields: { slug: { glob: "/journal/**" }, locale: { eq: $locale } } }
       sort: { frontmatter: { date: DESC } }
       limit: 1
     ) {
       nodes {
+        articleNumber
         fields {
           slug
           title

@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { getAuthConfig } from "../nextauth.config";
 import { createResponse } from '../src/utils/serverless'
 import { findUserByApiToken, getApiTokenFromHeaders } from './apiTokens';
+import { refuseLoggedOutRequest } from './apiAccess';
 
 export const verifyToken = async (req: IncomingMessage) => {
 
@@ -35,13 +36,13 @@ export const verifyApiToken = async (req: IncomingMessage, client: MongoClient) 
 
 export const context = async ({ req, client }: { req: IncomingMessage, client: MongoClient }) => {
 
+    let user;
+
     try {
 
         // A token wins over a cookie: a script sends one deliberately, while a
         // cookie may be riding along by accident.
-        const user = await verifyApiToken(req, client) ?? await verifyToken(req);
-
-        return { user, req, client };
+        user = await verifyApiToken(req, client) ?? await verifyToken(req);
     }
     catch (e) {
 
@@ -49,4 +50,10 @@ export const context = async ({ req, client }: { req: IncomingMessage, client: M
 
         throw e;
     }
+
+    // A logged-out request is refused here, before its query is validated.
+    // SEE: refuseLoggedOutRequest in server/apiAccess.ts
+    refuseLoggedOutRequest(user, req);
+
+    return { user, req, client };
 }

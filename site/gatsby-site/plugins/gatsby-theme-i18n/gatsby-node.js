@@ -281,10 +281,9 @@ exports.onCreatePage = ({ page, actions }, themeOptions) => {
       },
     };
 
-    // Check if the page is a localized 404
-    if (newPage.path.match(/^\/[a-z]{2}\/404\/$/)) {
-      newPage.matchPath = `/${locale.code}/*`;
-    }
+    // A localized 404 page has no catch-all matchPath (such as /es/*). Gatsby lists every static
+    // page that a matchPath covers in the route list it ships in app.js, which made that file
+    // 4 MB larger. Missing localized paths are sent to these pages by redirects in gatsby-node.js.
 
     createPage(newPage);
   });

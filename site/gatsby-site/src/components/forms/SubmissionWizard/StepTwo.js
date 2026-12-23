@@ -22,6 +22,7 @@ import { useUserContext } from 'contexts/UserContext';
 import { debounce } from 'debounce';
 import SubmissionButton from './SubmissionButton';
 import TextInputGroup from '../TextInputGroup';
+import { writeStoredJSON } from 'utils/storage';
 
 const StepTwo = (props) => {
   const [data, setData] = useState(props.data);
@@ -134,7 +135,7 @@ const FormDetails = ({
 
   const saveInLocalStorage = useRef(
     debounce((values) => {
-      localStorage.setItem('formValues', JSON.stringify(values));
+      writeStoredJSON('formValues', values);
       setSavingInLocalStorage(false);
     }, 1000)
   ).current;

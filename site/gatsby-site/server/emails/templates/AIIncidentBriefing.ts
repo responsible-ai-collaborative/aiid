@@ -40,13 +40,17 @@ const getEmailTemplate = () => {
 
       <p>
         This is your AI Incident Briefing, summarizing the latest activity on the AI Incident Database.
-        Stay informed about new incidents, reports, blog posts, and platform updates.
+        Stay informed about new incidents, reports, AI Incident Review articles, and platform updates.
       </p>
 
       <div style="${sectionStyle}">
         <h2>New Incidents & Reports</h2>
         {% if newIncidents|length == 0 %}
-          <p>No new incidents or reports.</p>
+          {% if newIssueReports and newIssueReports|length > 0 %}
+            <p>No new incidents.</p>
+          {% else %}
+            <p>No new incidents or reports.</p>
+          {% endif %}
         {% else %}
           {% for incident in newIncidents %}
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 32px; max-width: 600px;">
@@ -81,9 +85,43 @@ const getEmailTemplate = () => {
         {% endif %}
       </div>
 
+      {% if newIssueReports and newIssueReports|length > 0 %}
+        <div style="${sectionStyle}">
+          <h2>New Issue Reports</h2>
+          <p style="font-size: 85%;">
+            Issue reports describe alleged harms or near harms by AI systems that have yet to occur or be detected.
+            They are not classified as incidents.
+          </p>
+          {% for report in newIssueReports %}
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 32px; max-width: 600px;">
+              <tr>
+                <td style="padding-bottom: 12px;" align="center">
+                  {% if report.reportImageUrl %}
+                    <img
+                      src="{{ report.reportImageUrl }}"
+                      alt="Issue report image"
+                      style="${imageStyle}"
+                    >
+                  {% endif %}
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h1 style="font-size: 100%; margin-top: 0px;">
+                    <a href="{{ report.url }}">Issue Report {{ report.id }}: {{ report.title }}</a>
+                  </h1>
+                  <p style="font-size: 85%;">{{ report.date }}{% if report.source %} · {{ report.source }}{% endif %}</p>
+                  <p style="font-size: 85%;">{{ report.description }}</p>
+                </td>
+              </tr>
+            </table>
+          {% endfor %}
+        </div>
+      {% endif %}
+
       {% if newBlogPosts %}
         <div style="${sectionStyle}">
-          <h2>New Blog Posts</h2>
+          <h2>New in the AI Incident Review</h2>
           {% for blogPost in newBlogPosts %}
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 32px; max-width: 600px;">
               <tr>
@@ -91,7 +129,7 @@ const getEmailTemplate = () => {
                   {% if blogPost.image %}
                     <img 
                       src="{{ blogPost.image }}" 
-                      alt="Blog Post Image" 
+                      alt="Article image" 
                       style="${imageStyle}"
                     >
                   {% endif %}

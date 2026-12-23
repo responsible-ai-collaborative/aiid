@@ -7,13 +7,16 @@ from typing import Dict
 from .config import PipelineConfig
 
 
-def _parse_entity_list(val: object) -> str:
-    """Parse a JSON-ish Python-literal list of entity slugs into a display string."""
-    try:
-        items = ast.literal_eval(str(val))
-        return ", ".join(str(item).replace("-", " ").strip().title() for item in items)
-    except Exception:
-        return str(val).strip()
+def _join_list(val: object, names: Dict[str, str] | None = None) -> str:
+    """Join a list field into a comma-separated string, keeping each value as stored.
+
+    If `names` is given, list items found in it are replaced by the mapped name.
+    """
+    if not isinstance(val, list):
+        return "" if pd.isna(val) else str(val).strip()
+    names = names or {}
+    items = (str(names.get(item, item)).strip() for item in val)
+    return ", ".join(item for item in items if item)
 
 
 def _count_reports(val: object) -> int:
@@ -29,7 +32,12 @@ def _select_and_rename(df: pd.DataFrame, mapping: Dict[str, str]) -> pd.DataFram
     keep_cols = [c for c in mapping if c in df.columns]
     return df[keep_cols].copy().rename(columns=mapping)
 
-def clean_incidents(df: pd.DataFrame, config: PipelineConfig, dup_ids: set[int]) -> pd.DataFrame:
+def clean_incidents(
+    df: pd.DataFrame,
+    config: PipelineConfig,
+    dup_ids: set[int],
+    entity_names: Dict[str, str],
+) -> pd.DataFrame:
     """Normalize incidents.csv into the core incident spine used for all joins."""
     inc = _select_and_rename(df, config.columns.incidents)
 
@@ -43,14 +51,14 @@ def clean_incidents(df: pd.DataFrame, config: PipelineConfig, dup_ids: set[int])
     # Derive a few convenience columns.
     inc["report_count"] = inc["reports"].apply(_count_reports)
 
-    inc["deployer"] = inc["deployer_raw"].apply(_parse_entity_list)
-    inc["developer"] = inc["developer_raw"].apply(_parse_entity_list)
-    inc["harmed"] = inc["harmed_raw"].apply(_parse_entity_list)
+    inc["deployer"] = inc["deployer_raw"].apply(_join_list, names=entity_names)
+    inc["developer"] = inc["developer_raw"].apply(_join_list, names=entity_names)
+    inc["harmed"] = inc["harmed_raw"].apply(_join_list, names=entity_names)
 
     if "Editors" in inc.columns:
-        inc["Editors"] = inc["Editors"].apply(_parse_entity_list)
+        inc["Editors"] = inc["Editors"].apply(_join_list)
     if "Implicated Systems" in inc.columns:
-        inc["Implicated Systems"] = inc["Implicated Systems"].apply(_parse_entity_list)
+        inc["Implicated Systems"] = inc["Implicated Systems"].apply(_join_list, names=entity_names)
 
     inc = inc.drop(
         columns=["reports", "deployer_raw", "developer_raw", "harmed_raw"],
@@ -73,7 +81,7 @@ def clean_reports(df: pd.DataFrame, config: PipelineConfig) -> pd.DataFrame:
     # Stringify list columns
     for col in ["Authors", "Submitters", "Tags"]:
         if col in rep.columns:
-            rep[col] = rep[col].apply(_parse_entity_list)
+            rep[col] = rep[col].apply(_join_list)
 
     return rep.sort_values("Report Number").reset_index(drop=True)
 
@@ -138,6 +146,11 @@ def clean_taxonomies(tax_data: dict[str, pd.DataFrame], config: PipelineConfig, 
     return cleaned
 
 # --------------------------------
+
+def compute_entity_names(df: pd.DataFrame) -> Dict[str, str]:
+    """Map entity IDs to display names, skipping entities without a name."""
+    named = df.dropna(subset=["entity_id", "name"])
+    return {eid: name for eid, name in zip(named["entity_id"], named["name"]) if name.strip()}
 
 def compute_duplicate_ids(df: pd.DataFrame, id_column: str) -> set[int]:
     """Compute a set of incident IDs that should be excluded as duplicates."""

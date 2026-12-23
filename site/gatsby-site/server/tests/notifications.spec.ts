@@ -187,6 +187,7 @@ describe(`Notifications`, () => {
                             entitiesHarmed: "",
                             implicatedSystems: "",
                         }],
+                        newIssueReports: [],
                         entityEvents: [],
                         incidentUpdates: [],
                         submissionsPromoted: [],
@@ -316,6 +317,7 @@ describe(`Notifications`, () => {
                     subject: "AI Incident Database: 1 entity update",
                     dynamicData: {
                         newIncidents: [],
+                        newIssueReports: [],
                         entityEvents: [{
                             incidentId: "1",
                             incidentTitle: "Incident 1",
@@ -457,6 +459,7 @@ describe(`Notifications`, () => {
                     subject: "AI Incident Database: 1 incident update",
                     dynamicData: {
                         newIncidents: [],
+                        newIssueReports: [],
                         entityEvents: [],
                         incidentUpdates: [{
                             incidentId: "1",
@@ -590,6 +593,7 @@ describe(`Notifications`, () => {
                     subject: "AI Incident Database: 1 incident update",
                     dynamicData: {
                         newIncidents: [],
+                        newIssueReports: [],
                         entityEvents: [],
                         incidentUpdates: [{
                             incidentId: "1",
@@ -753,6 +757,7 @@ describe(`Notifications`, () => {
                     subject: "AI Incident Database: 1 approved submission",
                     dynamicData: {
                         newIncidents: [],
+                        newIssueReports: [],
                         entityEvents: [],
                         incidentUpdates: [],
                         submissionsPromoted: [{
@@ -771,6 +776,7 @@ describe(`Notifications`, () => {
                     subject: "AI Incident Database: 1 approved submission",
                     dynamicData: {
                         newIncidents: [],
+                        newIssueReports: [],
                         entityEvents: [],
                         incidentUpdates: [],
                         submissionsPromoted: [{
@@ -788,6 +794,114 @@ describe(`Notifications`, () => {
         }));
 
         expect(result).toBe(2);
+    });
+
+    it(`processNotifications mutation - notifications of new issue reports`, async () => {
+
+        const notifications: DBNotification[] = [
+            { processed: false, type: 'new-issue-report', report_number: 2 },
+            // A second notification for the same report must not list it twice.
+            { processed: false, type: 'new-issue-report', report_number: 2 },
+            { processed: false, type: 'new-issue-report', report_number: 3 },
+            { processed: false, type: 'new-issue-report', report_number: 4 },
+            { processed: false, type: 'new-issue-report', report_number: 99 },
+        ];
+
+        const subscriptions: DBSubscription[] = [
+            { type: 'new-incidents', userId: '5f8f4b3b9b3e6f001f3b3b3b' },
+            // Following one incident is not a subscription to new issue reports.
+            { type: 'incident', userId: '5f8f4b3b9b3e6f001f3b3b3c', incident_id: 1 },
+        ];
+
+        const users: DBUser[] = [
+            { userId: '5f8f4b3b9b3e6f001f3b3b3b', roles: ['admin'] },
+            { userId: '5f8f4b3b9b3e6f001f3b3b3c', roles: ['subscriber'] },
+        ];
+
+        const authUsers = [
+            { _id: new ObjectId('5f8f4b3b9b3e6f001f3b3b3b'), email: 'test@test.com', roles: ['admin'] },
+            { _id: new ObjectId('5f8f4b3b9b3e6f001f3b3b3c'), email: 'test2@test.com', roles: ['subscriber'] },
+        ];
+
+        const report = (report_number: number, fields: Partial<DBReport>): DBReport => ({
+            report_number,
+            title: `Report ${report_number}`,
+            description: `Report ${report_number} description`,
+            authors: [],
+            cloudinary_id: 'cloudinary_id',
+            date_downloaded: new Date().toISOString(),
+            date_modified: new Date().toISOString(),
+            date_published: '2026-11-20T00:00:00.000Z',
+            date_submitted: new Date().toISOString(),
+            epoch_date_published: 1,
+            epoch_date_submitted: 1,
+            image_url: 'image_url',
+            language: 'en',
+            plain_text: 'plain_text',
+            source_domain: 'source_domain',
+            submitters: [],
+            tags: [],
+            text: 'text',
+            url: 'url',
+            user: 'user_id',
+            is_incident_report: false,
+            ...fields,
+        });
+
+        const reports: DBReport[] = [
+            report(2, {}),
+            report(3, { quiet: true }),
+            // Linked to an incident after it was published, so no longer an issue report.
+            report(4, { is_incident_report: true }),
+        ];
+
+        await seedFixture({
+            customData: { users, notifications, subscriptions },
+            aiidprod: { incidents: [], entities: [], reports },
+            auth: { users: authUsers },
+        });
+
+        mockSession('5f8f4b3b9b3e6f001f3b3b3b');
+
+        const sendEmailMock = jest.spyOn(emails, 'sendBulkEmails').mockResolvedValue();
+
+        const result = await processNotifications();
+
+        expect(sendEmailMock).toHaveBeenCalledTimes(1);
+        expect(sendEmailMock).toHaveBeenNthCalledWith(1, expect.objectContaining({
+            recipients: [
+                {
+                    email: "test@test.com",
+                    userId: "5f8f4b3b9b3e6f001f3b3b3b",
+                    subject: "AI Incident Database: 1 new issue report",
+                    dynamicData: {
+                        newIncidents: [],
+                        newIssueReports: [{
+                            reportNumber: "2",
+                            reportTitle: "Report 2",
+                            reportUrl: config.SITE_URL + "/reports/2",
+                            reportDescription: "Report 2 description",
+                            reportDate: "November 20, 2026",
+                            reportSource: "source_domain",
+                            reportImageUrl: "image_url",
+                        }],
+                        entityEvents: [],
+                        incidentUpdates: [],
+                        submissionsPromoted: [],
+                    },
+                },
+            ],
+            templateId: "Notifications",
+        }));
+
+        // Every notification is settled, including the skipped ones, so none is retried.
+        expect(result).toBe(5);
+
+        const pending = await makeRequest(url, {
+            query: `query { notifications(filter: { processed: { EQ: false } }) { report_number } }`,
+        });
+
+        expect(pending.body.data.notifications).toEqual([]);
     });
 
     it(`Should create Incident and Entity Notifications on Incident creation`, async () => {
@@ -1005,6 +1119,90 @@ describe(`Notifications`, () => {
                 processed: false,
                 entity_id: null,
             },
+        ]);
+    });
+
+    it(`Should create issue report notifications when a submission is promoted to an issue`, async () => {
+
+        const submission = (id: string, title: string, quiet: boolean): DBSubmission => ({
+            _id: new ObjectId(id),
+            title,
+            authors: [],
+            date_downloaded: new Date().toISOString(),
+            date_modified: new Date().toISOString(),
+            date_published: new Date().toISOString(),
+            date_submitted: new Date().toISOString(),
+            image_url: 'image_url',
+            language: 'en',
+            plain_text: 'plain_text',
+            source_domain: 'source_domain',
+            submitters: [],
+            developers: [],
+            deployers: [],
+            harmed_parties: [],
+            incident_editors: [],
+            tags: [],
+            text: 'text',
+            url: 'url',
+            user: 'user_id',
+            implicated_systems: [],
+            quiet,
+        });
+
+        await seedFixture({
+            customData: {
+                users: [{ userId: "user1", roles: ['admin'] }],
+                notifications: [],
+            },
+            aiidprod: {
+                incidents: [],
+                reports: [],
+                entities: [],
+                submissions: [
+                    submission("5f8f4b3b9b3e6f001f3b3b3b", "Issue Submission", false),
+                    submission("5f8f4b3b9b3e6f001f3b3b3c", "Quiet Issue Submission", true),
+                ],
+            }
+        });
+
+        mockSession('user1');
+
+        const promote = (submission_id: string) => makeRequest(url, {
+            query: `
+            mutation ($input: PromoteSubmissionToReportInput!) {
+                promoteSubmissionToReport(input: $input) {
+                    incident_ids
+                    report_number
+                }
+            }
+            `,
+            variables: { input: { submission_id, is_incident_report: false, incident_ids: [] } },
+        });
+
+        const response = await promote("5f8f4b3b9b3e6f001f3b3b3b");
+
+        expect(response.body.data).toMatchObject({
+            promoteSubmissionToReport: { incident_ids: [], report_number: 1 },
+        });
+
+        // A quiet issue report is kept out of notifications, as it is kept out of Latest Reports.
+        await promote("5f8f4b3b9b3e6f001f3b3b3c");
+
+        const result = await makeRequest(url, {
+            query: `
+            query {
+                notifications {
+                    type
+                    incident_id
+                    report_number
+                    processed
+                }
+            }
+            `});
+
+        expect(result.body.data.notifications).toEqual([
+            { type: 'new-issue-report', incident_id: null, report_number: 1, processed: false },
+            { type: 'ai-briefing', incident_id: null, report_number: 1, processed: false },
         ]);
     });
 
@@ -1474,6 +1672,7 @@ describe(`Notifications`, () => {
                     email: "test@test.com",
                     data: {
                         newIncidents: [expectedNewIncidentEntry],
+                        newIssueReports: [],
                         entityEvents: [],
                         incidentUpdates: [],
                         submissionsPromoted: [],
@@ -1498,6 +1697,7 @@ describe(`Notifications`, () => {
                     email: "test2@test.com",
                     data: {
                         newIncidents: [expectedNewIncidentEntry],
+                        newIssueReports: [],
                         entityEvents: [],
                         incidentUpdates: [],
                         submissionsPromoted: [],
@@ -1800,6 +2000,17 @@ describe(`Notifications`, () => {
                     implicatedSystems: `<a href="${config.SITE_URL}/entities/gpt-4">GPT-4</a>`,
                 },
             ],
+            newIssueReports: [
+                {
+                    reportNumber: '2172',
+                    reportTitle: 'A New Issue Report',
+                    reportUrl: config.SITE_URL + '/reports/2172',
+                    reportDescription: 'An issue report description.',
+                    reportDate: 'October 4, 2023',
+                    reportSource: 'example.com',
+                    reportImageUrl: config.SITE_URL + '/img/report-2172.jpg',
+                },
+            ],
             entityEvents: [
                 {
                     incidentId: '742',
@@ -1841,8 +2052,9 @@ describe(`Notifications`, () => {
 
         const html = nunjucks.renderString(templates.Notifications, digest);
 
-        // All four section headers render (with item counts) when populated.
+        // Every section header renders (with item counts) when populated.
         expect(html).toContain('New Incidents (1)');
+        expect(html).toContain('New Issue Reports (1)');
         expect(html).toContain('Entity Updates (1)');
         expect(html).toContain('Updates to Incidents You Follow (1)');
         expect(html).toContain('Your Approved Submissions (1)');
@@ -1870,6 +2082,11 @@ describe(`Notifications`, () => {
         expect(html).toContain(`href="${config.SITE_URL}/cite/1#r2172"`);
         expect(html).toContain('by Jane Doe');
         expect(html).toContain('Your submission has been approved!');
+
+        // Issue reports are labelled as such and link to their report pages.
+        expect(html).toContain('Issue Report 2172: A New Issue Report');
+        expect(html).toContain(`href="${config.SITE_URL}/reports/2172"`);
+        expect(html).toContain('They are not classified as incidents.');
 
         // Entity names are present. NOTE: the surrounding <a> tags in developers/deployers/
         // entitiesHarmed may be escaped depending on the engine — whether MailerSend renders
@@ -1899,6 +2116,7 @@ describe(`Notifications`, () => {
                     implicatedSystems: '',
                 },
             ],
+            newIssueReports: [],
             entityEvents: [],
             incidentUpdates: [],
             submissionsPromoted: [],
@@ -1907,6 +2125,7 @@ describe(`Notifications`, () => {
         const html = nunjucks.renderString(templates.Notifications, digest);
 
         expect(html).toContain('New Incidents (1)');
+        expect(html).not.toContain('New Issue Reports');
         expect(html).not.toContain('Entity Updates');
         expect(html).not.toContain('Updates to Incidents You Follow');
         expect(html).not.toContain('Your Approved Submissions');

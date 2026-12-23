@@ -32,6 +32,7 @@ import ApiLoginRequired from 'components/ui/ApiLoginRequired';
 import DefaultSkeleton from 'elements/Skeletons/Default';
 import useApiAccess from 'hooks/useApiAccess';
 import { SUBMISSION_INITIAL_VALUES } from 'utils/submit';
+import { readStoredJSON, writeStoredJSON } from 'utils/storage';
 import isEqual from 'lodash/isEqual';
 import isEmpty from 'lodash/isEmpty';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -113,14 +114,13 @@ const SubmitForm = () => {
       submission.cloudinary_id = getCloudinaryPublicID(submission.image_url);
     }
 
-    if (
-      isEqual(submission, SUBMISSION_INITIAL_VALUES) &&
-      isClient &&
-      localStorage.getItem('formValues')
-    ) {
+    const draft =
+      isEqual(submission, SUBMISSION_INITIAL_VALUES) && isClient && readStoredJSON('formValues');
+
+    if (draft) {
       submission = {
         ...SUBMISSION_INITIAL_VALUES,
-        ...JSON.parse(localStorage.getItem('formValues')),
+        ...draft,
       };
     }
 
@@ -278,7 +278,7 @@ const SubmitForm = () => {
       reset: true,
       forceUpdate: !prevState.forceUpdate, // toggle forceUpdate value
     }));
-    localStorage.setItem('formValues', JSON.stringify(submission));
+    writeStoredJSON('formValues', submission);
   };
 
   const submissionRef = useRef(null);
@@ -384,7 +384,7 @@ const SubmitForm = () => {
               Fields beginning with an asterisk (*) are required. Please carefully check your
               entries for content issues (e.g., accidental copy and paste of advertisements). For
               details on the database ingestion process, please check the{' '}
-              <Link to="/research/1-criteria/">research pages</Link> or{' '}
+              <Link to="https://docs.incidentdatabase.ai/editors-guide/">research pages</Link> or{' '}
               <Link to="/contact">contact us with questions</Link>.
             </Trans>
           </>
@@ -395,7 +395,7 @@ const SubmitForm = () => {
             Fields beginning with an asterisk (*) are required. Please carefully check your entries
             for content issues (e.g., accidental copy and paste of advertisements). For details on
             the database ingestion process, please check the{' '}
-            <Link to="/research/1-criteria/">research pages</Link> or{' '}
+            <Link to="https://docs.incidentdatabase.ai/editors-guide/">research pages</Link> or{' '}
             <Link to="/contact">contact us with questions</Link>.
           </Trans>
         )}

@@ -1,7 +1,5 @@
 const path = require('path');
 
-const { Client: GoogleMapsAPIClient } = require('@googlemaps/google-maps-services-js');
-
 const { startCase } = require('lodash');
 
 const { sentryWebpackPlugin } = require('@sentry/webpack-plugin');
@@ -17,8 +15,6 @@ const createLandingPage = require('./page-creators/createLandingPage');
 const createBackupsPage = require('./page-creators/createBackupsPage');
 
 const createTaxonomyPages = require('./page-creators/createTaxonomyPages');
-
-const createDownloadIndexPage = require('./page-creators/createDownloadIndexPage');
 
 const createDuplicatePages = require('./page-creators/createDuplicatePages');
 
@@ -40,9 +36,9 @@ const { getLanguages } = require('./i18n');
 
 const typeDefs = require('./typeDefs');
 
-const googleMapsApiClient = new GoogleMapsAPIClient({});
-
 const LookupIndex = require('./src/utils/LookupIndex');
+
+const { articlePath, numberArticles } = require('./src/utils/articles');
 
 exports.createPages = async ({ actions, graphql, reporter }) => {
   const { createRedirect, createPage } = actions;
@@ -53,21 +49,82 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     ['/about_apps/3-your_app_here', '/about_apps'],
     ['/apps/quickadd', '/apps/submit'],
     ['/discover', '/apps/discover'],
-    ['/discover', '/apps/discover'],
     ['/summaries', '/about_apps'],
     ['/about/1-governance', '/about'],
-    ['/about/blog', '/blog'],
+    ['/about/blog', '/journal'],
     ['/research/4-taxonomies', '/taxonomies'],
     ['/research', '/research/snapshots'],
     ['/apps/newsSearch', '/apps/newsdigest'],
-    ['/research/related-work', '/research/4-related-work'],
-    ['/blog/incident-report-2022-january', '/blog/incident-report-2023-january'],
+    ['/research/related-work', 'https://bib.incidentdatabase.ai/'],
+    ['/blog/incident-report-2022-january', '/journal/incident-report-2023-january'],
     ['/taxonomy/*', '/taxonomies/*'],
   ];
 
   redirects.forEach((pair) => {
     createRedirect({ fromPath: pair[0], toPath: pair[1], isPermanent: true });
   });
+
+  // Pages that moved to docs.incidentdatabase.ai and bib.incidentdatabase.ai redirect in every
+  // language. Browser redirects cover in-site links, which would otherwise show the 404 page, and
+  // they match paths exactly, so both slash forms are listed.
+  const localePrefixes = require('./i18n/config.json').map(({ code }) =>
+    code === config.i18n.defaultLanguage ? '' : `/${code}`
+  );
+
+  for (const [movedPath, toPath] of config.movedPages) {
+    for (const prefix of localePrefixes) {
+      for (const fromPath of [`${prefix}${movedPath}`, `${prefix}${movedPath}/`]) {
+        createRedirect({
+          fromPath,
+          toPath,
+          isPermanent: true,
+          redirectInBrowser: true,
+          force: true,
+        });
+      }
+    }
+  }
+
+  // The blog became the AI Incident Review at /journal. Exact paths also redirect in the browser
+  // for links followed inside the site; the wildcard keeps every article's old address working.
+  for (const prefix of localePrefixes) {
+    for (const fromPath of [`${prefix}/blog`, `${prefix}/blog/`]) {
+      createRedirect({
+        fromPath,
+        toPath: `${prefix}/journal/`,
+        isPermanent: true,
+        redirectInBrowser: true,
+      });
+    }
+
+    createRedirect({
+      fromPath: `${prefix}/blog/*`,
+      toPath: `${prefix}/journal/*`,
+      isPermanent: true,
+    });
+  }
+
+  // Client-only routes are kept off paths that have static pages: Gatsby lists every static page a
+  // matchPath covers in the route list it ships in app.js, and /cite/:id and /es/* made that list
+  // 58,000 entries (4 MB). Netlify applies these rules only where no file matches, so built pages
+  // are served as before.
+  for (const prefix of localePrefixes) {
+    // An incident created since the last build has no page yet; its page reads it from the API.
+    createRedirect({
+      fromPath: `${prefix}/cite/:id`,
+      toPath: `${prefix}/cite/new/:id/`,
+      statusCode: 302,
+    });
+
+    // A missing localized path gets that language's 404 page, with a 404 status.
+    if (prefix) {
+      createRedirect({
+        fromPath: `${prefix}/*`,
+        toPath: `${prefix}/404/index.html`,
+        statusCode: 404,
+      });
+    }
+  }
 
   for (const pageCreator of [
     createMissingTranslationsPage,
@@ -77,7 +134,6 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     createLandingPage,
     createBackupsPage,
     createTaxonomyPages,
-    createDownloadIndexPage,
     createDuplicatePages,
     createTsneVisualizationPage,
     createEntitiesPages,
@@ -99,9 +155,7 @@ exports.onCreateWebpackConfig = ({ actions, stage }) => {
         components: path.resolve(__dirname, 'src/components'),
         hooks: path.resolve(__dirname, 'src/hooks'),
         contexts: path.resolve(__dirname, 'src/contexts'),
-        mongodb: path.resolve(__dirname, 'src/mongodb'),
         pages: path.resolve(__dirname, 'src/pages'),
-        services: path.resolve(__dirname, 'src/services'),
         templates: path.resolve(__dirname, 'src/templates'),
         utils: path.resolve(__dirname, 'src/utils'),
         plugins: path.resolve(__dirname, 'plugins'),
@@ -173,7 +227,7 @@ exports.onCreateNode = async ({ node, getNode, actions }) => {
     }
 
     if (parent.sourceInstanceName === 'blog') {
-      value = `blog/${value}`;
+      value = `journal/${value}`;
     }
 
     createNodeField({
@@ -200,47 +254,44 @@ exports.onCreateNode = async ({ node, getNode, actions }) => {
       value: node.frontmatter.previewText || startCase(parent.name),
     });
   }
-
-  if (node.internal.type == 'mongodbAiidprodClassifications') {
-    let value = { geometry: { location: { lat: 0, lng: 0 } } };
-
-    if (config.google.mapsApiKey) {
-      const locationAttribute = node.attributes.find((a) => a.short_name == 'Location');
-
-      try {
-        if (locationAttribute) {
-          const locationValue = JSON.parse(locationAttribute.value_json);
-
-          if (locationValue && locationValue !== '') {
-            const {
-              data: {
-                results: { 0: geometry },
-              },
-            } = await googleMapsApiClient.geocode({
-              params: { key: config.google.mapsApiKey, address: locationValue },
-            });
-
-            value = geometry;
-          }
-        }
-      } catch (e) {
-        console.log(e);
-        console.log('Error fetching geocode data for', locationAttribute?.value_json);
-      }
-    }
-
-    createNodeField({
-      name: 'geocode',
-      node,
-      value,
-    });
-  }
 };
 
 exports.createSchemaCustomization = ({ actions }) => {
   const { createTypes } = actions;
 
   createTypes(typeDefs);
+};
+
+// Article numbers of the AI Incident Review, computed once per query from every published article.
+const articleNumbersByQuery = new WeakMap();
+
+const findArticleNumbers = async (nodeModel) => {
+  const { entries: prismicPosts } = await nodeModel.findAll({ type: 'PrismicBlog' });
+
+  const { entries: mdxNodes } = await nodeModel.findAll({ type: 'Mdx' });
+
+  return numberArticles([
+    ...Array.from(prismicPosts, (post) => ({
+      path: articlePath(post.data.slug),
+      date: post.data.date,
+      firstPublished: post.first_publication_date,
+    })),
+    // MDX articles come from the blog folder, which gives them fields.slug /journal/...; MDX pages
+    // from the content folder may also live under /journal/ without being articles.
+    ...Array.from(mdxNodes)
+      .filter((node) => node.fields?.slug?.startsWith(articlePath('')))
+      .map((node) => ({ path: node.frontmatter.slug, date: node.frontmatter.date })),
+  ]);
+};
+
+const articleNumber = async (context, path) => {
+  if (!articleNumbersByQuery.has(context)) {
+    articleNumbersByQuery.set(context, findArticleNumbers(context.nodeModel));
+  }
+
+  const numbers = await articleNumbersByQuery.get(context);
+
+  return numbers.get(path) ?? null;
 };
 
 exports.createResolvers = ({ createResolvers }) => {
@@ -263,6 +314,18 @@ exports.createResolvers = ({ createResolvers }) => {
         resolve(source) {
           return source['Alleged harmed or nearly harmed parties'];
         },
+      },
+    },
+    PrismicBlog: {
+      articleNumber: {
+        type: 'Int',
+        resolve: (source, args, context) => articleNumber(context, articlePath(source.data.slug)),
+      },
+    },
+    Mdx: {
+      articleNumber: {
+        type: 'Int',
+        resolve: (source, args, context) => articleNumber(context, source.frontmatter?.slug),
       },
     },
   };
@@ -291,10 +354,4 @@ exports.onPreInit = async ({ reporter }) => {
   await staticIndex.run();
 
   reporter.log('Lookup index created.');
-};
-
-exports.onPreBuild = function ({ reporter }) {
-  if (!config.google.mapsApiKey) {
-    reporter.warn('Missing environment variable GOOGLE_MAPS_API_KEY.');
-  }
 };

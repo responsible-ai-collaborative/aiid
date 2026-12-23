@@ -246,7 +246,7 @@ column_descriptions:
   year: "Year derived from date - best for time series."
   title: "Short editor-written title of the incident."
   description: "One to three sentence summary of what happened."
-  deployer: "Who deployed the AI. Cleaned from JSON slug format."
+  deployer: "Who deployed the AI. Names match the Entities sheet."
   developer: "Who built the AI system."
   harmed: "Who was harmed or nearly harmed."
   Data Sources: "Which taxonomies classified this incident: MIT | GMF | CSETv1."

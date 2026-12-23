@@ -21,7 +21,8 @@ test.describe('/api/graphql endpoint', () => {
 
         const body = await response.json();
 
-        expect(body.data).toEqual({ reports: null });
+        // Refused before the query runs, so there is no `data`, only the error.
+        expect(body.data).toBeUndefined();
         expect(body.errors[0].extensions.code).toBe(API_LOGIN_REQUIRED);
     });
 

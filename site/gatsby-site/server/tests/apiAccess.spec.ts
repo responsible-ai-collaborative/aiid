@@ -1,6 +1,7 @@
-import { expect, it, describe, beforeAll, afterAll } from '@jest/globals';
-import { ApolloServer } from '@apollo/server';
+import { expect, it, describe, beforeAll, afterAll, beforeEach } from '@jest/globals';
+import { ApolloServer, ApolloServerPlugin } from '@apollo/server';
 import {
+    getClient,
     getCollection,
     makeRequest,
     mockAnonymousSession,
@@ -14,7 +15,12 @@ import {
     API_LOGIN_REQUIRED,
     API_LOGIN_REQUIRED_MESSAGE,
     clearApiAccessCache,
+    getRequestQueries,
+    isIntrospectionOnlyQuery,
 } from '../apiAccess';
+import { startStandaloneServer } from '@apollo/server/standalone';
+import { schema } from '../schema';
+import * as context from '../context';
 
 /**
  * Covers the API access gate: that a session is required, that a blocked account
@@ -69,7 +75,11 @@ describe('API access gate', () => {
 
         const response = await makeRequest(url, incidentsQuery);
 
-        expect(response.body.data).toMatchObject({ incidents: null });
+        // Refused before the query runs, so there is no partial `data`.
+        // SEE: refuseLoggedOutRequest in server/apiAccess.ts
+        expect(response.statusCode).toBe(401);
+
+        expect(response.body.data).toBeUndefined();
 
         expect(response.body.errors[0]).toMatchObject({
             message: API_LOGIN_REQUIRED_MESSAGE,
@@ -501,5 +511,123 @@ describe('API access gate', () => {
                 first_name: 'Renamed',
             });
         });
+    });
+});
+
+/**
+ * Covers the refusal of logged-out requests before their query is validated, so
+ * a script guessing at the schema gets the login notice instead of validation
+ * errors. SEE: refuseLoggedOutRequest in server/apiAccess.ts
+ */
+describe('Refusing logged-out requests before validation', () => {
+    let server: ApolloServer, url: string;
+
+    // Every error Apollo Server meets while processing a request, which is what
+    // the Netlify lambda's Sentry plugin reports. SEE: netlify/functions/graphql.ts
+    const encountered: string[] = [];
+
+    const recordingPlugin: ApolloServerPlugin = {
+        async requestDidStart() {
+            return {
+                async didEncounterErrors(requestContext) {
+                    encountered.push(...requestContext.errors.map((error) => String(error.extensions?.code)));
+                },
+            };
+        },
+    };
+
+    beforeAll(async () => {
+        const client = getClient();
+
+        server = new ApolloServer({ schema, plugins: [recordingPlugin] });
+
+        ({ url } = await startStandaloneServer(server, {
+            context: ({ req }) => context.context({ req, client }),
+            listen: { port: 0 },
+        }));
+
+        await seedFixture({
+            customData: {
+                users: [{ userId: 'subscriber1', roles: ['subscriber'], first_name: 'Sub', last_name: 'One' }],
+            },
+        });
+    });
+
+    afterAll(async () => {
+        await server?.stop();
+    });
+
+    beforeEach(() => {
+        encountered.length = 0;
+    });
+
+    // Sent every hour by a script guessing at the schema. SEE: Sentry AIID-H4, AIID-H5
+    const guessedQueries = [
+        '{ incidentsList { incident_id title date description } }',
+        '{ incidents(pageSize: 200) { incident_id title date description } }',
+        '{ incidents(take: 200) { incident_id title date description } }',
+        '{ incidents(first: 200, sort: { incident_id: DESC }) { incident_id title date description } }',
+    ];
+
+    it('answers a logged-out query the schema cannot run with the login notice, not validation errors', async () => {
+        mockAnonymousSession();
+
+        for (const query of [...guessedQueries, '{ incidents( }']) {
+            const response = await makeRequest(url, { query });
+
+            expect(response.statusCode).toBe(401);
+
+            expect(response.body.errors).toEqual([
+                expect.objectContaining({ message: API_LOGIN_REQUIRED_MESSAGE, extensions: { code: API_LOGIN_REQUIRED } }),
+            ]);
+        }
+
+        expect(encountered).toEqual([]);
+    });
+
+    it('still lets a logged-out caller read the schema', async () => {
+        mockAnonymousSession();
+
+        const response = await makeRequest(url, {
+            query: 'query IntrospectionProbe { __schema { queryType { name } } }',
+        });
+
+        expect(response.statusCode).toBe(200);
+
+        expect(response.body.data.__schema.queryType.name).toBe('Query');
+    });
+
+    it('still reports validation errors to a logged-in caller', async () => {
+        mockSession('subscriber1');
+
+        const response = await makeRequest(url, { query: guessedQueries[0] });
+
+        expect(response.statusCode).toBe(400);
+
+        expect(response.body.errors[0].extensions.code).toBe('GRAPHQL_VALIDATION_FAILED');
+
+        expect(encountered).toEqual(['GRAPHQL_VALIDATION_FAILED']);
+    });
+
+    it('reads the query text from a Netlify event as well as a parsed body', () => {
+        const query = '{ incidents { incident_id } }';
+
+        expect(getRequestQueries({ body: JSON.stringify({ query }) })).toEqual([query]);
+        expect(getRequestQueries({ body: Buffer.from(JSON.stringify({ query })).toString('base64'), isBase64Encoded: true })).toEqual([query]);
+        expect(getRequestQueries({ body: JSON.stringify([{ query }, { query: '{ __typename }' }]) })).toEqual([query, '{ __typename }']);
+        expect(getRequestQueries({ body: null, queryStringParameters: { query } })).toEqual([query]);
+        expect(getRequestQueries({ body: { query } })).toEqual([query]);
+        expect(getRequestQueries({ body: {}, url: `/graphql?query=${encodeURIComponent(query)}` })).toEqual([query]);
+        expect(getRequestQueries({ body: 'not json' })).toEqual([null]);
+    });
+
+    it('recognises queries that only read the schema', () => {
+        expect(isIntrospectionOnlyQuery('{ __schema { types { name } } }')).toBe(true);
+        expect(isIntrospectionOnlyQuery('query { __type(name: "Incident") { name } __typename }')).toBe(true);
+        expect(isIntrospectionOnlyQuery('{ __schema { types { name } } incidents { incident_id } }')).toBe(false);
+        expect(isIntrospectionOnlyQuery('{ ...F } fragment F on Query { __typename }')).toBe(false);
+        expect(isIntrospectionOnlyQuery('{ incidents( }')).toBe(false);
+        expect(isIntrospectionOnlyQuery('')).toBe(false);
+        expect(isIntrospectionOnlyQuery(undefined)).toBe(false);
     });
 });

@@ -2,7 +2,7 @@ import { GraphQLBoolean, GraphQLFieldConfigMap, GraphQLInputObjectType, GraphQLI
 import { allow } from "graphql-shield";
 import { generateMutationFields, generateQueryFields, getQueryResolver } from "../utils";
 import { isRole } from "../rules";
-import { linkReportsToIncidents, logReportHistory } from "./common";
+import { assertTranslationFilled, linkReportsToIncidents, logReportHistory, toUnixTime, translationDirtyUpdate } from "./common";
 import { ReportType } from "../types/report";
 import { Context, DBReport } from "../interfaces";
 
@@ -10,11 +10,6 @@ import { Context, DBReport } from "../interfaces";
 export const queryFields: GraphQLFieldConfigMap<any, any> = {
 
     ...generateQueryFields({ collectionName: 'reports', Type: ReportType })
-}
-
-function getUnixTime(dateString: string) {
-
-    return Math.floor(new Date(dateString).getTime() / 1000);
 }
 
 function formatDate(date: Date) {
@@ -159,6 +154,8 @@ export const mutationFields: GraphQLFieldConfigMap<any, any> = {
         },
         type: ReportType,
         resolve: getQueryResolver(ReportType, async (filter, projection, options, obj, args, context) => {
+            assertTranslationFilled(args.input, ['title', 'text']);
+
             // update the translation in the `reports` collection
             const translationsCollection = context.client.db('translations').collection("reports");
 
@@ -167,7 +164,7 @@ export const mutationFields: GraphQLFieldConfigMap<any, any> = {
                 text: args.input.text,
                 plain_text: args.input.plain_text,
                 language: args.input.language,
-                dirty: args.input.dirty,
+                ...translationDirtyUpdate(args.input.dirty),
             };
             
             await translationsCollection.updateOne(
@@ -198,6 +195,13 @@ export const mutationFields: GraphQLFieldConfigMap<any, any> = {
         },
         resolve: async (source, { input }, context: Context) => {
 
+            const now = new Date();
+
+            const todayFormated = formatDate(now);
+
+            // Before anything is written. The form sends YYYY-MM-DD, but the mutation is open to any caller.
+            const epoch_date_published = toUnixTime(input.variant.date_published || todayFormated, 'date_published');
+
             const incidents = context.client.db('aiidprod').collection("incidents");
             const reports = context.client.db('aiidprod').collection<DBReport>("reports");
 
@@ -211,10 +215,6 @@ export const mutationFields: GraphQLFieldConfigMap<any, any> = {
 
             const report_number = lastReport ? lastReport.report_number + 1 : 1;
 
-            const now = new Date();
-
-            const todayFormated = formatDate(now);
-
             const newReport = {
                 report_number,
                 is_incident_report: false,
@@ -223,8 +223,8 @@ export const mutationFields: GraphQLFieldConfigMap<any, any> = {
                 date_modified: now,
                 date_published: input.variant.date_published ? new Date(input.variant.date_published) : now,
                 date_submitted: now,
-                epoch_date_published: getUnixTime(input.variant.date_published ? input.variant.date_published : todayFormated),
-                epoch_date_submitted: getUnixTime(todayFormated),
+                epoch_date_published,
+                epoch_date_submitted: toUnixTime(todayFormated, 'date_submitted'),
                 image_url: '',
                 cloudinary_id: '',
                 authors: [],
@@ -244,7 +244,7 @@ export const mutationFields: GraphQLFieldConfigMap<any, any> = {
             const incident_ids = [input.incidentId];
             const report_numbers = [newReport.report_number];
 
-            await linkReportsToIncidents(context.client, incident_ids, report_numbers);
+            await linkReportsToIncidents(context.client, report_numbers, incident_ids);
 
             return {
                 incident_id: input.incidentId,

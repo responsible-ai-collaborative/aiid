@@ -137,6 +137,24 @@ describe('embedding provider profiles and validation', () => {
     expect(result.attempts).toBe(2);
   });
 
+  it.each([
+    ['nvidia/nemotron-3.5-embed-1b', 'data : x, Data : y, <\u200bimg src=z>, <\u200b IMG>'],
+    ['nvidia/nemotron-3.5-embed-8b', 'data : x, Data : y, <\u200bimg src=z>, <\u200b IMG>'],
+    ['vendor/new-model', 'data: x, Data: y, <img src=z>, < IMG>'],
+  ])('rewrites "data:" and "<img" only for Nemotron 3.5 (%s)', async (model, expected) => {
+    process.env.EMBEDDING_MODEL = model;
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ data: [{ index: 0, embedding: [0.1] }] }), { status: 200 })
+      );
+    global.fetch = fetchMock;
+
+    await createEmbeddingProvider().embed(['data: x, Data: y, <img src=z>, < IMG>']);
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).input).toEqual([expected]);
+  });
+
   it('rejects duplicate response indices', async () => {
     process.env.EMBEDDING_MODEL = 'vendor/new-model';
     global.fetch = jest.fn().mockResolvedValue(

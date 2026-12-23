@@ -1,10 +1,7 @@
 name: Translate - Production
-description: Workflow for automated translation of Production reports and incidents using Google Translate API
+description: Manually translates Production reports and incidents using Google Translate API. The production deploy workflow runs the same translation before every build.
 
 on:
-  schedule:
-    - cron: "0 5 * * *" # Run every day at 5 AM GMT
-  
   workflow_dispatch:
 
 jobs:

@@ -2,7 +2,7 @@ import React from 'react';
 import { GatsbyImage as Img } from 'gatsby-plugin-image';
 import { LocalizedLink } from 'plugins/gatsby-theme-i18n';
 import { Trans } from 'react-i18next';
-import DateLabel from 'components/ui/DateLabel';
+import ArticleLine from 'components/blog/ArticleLine';
 
 function PostPreview({ post, latestPost = false }) {
   let previewText = '';
@@ -47,15 +47,19 @@ function PostPreview({ post, latestPost = false }) {
               {post.fields.title}
               {latestPost && (
                 <span className="bg-blue-100 text-blue-800 text-sm font-semibold whitespace-nowrap ml-2 px-1.5 py-0.5 rounded dark:bg-blue-200 dark:text-blue-900">
-                  <Trans ns="landing">Latest Blog Post</Trans>
+                  <Trans ns="landing">Latest Article</Trans>
                 </span>
               )}
             </h5>
           </LocalizedLink>
-          <p className="text-muted-gray text-sm">By {post.frontmatter.author}</p>
-          <p className="text-sm text-muted-gray">
-            <DateLabel date={new Date(post.frontmatter.date)} />
+          <p className="text-muted-gray text-sm" data-testid="article-authors">
+            {post.frontmatter.author}
           </p>
+          <ArticleLine
+            articleNumber={post.articleNumber}
+            date={post.frontmatter.date}
+            showJournal={latestPost}
+          />
           <p className="mb-3 font-normal text-gray-700 dark:text-gray-400">{previewText}... </p>
         </div>
         <div className="flex items-end flex-1 p-6">

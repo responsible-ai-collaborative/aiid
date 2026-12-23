@@ -21,6 +21,7 @@ import {
 import { debounce } from 'debounce';
 import UsersInputGroup from '../UsersInputGroup';
 import SubmissionButton from './SubmissionButton';
+import { writeStoredJSON } from 'utils/storage';
 
 const StepThree = (props) => {
   const [data, setData] = useState(props.data);
@@ -260,7 +261,7 @@ const FormDetails = ({
 
   const saveInLocalStorage = useRef(
     debounce((values) => {
-      localStorage.setItem('formValues', JSON.stringify(values));
+      writeStoredJSON('formValues', values);
       setSavingInLocalStorage(false);
     }, 1000)
   ).current;
@@ -276,22 +277,22 @@ const FormDetails = ({
       <Form>
         {data.incident_ids.length == 0 && (
           <>
-            {isRole('incident_editor') && (
-              <FieldContainer>
-                <TextInputGroup
-                  name="incident_title"
-                  label={t('Incident Title', { ns: 'variants' })}
-                  icon={faTenge}
-                  placeholder={t('Incident Title', { ns: 'variants' })}
-                  schema={schema}
-                  handleChange={handleChange}
-                  handleBlur={handleBlur}
-                  touched={touched}
-                  values={values}
-                  errors={errors}
-                />
-              </FieldContainer>
-            )}
+            {/* Every submitter can propose a title for the new incident; editors review it in the
+                submission queue before it is published. SEE: #4197 */}
+            <FieldContainer>
+              <TextInputGroup
+                name="incident_title"
+                label={t('Incident Title', { ns: 'variants' })}
+                icon={faTenge}
+                placeholder={t('Incident Title', { ns: 'variants' })}
+                schema={schema}
+                handleChange={handleChange}
+                handleBlur={handleBlur}
+                touched={touched}
+                values={values}
+                errors={errors}
+              />
+            </FieldContainer>
 
             <FieldContainer>
               <TextInputGroup

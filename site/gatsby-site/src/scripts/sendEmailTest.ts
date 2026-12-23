@@ -30,6 +30,16 @@ if (!email) {
         implicatedSystems: '',
       },
     ],
+    newIssueReports: [
+      {
+        reportNumber: '5000',
+        reportTitle: 'An Example Issue Report',
+        reportUrl: 'https://incidentdatabase.ai/reports/5000',
+        reportDescription: 'An issue report describes an alleged harm or near harm that has yet to occur or be detected.',
+        reportDate: 'November 20, 2026',
+        reportSource: 'example.com',
+      },
+    ],
     entityEvents: [
       {
         incidentId: '741',

@@ -7,15 +7,10 @@ const config = {
     gaTrackingId: 'UA-23867277-2',
   },
   realm: {
-    review_db: {
-      db_name: 'aiidprod',
-      db_collection: 'submissions',
-    },
     production_db: {
       db_name: 'aiidprod',
       db_history_name: 'history',
       db_custom_data: 'customData',
-      db_collection: 'incidents',
       db_auth: 'auth',
     },
   },
@@ -37,8 +32,6 @@ const config = {
 		    </a>
 		  </li>`,
     search: {
-      enabled: false,
-      indexName: '',
       algoliaAppId: process.env.GATSBY_ALGOLIA_APP_ID || 'JD5JCVZEVS',
       algoliaSearchKey: process.env.GATSBY_ALGOLIA_SEARCH_KEY || 'c5e99d93261645721a1765fe4414389c',
       algoliaAdminKey: process.env.ALGOLIA_ADMIN_KEY,
@@ -87,7 +80,7 @@ const config = {
       { title: 'Entities', label: 'entities', url: '/entities/', items: [] },
       { title: 'Taxonomies', label: 'taxonomies', url: '/taxonomies/', items: [] },
       { title: 'Random Incident', label: 'random', url: '/random/', items: [] },
-      { title: 'Blog', label: 'blog', url: '/blog/', items: [] },
+      { title: 'AI Incident Review', label: 'blog', url: '/journal/', items: [] },
       { title: 'AI News Digest', label: 'newsdigest', url: '/apps/newsdigest/', items: [] },
       {
         title: 'Semantic Search',
@@ -96,93 +89,68 @@ const config = {
         items: [],
       },
     ],
-    frontline: true,
-    ignoreIndex: false,
   },
+  // The footer shared with docs.incidentdatabase.ai and bib.incidentdatabase.ai, so readers can move
+  // between the three sites. When changing a link here, change it in the other two as well:
+  // src/footer.js in responsible-ai-collaborative/docs and the footer in
+  // responsible-ai-collaborative/bibliography's index.html.
   footer: {
     navConfig: [
       {
-        title: 'Research',
+        title: 'Research and Definitions',
         items: [
-          {
-            title: 'Defining an “AI Incident”',
-            label: '1-criteria',
-            url: '/research/1-criteria',
-          },
-          {
-            title: 'Defining an “AI Incident Response”',
-            label: '5-response',
-            url: '/research/5-response',
-          },
-          { title: 'Database Roadmap', label: '2-roadmap', url: '/research/2-roadmap' },
-          {
-            title: 'Related Work',
-            label: '4-related-work',
-            url: '/research/4-related-work',
-          },
-          {
-            title: 'Download Complete Database',
-            label: 'snapshots',
-            url: '/research/snapshots',
-          },
+          { title: 'Editor’s Guide', url: 'https://docs.incidentdatabase.ai/editors-guide/' },
+          { title: 'Database Roadmap', url: 'https://docs.incidentdatabase.ai/roadmap/' },
+          { title: 'Related Work', url: 'https://bib.incidentdatabase.ai/' },
+          { title: 'Download Complete Database', url: '/research/snapshots' },
         ],
       },
       {
-        title: 'Project and Community',
+        title: 'Responsible AI Collaborative',
         items: [
-          { title: 'About', label: 'about', url: '/about', items: [] },
-          { title: 'Contact and Follow', label: 'contact', url: '/contact' },
-          { title: 'Apps and Summaries', label: 'about_apps', url: '/about_apps' },
-          { title: 'Editor’s Guide', label: 'editors-guide', url: '/editors-guide' },
-          {
-            title: 'Submission Leaderboard',
-            label: 'leaderboard',
-            url: '/summaries/leaderboard/',
-          },
+          { title: 'About', url: '/about' },
+          { title: 'Related Databases', url: 'https://bib.incidentdatabase.ai/#tracker-directory' },
+          { title: 'Leaderboard', url: '/summaries/leaderboard' },
+          { title: 'Contact and Follow', url: '/contact' },
         ],
       },
       {
-        title: 'Incidents',
+        title: 'Data Tools',
         items: [
-          {
-            title: 'All Incidents in List Form',
-            label: 'all-incidents',
-            url: '/summaries/incidents',
-          },
-          { title: 'Flagged Incidents', label: 'flagged', url: '/summaries/flagged' },
-          { title: 'Submission Queue', label: 'submitted', url: '/apps/submitted' },
-          { title: 'Classifications View', label: 'classifications', url: '/apps/classifications' },
-          { title: 'Taxonomies', label: 'taxonomies', url: '/taxonomies' },
+          { title: 'Apps and Summaries', url: '/about_apps' },
+          { title: 'All Incidents in List Form', url: '/summaries/incidents' },
+          { title: 'Classifications View', url: '/apps/classifications' },
+          { title: 'Taxonomies', url: '/taxonomies' },
+        ],
+      },
+      {
+        title: 'AI Incident Database',
+        items: [
+          { title: 'Submission Queue', url: '/apps/submitted' },
+          { title: 'Flagged Incidents', url: '/summaries/flagged' },
+          { title: 'Terms of use', url: '/terms-of-use' },
+          { title: 'Privacy Policy', url: '/privacy-policy' },
         ],
       },
     ],
   },
+  // Pages that moved to docs.incidentdatabase.ai and bib.incidentdatabase.ai. gatsby-node.js
+  // redirects each old path, in every language, and createDocPages skips any Prismic doc
+  // still published there.
+  movedPages: [
+    ['/editors-guide', 'https://docs.incidentdatabase.ai/editors-guide/'],
+    ['/research/1-criteria', 'https://docs.incidentdatabase.ai/faq/#defininganaiincident'],
+    ['/research/2-roadmap', 'https://docs.incidentdatabase.ai/roadmap/'],
+    ['/research/3-history', 'https://docs.incidentdatabase.ai/faq/#initialcollectionmethodology'],
+    ['/research/4-related-work', 'https://bib.incidentdatabase.ai/'],
+    ['/research/5-response', 'https://docs.incidentdatabase.ai/incident-response/'],
+  ],
   siteMetadata: {
     title: 'Artificial Intelligence Incident Database',
     description: 'a collection of intelligent system harms in the real world ',
     ogImage: 'https://incidentdatabase.ai/logos/AIID_1000x1000px.png',
-    docsLocation: '/',
     favicon: '/favicon.png',
     twitterAccount: '@IncidentsDB',
-  },
-  pwa: {
-    enabled: false, // disabling this will also remove the existing service worker.
-    manifest: {
-      name: 'The Artificial Intelligence Incident Database',
-      short_name: 'AIID',
-      start_url: '/',
-      background_color: '#6b37bf',
-      theme_color: '#6b37bf',
-      display: 'standalone',
-      crossOrigin: 'use-credentials',
-      icons: [
-        {
-          src: 'src/pwa-512.png',
-          sizes: `512x512`,
-          type: `image/png`,
-        },
-      ],
-    },
   },
   cloudinary: {
     cloudName: 'pai',
@@ -192,12 +160,8 @@ const config = {
     replicaSet: process.env.MONGODB_REPLICA_SET,
     translationsConnectionString: process.env.MONGODB_TRANSLATIONS_CONNECTION_STRING,
   },
-  google: {
-    mapsApiKey: process.env.GOOGLE_MAPS_API_KEY,
-  },
   i18n: {
     availableLanguages: String(process.env.GATSBY_AVAILABLE_LANGUAGES).split(',') || ['en'],
-    translateApikey: process.env.GOOGLE_TRANSLATE_API_KEY,
     defaultLanguage: 'en',
   },
   discover: {
@@ -239,7 +203,6 @@ const requiredEnvs = {
   // GATSBY_ALGOLIA_SEARCH_KEY: process.env.GATSBY_ALGOLIA_SEARCH_KEY,
   // GATSBY_ALGOLIA_APP_ID: process.env.GATSBY_ALGOLIA_APP_ID,
   // ALGOLIA_ADMIN_KEY: process.env.ALGOLIA_ADMIN_KEY,
-  // GOOGLE_MAPS_API_KEY: process.env.GOOGLE_MAPS_API_KEY,
   // GOOGLE_TRANSLATE_API_KEY: process.env.GOOGLE_TRANSLATE_API_KEY,
   // CLOUDFLARE_R2_ACCOUNT_ID: process.env.CLOUDFLARE_R2_ACCOUNT_ID,
   // CLOUDFLARE_R2_ACCESS_KEY_ID: process.env.CLOUDFLARE_R2_ACCESS_KEY_ID,

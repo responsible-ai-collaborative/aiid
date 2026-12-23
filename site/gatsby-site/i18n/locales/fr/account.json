@@ -1,5 +1,5 @@
 {
-    "Notify me by email of new incidents immediately": "M'avertir par e-mail des nouveaux incidents immédiatement",
+    "Notify me by email of new incidents and issue reports immediately": "M'avertir par e-mail des nouveaux incidents et rapports de problèmes immédiatement",
     "New <2>{{name}}</2> Entity incidents": "Nouveaux incidents d'entité <2>{{name}}</2>",
     "First Name": "Prénom",
     "Last Name": "Nom",
@@ -14,7 +14,7 @@
     "Do you want to delete this subscription?": "Voulez-vous supprimer cet abonnement?",
     "Updates on incident ": "Mises à jour sur l'incident ",
     "Email": "E-mail",
-    "The AI Incident Briefing is a weekly digest of new incidents, blog posts, and other AIID updates.": "L'AI Incident Briefing est un résumé hebdomadaire de nouveaux incidents, articles de blog et autres mises à jour de AIID.",
+    "The AI Incident Briefing is a weekly digest of new incidents, AI Incident Review articles, and other AIID updates.": "L'AI Incident Briefing est un résumé hebdomadaire de nouveaux incidents, articles de l'AI Incident Review et autres mises à jour de AIID.",
     "NEW": "NOUVEAU",
     "General Updates": "Mises à jour générales",
     "Incident Updates": "Mises à jour d'incident",

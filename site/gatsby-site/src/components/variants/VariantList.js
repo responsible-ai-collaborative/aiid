@@ -178,7 +178,8 @@ const VariantList = ({ liveVersion, incidentId, variants, readOnly = false }) =>
   // Apollo Client 3.14 deprecates passing `variables` to the `useLazyQuery`
   // options (it warns once per render, i.e. once per incident page during the
   // static build). The variables go to the execute and refetch calls instead.
-  const variantsQueryVariables = { incident_id: { EQ: incidentId } };
+  // `$incident_id` is an `Int`: the query wraps it in `{ EQ: ... }` itself.
+  const variantsQueryVariables = { incident_id: incidentId };
 
   const [findIncidentVariants, { data: incidentData, refetch: refetchVariants }] =
     useLazyQuery(FIND_INCIDENT_VARIANTS);
