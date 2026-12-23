@@ -69,7 +69,7 @@ export default function SemanticSearchPage() {
               key={query}
               type="button"
               disabled={loading}
-              onClick={() => runSearch(query)}
+              onClick={() => runSearch(t(query))}
               className="rounded-full border border-blue-300 px-3 py-1 text-sm text-blue-700 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
               data-cy={`semantic-search-example-${index + 1}`}
             >

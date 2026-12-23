@@ -32,11 +32,10 @@ function SortHeader({ column }) {
   );
 }
 
-// What score ranges mean, from real searches.
+// What score ranges mean, from real searches with voyage-4-lite.
 const scoreGuide = [
-  ['0.4–0.65', 'strong matches'],
-  ['0.25–0.4', 'related but looser matches'],
-  ['Below about 0.16', 'unrelated topics'],
+  ['0.5+', 'strong matches'],
+  ['0.35–0.5', 'related but looser matches'],
 ];
 
 // The score header adds a hint on what a good score is. The hint sits outside the sort button, so
@@ -55,7 +54,7 @@ function ScoreHeader({ column }) {
           >
             {scoreGuide.map(([range, meaning]) => (
               <li key={range}>
-                <span className="font-semibold">{t(range)}:</span> {t(meaning)}
+                <span className="font-semibold">{range}:</span> {t(meaning)}
               </li>
             ))}
           </ul>

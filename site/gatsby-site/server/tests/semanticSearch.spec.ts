@@ -127,7 +127,7 @@ describe('semanticSearch GraphQL field', () => {
           embedding_profile: 'nemotron-retrieval-v1',
           model: 'nvidia/nemotron-3-embed-1b:free',
           dims: 2,
-          overview: { vector: vector([0, 1]) },
+          overview: { vector: vector([0.3, 0.954]) },
           passages: [{ vector: vector([1, 0]) }],
         },
         {
@@ -371,6 +371,30 @@ describe('semanticSearch GraphQL field', () => {
 
       expect(resultIds(await search('crashes', 'incident { incident_id }'))).toHaveLength(130);
       expect(resultIds(await search('crashes', 'incident { incident_id }', 2))).toHaveLength(2);
+    });
+
+    it('drops weak matches and those well below the best one', async () => {
+      const scores = { 10: 1, 11: 0.72, 12: 0.68, 13: 0.3 };
+      const ids = Object.keys(scores).map(Number);
+
+      await seedCollection({ name: 'incidents', docs: ids.map((id) => incident(id)) });
+      const seedScores = (values: [number, number][]) =>
+        seedCollection({
+          name: 'incident_embeddings',
+          docs: values.map(([id, score]) => vectors(id, [score, Math.sqrt(1 - score ** 2)])),
+        });
+      embedAs([1, 0]);
+
+      // 12 clears the minimum score but is under 70% of the best.
+      await seedScores(ids.map((id) => [id, scores[id as keyof typeof scores]]));
+      expect(resultIds(await search('crashes', 'incident { incident_id }'))).toEqual([10, 11]);
+
+      resetSemanticSearchCache();
+      await seedScores([[13, 0.3]]);
+      expect(resultIds(await search('crashes', 'incident { incident_id }'))).toEqual([]);
+
+      process.env.EMBEDDING_MIN_SCORE = '0.2';
+      expect(resultIds(await search('crashes', 'incident { incident_id }'))).toEqual([13]);
     });
 
     it('embeds a text once, whatever its case and spacing, and again only after a reset', async () => {

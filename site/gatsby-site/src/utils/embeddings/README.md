@@ -82,6 +82,10 @@ requires only changing `EMBEDDING_MODEL` and, if necessary, `EMBEDDING_API_BASE_
 Provider responses are rejected if indices are missing or duplicated, dimensions differ, or a
 vector is empty or contains non-finite values. Large incidents are sent in bounded batches.
 
+Search hides incidents scoring below `EMBEDDING_MIN_SCORE` (default `0.35`, measured for
+`mongodb/voyage-4-lite` with input types) or below 70% of the best match. Scores differ between
+models, so measure and set a new minimum when changing the model.
+
 ## Run locally
 
 Set these values in `site/gatsby-site/.env`:

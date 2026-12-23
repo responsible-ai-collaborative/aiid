@@ -1920,7 +1920,6 @@ export type Query = {
   report?: Maybe<Report>;
   reports?: Maybe<Array<Maybe<Report>>>;
   risks?: Maybe<Array<Maybe<Risks>>>;
-  /** Incidents ranked by their semantic similarity to a free-text query. */
   semanticSearch: SemanticSearchResponse;
   similarEntities?: Maybe<SimilarEntitiesResult>;
   submission?: Maybe<Submission>;
@@ -2546,11 +2545,8 @@ export type SemanticSearchResult = {
 
 /** Whether the search ran. Every status other than OK has an empty result list. */
 export enum SemanticSearchStatus {
-  /** The search ran, including when nothing matched. */
   Ok = 'OK',
-  /** The embedding provider refused the request because its limit was reached. */
   QuotaExhausted = 'QUOTA_EXHAUSTED',
-  /** Search is not configured, or an embedding dependency failed. */
   Unavailable = 'UNAVAILABLE'
 }
 

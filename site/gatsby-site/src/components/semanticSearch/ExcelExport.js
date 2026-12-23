@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from 'flowbite-react';
-import { Trans } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFileCsv, faFileExcel } from '@fortawesome/free-solid-svg-icons';
 
@@ -28,19 +28,19 @@ const header = (value) => ({ value, fontWeight: 'bold' });
  * numbers and dates as real dates, so the file sorts and filters correctly in Excel. Links point
  * at whichever site the user is browsing.
  */
-const buildColumns = (origin) => [
+const buildColumns = (origin, t) => [
   {
-    header: header('Score'),
+    header: header(t('Score')),
     width: 8,
     cell: (row) => ({ value: row.score, type: Number, format: '0.000' }),
   },
   {
-    header: header('Incident ID'),
+    header: header(t('Incident ID')),
     width: 12,
     cell: (row) => ({ value: row.incident.incident_id, type: Number }),
   },
   {
-    header: header('Date'),
+    header: header(t('Date')),
     width: 12,
     cell: (row) => {
       const date = toDate(row.incident.date);
@@ -51,12 +51,12 @@ const buildColumns = (origin) => [
     },
   },
   {
-    header: header('Title'),
+    header: header(t('Title')),
     width: 60,
     cell: (row) => ({ value: row.incident.title || '', wrap: true }),
   },
   {
-    header: header('Description'),
+    header: header(t('Description')),
     width: 100,
     cell: (row) => ({ value: row.incident.description || '', wrap: true }),
   },
@@ -69,9 +69,9 @@ const buildColumns = (origin) => [
 
 const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
-const buildCsv = (results, origin) => {
+const buildCsv = (results, origin, t) => {
   const rows = [
-    ['Score', 'Incident ID', 'Date', 'Title', 'Description', 'URL'],
+    [t('Score'), t('Incident ID'), t('Date'), t('Title'), t('Description'), 'URL'],
     ...results.map((row) => [
       row.score,
       row.incident.incident_id,
@@ -87,6 +87,8 @@ const buildCsv = (results, origin) => {
 
 /** Exports every returned result as CSV or Excel without depending on table pagination. */
 export default function ExcelExport({ results, query }) {
+  const { t } = useTranslation();
+
   const [exporting, setExporting] = useState(null);
 
   const [exportError, setExportError] = useState(false);
@@ -105,8 +107,8 @@ export default function ExcelExport({ results, query }) {
       const { default: writeExcelFile } = await import('write-excel-file/browser');
 
       await writeExcelFile(results, {
-        sheet: 'Results',
-        columns: buildColumns(window.location.origin),
+        sheet: t('Results'),
+        columns: buildColumns(window.location.origin, t),
       }).toFile(filename('xlsx'));
     } catch {
       setExportError(true);
@@ -120,7 +122,7 @@ export default function ExcelExport({ results, query }) {
     setExportError(false);
 
     try {
-      const blob = new Blob([buildCsv(results, window.location.origin)], {
+      const blob = new Blob([buildCsv(results, window.location.origin, t)], {
         type: 'text/csv;charset=utf-8',
       });
 

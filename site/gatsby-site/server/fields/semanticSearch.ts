@@ -24,7 +24,9 @@ import { IncidentType } from '../types/incidents';
 
 const EMBEDDING_SCHEMA_VERSION = 2;
 const MAX_QUERY_CHARS = 500;
-const MIN_SCORE = 0.15;
+// Measured for voyage-4-lite with input types. Set EMBEDDING_MIN_SCORE when using another model.
+const DEFAULT_MIN_SCORE = 0.35;
+const MIN_SHARE_OF_BEST = 0.7;
 const OVERVIEW_WEIGHT = 0.65;
 const PASSAGE_WEIGHT = 0.35;
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -35,11 +37,12 @@ const SemanticSearchStatusType = new GraphQLEnumType({
   name: 'SemanticSearchStatus',
   description: 'Whether the search ran. Every status other than OK has an empty result list.',
   values: {
-    OK: { description: 'The search ran, including when nothing matched.' },
-    QUOTA_EXHAUSTED: {
-      description: 'The embedding provider refused the request because its limit was reached.',
-    },
-    UNAVAILABLE: { description: 'Search is not configured, or an embedding dependency failed.' },
+    // The search ran, including when nothing matched.
+    OK: {},
+    // The embedding provider refused the request because its limit was reached.
+    QUOTA_EXHAUSTED: {},
+    // Search is not configured, or an embedding dependency failed.
+    UNAVAILABLE: {},
   },
 });
 
@@ -162,7 +165,7 @@ export const rankIncidentVectors = (
   incidents: CachedIncidentVectors[],
   query: number[],
   limit: number,
-  minimumScore = MIN_SCORE
+  minimumScore = Number(process.env.EMBEDDING_MIN_SCORE || DEFAULT_MIN_SCORE)
 ): { incident_id: number; score: number }[] => {
   const normalisedQuery = normaliseQueryVector(query);
   if (!normalisedQuery) return [];
@@ -357,7 +360,6 @@ const findImages = async (context: Context, incidents: DBIncident[]) => {
 export const queryFields: GraphQLFieldConfigMap<any, Context> = {
   semanticSearch: {
     type: new GraphQLNonNull(SemanticSearchResponseType),
-    description: 'Incidents ranked by their semantic similarity to a free-text query.',
     args: {
       query: { type: new GraphQLNonNull(GraphQLString) },
       limit: {
@@ -386,7 +388,9 @@ export const queryFields: GraphQLFieldConfigMap<any, Context> = {
         if (stored.length === 0) return { status: 'UNAVAILABLE', results: [] };
 
         const wanted = wantedBy(info);
-        const hits = rankIncidentVectors(stored, embedded.vector, limit);
+        const hits = rankIncidentVectors(stored, embedded.vector, limit).filter(
+          (hit, _index, [best]) => hit.score >= MIN_SHARE_OF_BEST * best.score
+        );
 
         // The legacy embedding is most of an incident's size, so it is loaded only when asked for.
         const incidents = await context.client

@@ -106,9 +106,8 @@ test.describe('Semantic Search', () => {
 
     await expect(scoreGuide).toBeVisible();
     await expect(scoreGuide.locator('li')).toHaveText([
-      '0.4–0.65: strong matches',
-      '0.25–0.4: related but looser matches',
-      'Below about 0.16: unrelated topics',
+      '0.5+: strong matches',
+      '0.35–0.5: related but looser matches',
     ]);
 
     await page.locator('[data-cy="last-page"]').click();
