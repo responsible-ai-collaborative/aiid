@@ -117,7 +117,7 @@ export default function NewsSearchPage() {
     }
   `);
 
-  let newsArticles = (newsArticlesData?.candidates ? [...newsArticlesData?.candidates] : []).map(
+  let newsArticles = (newsArticlesData?.candidates ? [...newsArticlesData.candidates] : []).map(
     (newsArticle) => {
       const ageInMillis = parse(newsArticle.date_published, 'yyyy-MM-dd', new Date()).getTime();
 
