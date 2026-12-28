@@ -13,6 +13,8 @@ const adapter = require('gatsby-adapter-netlify').default;
 
 const { localizedExcludedPaths, isExcludedFromSitemap } = require('./src/utils/crawlers');
 
+const { sitemapDates } = require('./src/utils/sitemapDates');
+
 let googleTrackingIds = [];
 
 // TODO: Remove this once we have a new env variable ENVIRONMENT to check against
@@ -39,6 +41,52 @@ const plugins = [
         defaultLanguage: config.i18n.defaultLanguage,
       }),
       filterPages: (page, excludedPath) => isExcludedFromSitemap(page.path, excludedPath),
+      // Incident and report pages carry the date their records last changed (SEE: sitemapDates)
+      query: `
+        {
+          site {
+            siteMetadata {
+              siteUrl
+            }
+          }
+          allSitePage {
+            nodes {
+              path
+            }
+          }
+          allMongodbAiidprodIncidents {
+            nodes {
+              incident_id
+              date_modified
+              reports {
+                date_modified
+                date_submitted
+              }
+            }
+          }
+          allMongodbAiidprodReports {
+            nodes {
+              report_number
+              date_modified
+              date_submitted
+            }
+          }
+        }
+      `,
+      resolvePages: ({
+        allSitePage: { nodes: pages },
+        allMongodbAiidprodIncidents: { nodes: incidents },
+        allMongodbAiidprodReports: { nodes: reports },
+      }) => {
+        const lastmodFor = sitemapDates({
+          incidents,
+          reports,
+          languages: config.i18n.availableLanguages,
+        });
+
+        return pages.map((page) => ({ ...page, lastmod: lastmodFor(page.path) }));
+      },
+      serialize: ({ path, lastmod }) => ({ url: path, ...(lastmod ? { lastmod } : {}) }),
     },
   },
   `gatsby-plugin-image`,
