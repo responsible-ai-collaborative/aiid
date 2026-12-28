@@ -1,5 +1,7 @@
 const path = require('path');
 
+const fs = require('fs');
+
 const { startCase } = require('lodash');
 
 const { sentryWebpackPlugin } = require('@sentry/webpack-plugin');
@@ -35,6 +37,8 @@ const { MongoClient } = require('mongodb');
 const { getLanguages } = require('./i18n');
 
 const typeDefs = require('./typeDefs');
+
+const { robotsTxt } = require('./src/utils/crawlers');
 
 const LookupIndex = require('./src/utils/LookupIndex');
 
@@ -354,4 +358,18 @@ exports.onPreInit = async ({ reporter }) => {
   await staticIndex.run();
 
   reporter.log('Lookup index created.');
+};
+
+exports.onPostBuild = async ({ reporter }) => {
+  const robots = robotsTxt({
+    siteUrl: config.gatsby.siteUrl,
+    productionSiteUrl: config.productionSiteUrl,
+    paths: config.crawlerExcludedPaths,
+    languages: config.i18n.availableLanguages,
+    defaultLanguage: config.i18n.defaultLanguage,
+  });
+
+  await fs.promises.writeFile(path.join(__dirname, 'public', 'robots.txt'), robots);
+
+  reporter.info(`robots.txt written for ${config.gatsby.siteUrl}`);
 };
