@@ -156,6 +156,20 @@ test.describe('The Landing page', () => {
   test('Renders rich results config', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+
+    const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+
+    const types = data['@graph'].map((node) => node['@type']);
+
+    expect(types).toEqual(['WebSite', 'Organization', 'Dataset']);
+
+    const dataset = data['@graph'].find((node) => node['@type'] === 'Dataset');
+
+    expect(dataset.license).toBe('https://creativecommons.org/licenses/by-sa/4.0/');
+
+    const website = data['@graph'].find((node) => node['@type'] === 'WebSite');
+
+    expect(website.potentialAction.target.urlTemplate).toMatch(/\/apps\/discover\/\?s=\{search_term_string\}$/);
   });
 
   test('Should not display the Latest Reports section on empty environment',

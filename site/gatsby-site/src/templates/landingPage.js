@@ -15,6 +15,8 @@ import Container from '../elements/Container';
 import config from '../../config';
 import PostPreviewNew from 'components/blog/PrismicPostPreview';
 import HeadContent from 'components/HeadContent';
+import StructuredData from 'components/StructuredData';
+import { siteGraph } from 'utils/structuredData';
 
 const LandingPage = (props) => {
   const { data } = props;
@@ -151,25 +153,9 @@ export function Head({ location }) {
 
   const metaImage = 'https://incidentdatabase.ai/logos/AIID_1000x1000px.png';
 
-  const ldJSON = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    url: config.gatsby.siteUrl,
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: config.gatsby.siteUrl + '/apps/discover?q={search_term_string}',
-      },
-      'query-input': 'required name=search_term_string',
-    },
-  };
-
-  const stringified = JSON.stringify(ldJSON, null, 2);
-
   return (
     <>
-      <script type="application/ld+json">{stringified}</script>
+      <StructuredData data={siteGraph({ siteUrl: config.gatsby.siteUrl })} />
       <HeadContent
         {...{ metaTitle, metaDescription, path: location.pathname, metaImage }}
         metaType="website"
