@@ -124,6 +124,7 @@
   "license": "MIT",
   "main": "n/a",
   "scripts": {
+    "prepare": "cd ../.. && husky site/gatsby-site/.husky",
     "start": "netlify dev -c \"gatsby develop -p 7999\" --target-port 7999 --port 8000 --offline --no-open",
     "build": "npm run codegen && netlify build --offline --context=${npm_config_context:-branch-deploy}",
     "format": "prettier --write \"{src,page-creators,constants}/**/*.{js,jsx,css,json}\"",
@@ -182,7 +183,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react": "^7.37.5",
     "fast-xml-parser": "^5.12.2",
-    "husky": "^4.3.8",
+    "husky": "^9.1.7",
     "jest": "^30.5.2",
     "lint-staged": "^17.7.1",
     "mongodb-memory-server": "^12.1.0",
@@ -199,11 +200,6 @@
   },
   "browser": {
     "crypto": false
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged"
-    }
   },
   "lint-staged": {
     "*.js": [

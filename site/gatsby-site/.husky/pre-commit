@@ -1,0 +1,2 @@
+cd site/gatsby-site
+npx lint-staged
