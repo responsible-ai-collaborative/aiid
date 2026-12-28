@@ -2,9 +2,9 @@ const { queue } = require('async');
 
 const { cloneDeep } = require('lodash');
 
-const remark = require('remark');
+const { remark } = require('remark');
 
-const remarkStrip = require('strip-markdown');
+const remarkStrip = require('strip-markdown').default;
 
 const { parseMaxCharsPerRun, describeChars } = require('./translationBudget');
 
@@ -139,7 +139,7 @@ class ReportTranslator {
 
     const { report_number, text, title } = item;
 
-    const plain_text = (await remark().use(remarkStrip).process(text)).contents.toString();
+    const plain_text = String(await remark().use(remarkStrip).process(text));
 
     const translation = {
       report_number,

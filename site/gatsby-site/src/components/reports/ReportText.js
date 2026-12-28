@@ -49,9 +49,9 @@ function ReportText({
 
   return (
     <>
-      <ReactMarkdown rehypePlugins={rehypePlugins} className="react-markdown prose max-w-full">
-        {text}
-      </ReactMarkdown>
+      <div className="react-markdown prose max-w-full">
+        <ReactMarkdown rehypePlugins={rehypePlugins}>{text}</ReactMarkdown>
+      </div>
       {displayContinueLink && (
         <p className="mt-4">
           <Trans>
