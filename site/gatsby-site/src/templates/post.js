@@ -58,6 +58,7 @@ export default function Post(props) {
         title={mdx.fields.title}
         authors={mdx.frontmatter.author}
         articleNumber={mdx.articleNumber}
+        articleType={mdx.articleType}
         date={mdx.frontmatter.date}
       >
         <SocialShareButtons
@@ -131,6 +132,7 @@ export const pageQuery = graphql`
   query PostTemplateQuery($slug: String!, $locale: String!) {
     mdx(fields: { locale: { eq: $locale } }, frontmatter: { slug: { eq: $slug } }) {
       articleNumber
+      articleType
       fields {
         title
       }
@@ -150,6 +152,7 @@ export const pageQuery = graphql`
     }
     enMdx: mdx(fields: { locale: { eq: "en" } }, frontmatter: { slug: { eq: $slug } }) {
       articleNumber
+      articleType
       fields {
         title
       }

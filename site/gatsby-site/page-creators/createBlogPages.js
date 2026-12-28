@@ -1,6 +1,6 @@
 const path = require('path');
 
-const { articlePath } = require('../src/utils/articles');
+const { articlePath, articleProblems, catalogArticles } = require('../src/utils/articles');
 
 const createBlogPages = async (graphql, createPage, { languages, reporter }) => {
   const result = await graphql(
@@ -9,6 +9,7 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
         allPrismicBlog(sort: { data: { date: DESC } }) {
           nodes {
             uid
+            first_publication_date
             data {
               aitranslated
               author
@@ -18,6 +19,8 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
                 richText
               }
               date
+              article_number
+              article_type
               image {
                 url
                 gatsbyImageData
@@ -43,6 +46,9 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
             childMdx {
               frontmatter {
                 slug
+                date
+                articleNumber
+                articleType
               }
               internal {
                 contentFilePath
@@ -58,6 +64,40 @@ const createBlogPages = async (graphql, createPage, { languages, reporter }) => 
     allPrismicBlog: { nodes: posts },
     mdxBlogPosts: { nodes: oldPosts },
   } = result.data;
+
+  const articles = [
+    ...posts.map((post) => ({
+      path: articlePath(post.data.slug),
+      date: post.data.date,
+      firstPublished: post.first_publication_date,
+      number: post.data.article_number,
+      type: post.data.article_type,
+    })),
+    ...oldPosts
+      .filter((node) => node.childMdx.frontmatter.slug)
+      .map((node) => ({
+        path: node.childMdx.frontmatter.slug,
+        date: node.childMdx.frontmatter.date,
+        number: node.childMdx.frontmatter.articleNumber,
+        type: node.childMdx.frontmatter.articleType,
+      })),
+  ];
+
+  // An article without a number follows publication order, so its number would change if an
+  // earlier one were removed or backdated. Giving it the number it shows fixes it.
+  const unnumbered = [...catalogArticles(articles)].filter(([, article]) => !article.numbered);
+
+  if (unnumbered.length > 0) {
+    reporter.warn(
+      `AI Incident Review articles to give the number they show: ${unnumbered
+        .map(([path, { number }]) => `${number} ${path}`)
+        .join(', ')}`
+    );
+  }
+
+  for (const problem of articleProblems(articles)) {
+    reporter.warn(`AI Incident Review article number or type not used: ${problem}`);
+  }
 
   posts.forEach((post) => {
     let lang = languages[0];

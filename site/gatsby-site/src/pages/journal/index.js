@@ -11,6 +11,9 @@ const JournalPage = (props) => {
         <h1>
           <Trans>AI Incident Review</Trans>
         </h1>
+        <p className="text-muted-gray mt-1 mb-0" data-testid="journal-publisher">
+          <Trans>Published by the Responsible AI Collaborative</Trans>
+        </p>
       </div>
       <div className="page">
         <PostsListing posts={props.data.posts.edges} mdxBlogPosts={props.data.mdxBlogPosts.nodes} />
@@ -44,6 +47,7 @@ export const IndexQuery = graphql`
       edges {
         node {
           articleNumber
+          articleType
           data {
             slug
             title {
@@ -67,6 +71,7 @@ export const IndexQuery = graphql`
     ) {
       nodes {
         articleNumber
+        articleType
         fields {
           slug
           title
