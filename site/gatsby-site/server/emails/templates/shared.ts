@@ -77,18 +77,6 @@ const headerTitleStyle: string = ignoreWhitespace(`
   font-weight: 400;
 `);
 
-const mainActionLink: string = ignoreWhitespace(`
-  display: block;
-  margin: 16px;
-  padding: 32px; 
-  text-align: center;
-  border-radius: 16px;
-  background-color: #1c57db;
-  color: white;
-  text-decoration: none;
-  font-size: 120%;
-`);
-
 export { 
   ignoreWhitespace,
   insertContent,
@@ -96,5 +84,4 @@ export {
   wrapperStyle,
   headerStyle,
   headerTitleStyle,
-  mainActionLink,
 };

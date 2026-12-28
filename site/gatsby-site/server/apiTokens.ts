@@ -34,8 +34,6 @@ export const API_TOKEN_SECRET_USER_FIELDS = ['api_token'];
 /** `User` fields readable by the account itself and by admins. */
 export const API_TOKEN_USAGE_USER_FIELDS = ['api_token_request_count', 'api_token_last_used_at'];
 
-export const API_TOKEN_USER_FIELDS = [...API_TOKEN_SECRET_USER_FIELDS, ...API_TOKEN_USAGE_USER_FIELDS];
-
 /**
  * The token presented by a request, or `null`. Read from the standard
  * `Authorization: Bearer` header; header names are lower-cased by both Node

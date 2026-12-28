@@ -508,20 +508,10 @@ export type DuplicateInsertType = {
   true_incident_number?: InputMaybe<Scalars['Int']['input']>;
 };
 
-export type DuplicateSetType = {
-  _id?: InputMaybe<Scalars['ObjectId']['input']>;
-  duplicate_incident_number?: InputMaybe<Scalars['Int']['input']>;
-  true_incident_number?: InputMaybe<Scalars['Int']['input']>;
-};
-
 export type DuplicateSortType = {
   _id?: InputMaybe<SortType>;
   duplicate_incident_number?: InputMaybe<SortType>;
   true_incident_number?: InputMaybe<SortType>;
-};
-
-export type DuplicateUpdateType = {
-  set?: InputMaybe<DuplicateSetType>;
 };
 
 export type Embedding = {
@@ -1339,12 +1329,10 @@ export type Mutation = {
   createVariant?: Maybe<CreateVariantPayload>;
   deleteEntity: DeleteEntityPayload;
   deleteManyCandidates?: Maybe<DeleteManyPayload>;
-  deleteManyDuplicates?: Maybe<DeleteManyPayload>;
   deleteManyQuickadds?: Maybe<DeleteManyPayload>;
   deleteManySubscriptions?: Maybe<DeleteManyPayload>;
   deleteOneCandidate?: Maybe<Candidate>;
   deleteOneChecklist?: Maybe<Checklist>;
-  deleteOneDuplicate?: Maybe<Duplicate>;
   deleteOneEntity_relationship?: Maybe<Entity_Relationship>;
   deleteOneQuickadd?: Maybe<Quickadd>;
   deleteOneReport?: Maybe<Report>;
@@ -1353,7 +1341,6 @@ export type Mutation = {
   flagIncidentSimilarity?: Maybe<Incident>;
   flagReport?: Maybe<Report>;
   insertManyCandidates?: Maybe<InsertManyPayload>;
-  insertManyDuplicates?: Maybe<InsertManyPayload>;
   insertManyQuickadds?: Maybe<InsertManyPayload>;
   insertOneCandidate?: Maybe<Candidate>;
   insertOneChecklist?: Maybe<Checklist>;
@@ -1370,11 +1357,9 @@ export type Mutation = {
   restoreSubmission: Submission;
   updateEntityAndRelationships: UpdateOneEntityPayload;
   updateManyCandidates?: Maybe<UpdateManyPayload>;
-  updateManyDuplicates?: Maybe<UpdateManyPayload>;
   updateManyIncidents?: Maybe<UpdateManyPayload>;
   updateManyQuickadds?: Maybe<UpdateManyPayload>;
   updateOneCandidate?: Maybe<Candidate>;
-  updateOneDuplicate?: Maybe<Duplicate>;
   updateOneEntity?: Maybe<Entity>;
   updateOneEntity_relationship?: Maybe<Entity_Relationship>;
   updateOneIncident?: Maybe<Incident>;
@@ -1388,7 +1373,6 @@ export type Mutation = {
   upsertOneCandidate?: Maybe<Candidate>;
   upsertOneChecklist?: Maybe<Checklist>;
   upsertOneClassification?: Maybe<Classification>;
-  upsertOneDuplicate?: Maybe<Duplicate>;
   upsertOneEntity?: Maybe<Entity>;
   upsertOneEntity_relationship?: Maybe<Entity_Relationship>;
   upsertOneQuickadd?: Maybe<Quickadd>;
@@ -1410,13 +1394,6 @@ export type MutationDeleteManyCandidatesArgs = {
   filter?: InputMaybe<CandidateFilterType>;
   pagination?: InputMaybe<PaginationType>;
   sort?: InputMaybe<CandidateSortType>;
-};
-
-
-export type MutationDeleteManyDuplicatesArgs = {
-  filter?: InputMaybe<DuplicateFilterType>;
-  pagination?: InputMaybe<PaginationType>;
-  sort?: InputMaybe<DuplicateSortType>;
 };
 
 
@@ -1445,13 +1422,6 @@ export type MutationDeleteOneChecklistArgs = {
   filter?: InputMaybe<ChecklistFilterType>;
   pagination?: InputMaybe<PaginationType>;
   sort?: InputMaybe<ChecklistSortType>;
-};
-
-
-export type MutationDeleteOneDuplicateArgs = {
-  filter?: InputMaybe<DuplicateFilterType>;
-  pagination?: InputMaybe<PaginationType>;
-  sort?: InputMaybe<DuplicateSortType>;
 };
 
 
@@ -1504,11 +1474,6 @@ export type MutationFlagReportArgs = {
 
 export type MutationInsertManyCandidatesArgs = {
   data: Array<InputMaybe<CandidateInsertType>>;
-};
-
-
-export type MutationInsertManyDuplicatesArgs = {
-  data: Array<InputMaybe<DuplicateInsertType>>;
 };
 
 
@@ -1595,12 +1560,6 @@ export type MutationUpdateManyCandidatesArgs = {
 };
 
 
-export type MutationUpdateManyDuplicatesArgs = {
-  filter: DuplicateFilterType;
-  update: DuplicateUpdateType;
-};
-
-
 export type MutationUpdateManyIncidentsArgs = {
   filter: IncidentFilterType;
   update: IncidentUpdateType;
@@ -1616,12 +1575,6 @@ export type MutationUpdateManyQuickaddsArgs = {
 export type MutationUpdateOneCandidateArgs = {
   filter: CandidateFilterType;
   update: CandidateUpdateType;
-};
-
-
-export type MutationUpdateOneDuplicateArgs = {
-  filter: DuplicateFilterType;
-  update: DuplicateUpdateType;
 };
 
 
@@ -1698,12 +1651,6 @@ export type MutationUpsertOneChecklistArgs = {
 export type MutationUpsertOneClassificationArgs = {
   filter: ClassificationFilterType;
   update: ClassificationInsertType;
-};
-
-
-export type MutationUpsertOneDuplicateArgs = {
-  filter: DuplicateFilterType;
-  update: DuplicateInsertType;
 };
 
 
@@ -1888,8 +1835,6 @@ export type PromoteSubmissionToReportPayload = {
 
 export type Query = {
   __typename?: 'Query';
-  /** Custom scalar for MongoDB ObjectID */
-  ObjectId?: Maybe<Scalars['ObjectId']['output']>;
   apiUsage?: Maybe<ApiUsage>;
   apiUsageSummaries?: Maybe<Array<Maybe<ApiUsageSummary>>>;
   apiUsages?: Maybe<Array<Maybe<ApiUsage>>>;
@@ -1905,7 +1850,6 @@ export type Query = {
   entity?: Maybe<Entity>;
   entityDuplicate?: Maybe<EntityDuplicate>;
   entityDuplicates?: Maybe<Array<Maybe<EntityDuplicate>>>;
-  entity_relationship?: Maybe<Entity_Relationship>;
   entity_relationships?: Maybe<Array<Maybe<Entity_Relationship>>>;
   history_incident?: Maybe<History_Incident>;
   history_incidents?: Maybe<Array<Maybe<History_Incident>>>;
@@ -2034,13 +1978,6 @@ export type QueryEntityDuplicatesArgs = {
   filter?: InputMaybe<EntityDuplicateFilterType>;
   pagination?: InputMaybe<PaginationType>;
   sort?: InputMaybe<EntityDuplicateSortType>;
-};
-
-
-export type QueryEntity_RelationshipArgs = {
-  filter?: InputMaybe<Entity_RelationshipFilterType>;
-  pagination?: InputMaybe<PaginationType>;
-  sort?: InputMaybe<Entity_RelationshipSortType>;
 };
 
 

@@ -13,7 +13,7 @@ export const queryFields: GraphQLFieldConfigMap<any, any> = {
 
 export const mutationFields: GraphQLFieldConfigMap<any, any> = {
 
-    ...generateMutationFields({ collectionName: 'duplicates', Type: DuplicateType }),
+    ...generateMutationFields({ collectionName: 'duplicates', Type: DuplicateType, generateFields: ['insertOne'] }),
 }
 
 

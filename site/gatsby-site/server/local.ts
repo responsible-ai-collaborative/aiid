@@ -1,7 +1,6 @@
 import { GraphQLObjectType, GraphQLSchema } from 'graphql';
 import { shield, deny } from 'graphql-shield';
 import { applyMiddleware } from 'graphql-middleware';
-import { ObjectIdScalar } from './scalars';
 import { apiAccessMiddleware } from './apiAccess';
 import { userFieldVisibilityMiddleware } from './userFieldVisibility';
 
@@ -112,10 +111,6 @@ export const getSchema = () => {
     const query = new GraphQLObjectType({
         name: 'Query',
         fields: {
-            ObjectId: {
-                type: ObjectIdScalar,
-                description: 'Custom scalar for MongoDB ObjectID',
-            },
             ...quickAddsQueryFields,
             ...reportsQueryFields,
             ...incidentsQueryFields,
