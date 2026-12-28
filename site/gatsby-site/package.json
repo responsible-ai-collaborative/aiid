@@ -187,7 +187,7 @@
     "jest": "^30.5.2",
     "lint-staged": "^17.7.1",
     "mongodb-memory-server": "^12.1.0",
-    "netlify-cli": "^26.2.0",
+    "netlify-cli": "^27.33.0",
     "nunjucks": "^3.2.5",
     "postcss": "^8.5.35",
     "prettier": "^2.8.8",
