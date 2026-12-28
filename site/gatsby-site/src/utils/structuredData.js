@@ -89,7 +89,7 @@ const incidentGraph = ({
   description,
   date,
   image,
-  editors = [],
+  editors,
   labels,
 }) => {
   const id = ids(siteUrl);
@@ -98,7 +98,9 @@ const incidentGraph = ({
 
   const url = siteUrl + path;
 
-  const names = editors
+  // An editor whose user record no longer exists comes through as null
+  const names = (editors || [])
+    .filter(Boolean)
     .map(({ first_name, last_name }) => [first_name, last_name].filter(Boolean).join(' '))
     .filter(Boolean);
 

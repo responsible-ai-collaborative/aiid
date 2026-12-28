@@ -71,4 +71,24 @@ test.describe('Structured data', () => {
       },
     ]);
   });
+
+  test('Should skip editors whose user records no longer exist', async () => {
+    const graph = (editors) =>
+      incidentGraph({
+        siteUrl,
+        path: '/cite/72/',
+        language: 'en',
+        defaultLanguage: 'en',
+        heading: 'Incident 72: Title',
+        title: 'Title',
+        editors,
+        labels: { home: 'AI Incident Database', incidents: 'Incidents' },
+      })['@graph'][0];
+
+    expect(graph([null, { first_name: 'Ada', last_name: 'Lovelace' }]).editor).toEqual([
+      { '@type': 'Person', name: 'Ada Lovelace' },
+    ]);
+    expect(graph([null]).editor).toBeUndefined();
+    expect(graph(null).editor).toBeUndefined();
+  });
 });
