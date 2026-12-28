@@ -7,6 +7,7 @@ import Color from 'color';
 import { LocalizedLink } from 'plugins/gatsby-theme-i18n';
 import { Trans, useTranslation } from 'react-i18next';
 import ApiLoginRequired from 'components/ui/ApiLoginRequired';
+import { attributeIsNotEmpty, DEFAULT_SPATIAL_AXIS, spatialAxes } from 'utils/spatialAxes';
 import useApiAccess from 'hooks/useApiAccess';
 
 export default function TsneVisualization({
@@ -16,7 +17,7 @@ export default function TsneVisualization({
   csetClassifications,
   taxa,
 }) {
-  const [axis, setAxis] = useState('CSETv1::Sector of Deployment');
+  const [axis, setAxis] = useState(DEFAULT_SPATIAL_AXIS);
 
   const [axisNamespace, axisFieldName] = axis.split('::');
 
@@ -30,46 +31,7 @@ export default function TsneVisualization({
     (c) => c.attributes != null && c.attributes.length > 0
   );
 
-  const axes = [];
-
-  const attributesByAxis = {};
-
-  for (const classification of classificationsWithAttributes) {
-    const taxonomy = taxa.find((taxonomy) => taxonomy.namespace == classification.namespace);
-
-    for (const attribute of classification.attributes) {
-      if (attributeIsNotEmpty(attribute)) {
-        const axis = classification.namespace + '::' + attribute.short_name;
-
-        const field = taxonomy.field_list.find((field) => {
-          return field.short_name == attribute.short_name;
-        });
-
-        if (!field?.hide_search) {
-          attributesByAxis[axis] ||= [];
-          attributesByAxis[axis].push(attribute);
-        }
-      }
-    }
-  }
-
-  for (const axis in attributesByAxis) {
-    const axisAttributes = attributesByAxis[axis];
-
-    const uniqueValues = new Set(axisAttributes.map((a) => a.value_json));
-
-    const multipleValuesExist = 1 < uniqueValues.size;
-
-    const repeatingValuesExist = uniqueValues.size < axisAttributes.length;
-
-    if (
-      multipleValuesExist &&
-      repeatingValuesExist &&
-      (axis.split('::')[0] != 'CSET' || csetClassifications.includes(axis.split('::')[1]))
-    ) {
-      axes.push(axis);
-    }
-  }
+  const axes = spatialAxes({ classifications, taxa, csetClassifications });
 
   const taxons = Array.from(
     new Set(
@@ -475,9 +437,6 @@ function PlotPoint({
     </>
   );
 }
-
-var attributeIsNotEmpty = (attribute) =>
-  attribute && ![null, undefined, '""', 'null', '', '[]'].includes(attribute.value_json);
 
 function attributeToTaxon(attribute) {
   let taxon = 'Unclassified';

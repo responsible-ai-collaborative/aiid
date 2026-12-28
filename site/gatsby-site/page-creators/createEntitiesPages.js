@@ -96,13 +96,11 @@ const createEntitiesPages = async (graphql, createPage) => {
     });
   }
 
+  // The list page computes the entities in the browser from its own query, which is much smaller
+  // than the computed entities (SEE: src/templates/entities.js)
   createPage({
     path: '/entities',
     component: path.resolve('./src/templates/entities.js'),
-    context: {
-      entities,
-      entityRelationships: entityRelationships.nodes,
-    },
   });
 
   // create pages for duplicated entities
