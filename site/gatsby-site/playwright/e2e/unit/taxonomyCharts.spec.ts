@@ -13,6 +13,27 @@ const classification = (namespace: string, values: Record<string, unknown>) => (
 const harm = { 'AI Harm Level': 'AI tangible harm event' };
 
 test.describe('Taxonomy chart counts', () => {
+  test('Should skip attributes stored without a value', async () => {
+    // Stored classifications can lack value_json; the resolver reads them as stored, not through
+    // a query that would give null
+    const counts = taxonomyChartCounts({
+      namespace: 'GMF',
+      axes: ['Known AI Goal', 'Potential AI Goal'],
+      classifications: [
+        {
+          namespace: 'GMF',
+          attributes: [
+            { short_name: 'Known AI Goal', value_json: '["Chatbot"]' },
+            { short_name: 'Potential AI Goal' },
+            { short_name: 'Publish', value_json: null },
+          ],
+        },
+      ],
+    });
+
+    expect(counts).toEqual({ 'Known AI Goal': { Chatbot: 1 }, 'Potential AI Goal': {} });
+  });
+
   test('Should count categories of published classifications on the given axes', async () => {
     const counts = taxonomyChartCounts({
       namespace: 'GMF',
