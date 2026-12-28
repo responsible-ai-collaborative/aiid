@@ -2,6 +2,8 @@
 
 /*
  * @param classification - The document from the `classifications` collection.
+ * @returns The attribute's value, null if it is stored without one, or undefined if the
+ * classification lacks the attribute.
  */
 function getClassificationValue(classification, short_name) {
   const attribute =
@@ -9,7 +11,9 @@ function getClassificationValue(classification, short_name) {
     classification.attributes.find((attribute) => attribute.short_name == short_name);
 
   if (attribute) {
-    return JSON.parse(attribute.value_json);
+    // Some stored attributes have no value_json. A GraphQL query gives null for them, but
+    // documents read as stored (as the taxonomyChartCounts resolver does) leave it undefined.
+    return attribute.value_json == null ? null : JSON.parse(attribute.value_json);
   }
 }
 
