@@ -13,8 +13,6 @@
   "Read more about AIID journalism": "AIIDに関する報道をもっと読む",
   "Incident Report Submission Leaderboards": "インシデントレポート投稿ランキング",
   "leaderboardDescription": "インシデントレポートの作成や投稿に貢献した人や組織です。詳細については<2>ランキングページ</2>を参照してください。",
-  "Wordcounts": "文字数",
-  "wordcountsDescription": "すべてのインシデントレポートの中で最もよく使われている語幹です。詳細については<2>データサマリーページ</2>を参照してください。",
   "Random Reports": "ランダムレポート",
   "raicDescription": "AIインシデントデータベースは、AIインシデントデータベースの推進を目的として設立された<2>Responsible AI Collaborative</2>によるプロジェクトです。Collaborativeのガバナンスはこの重要なプログラムの参加者を中心に構成されています。詳細については<5>委員会と貢献者</5>をご覧ください。",
   "raicContributors": "AIIDは、使命を共有する数多くの組織と人々に支えられています。<4>データセット</4>への<1>貢献者</1>を<7>リーダーボード</7>で称えています。<10>GitHubでコードベースに貢献している人</10>も見ることができます。",

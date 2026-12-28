@@ -1,6 +1,5 @@
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import DateLabel from './DateLabel';
 import { Button, Dropdown, Pagination, Select, TextInput } from 'flowbite-react';
 import { format } from 'date-fns';
 import DateRangePicker from 'react-bootstrap-daterangepicker';
@@ -63,10 +62,6 @@ export function DefaultColumnHeader({ column }) {
       {column.render('Filter')}
     </div>
   );
-}
-
-export function DefaultDateCell({ cell }) {
-  return <DateLabel date={new Date(cell.value)} />;
 }
 
 export function SelectDatePickerFilter({

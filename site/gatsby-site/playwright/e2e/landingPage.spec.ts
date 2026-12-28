@@ -142,17 +142,6 @@ test.describe('The Landing page', () => {
   });
 
 
-  test('Should display empty message on common entities card on empty environment',
-    async ({ page, runOnlyOnEmptyEnvironment }) => {
-      await page.setViewportSize({ width: 1920, height: 1080 }); // Set a larger viewport size
-      await page.goto('/');
-      await page.locator('[data-cy="common-entities"]').scrollIntoViewIfNeeded();
-      await expect(page.locator('[data-cy="common-entities"] h2')).toHaveText('Common Entities');
-      await expect(page.locator('[data-cy="common-entities"] a')).toHaveAttribute('href', '/entities/');
-      await expect(page.locator('[data-cy="common-entities"]')).toContainText('There are no entities yet');
-    }
-  );
-
   test('Renders rich results config', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);

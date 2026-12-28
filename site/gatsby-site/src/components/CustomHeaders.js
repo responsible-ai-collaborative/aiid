@@ -27,7 +27,3 @@ const Heading = ({ level, children }) => {
 
 export const Heading1 = ({ children }) => <Heading level={1}>{children}</Heading>;
 export const Heading2 = ({ children }) => <Heading level={2}>{children}</Heading>;
-export const Heading3 = ({ children }) => <Heading level={3}>{children}</Heading>;
-export const Heading4 = ({ children }) => <Heading level={4}>{children}</Heading>;
-export const Heading5 = ({ children }) => <Heading level={5}>{children}</Heading>;
-export const Heading6 = ({ children }) => <Heading level={6}>{children}</Heading>;

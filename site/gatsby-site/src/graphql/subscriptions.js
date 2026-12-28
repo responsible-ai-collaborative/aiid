@@ -8,16 +8,6 @@ export const UPSERT_SUBSCRIPTION = gql(`
   }
 `);
 
-export const FIND_SUBSCRIPTIONS = gql(`
-  query FindSubscriptions($filter: SubscriptionFilterType!) {
-    subscriptions(filter: $filter) {
-      userId {
-        userId
-      }
-    }
-  }
-`);
-
 export const FIND_FULL_SUBSCRIPTIONS = gql(`
   query FindSubscriptionsFull($filter: SubscriptionFilterType!) {
     subscriptions(filter: $filter) {

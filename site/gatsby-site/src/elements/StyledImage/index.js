@@ -42,18 +42,3 @@ export function StyledImageModal(props) {
     </>
   );
 }
-
-export function StyledImageCover(props) {
-  return (
-    <>
-      <img
-        {...props}
-        alt={props.alt}
-        className={`flex ml-auto mr-auto mb-[30px] justify-around items-center max-w-[220px] rounded border-black ${
-          props.className || ''
-        }`}
-        loading="lazy"
-      />
-    </>
-  );
-}

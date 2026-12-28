@@ -82,30 +82,6 @@ export const FIND_INCIDENTS_TABLE = gql(`
   }
 `);
 
-export const FIND_INCIDENT_ENTITIES = gql(`
-  query FindIncidentEntities($filter: IncidentFilterType) {
-    incident(filter: $filter) {
-      incident_id
-      AllegedDeployerOfAISystem {
-        entity_id
-        name
-      }
-      AllegedDeveloperOfAISystem {
-        entity_id
-        name
-      }
-      AllegedHarmedOrNearlyHarmedParties {
-        entity_id
-        name
-      }
-      implicated_systems {
-        entity_id
-        name
-      }
-    }
-  }
-`);
-
 export const FIND_INCIDENTS = gql(`
   query FindIncidents($filter: IncidentFilterType) {
     incidents(filter: $filter) {
