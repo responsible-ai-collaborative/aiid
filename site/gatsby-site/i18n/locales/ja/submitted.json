@@ -18,6 +18,8 @@
     "Are you sure this is a new incident? This will create a permanent record with all the details you provided about the incident.": "これは新しいインシデントですか？インシデントについてあなたが提供した詳細情報はすべて永続的に記録されます",
     "Sure you want to promote this Submission and link it to Incident {{incident_id}}?": "この投稿を更新してインシデント {{incident_id}}にリンクしますか？",
     "Are you sure you want to delete “{{url}}”?": "次のURLを本当に削除しますか？ “{{url}}”",
+    "Trusted submitter": "信頼できる投稿者",
+    "Marked as spam": "スパムとしてマーク済み",
     "Editing Submission": "投稿を編集中",
     "Pending Review": "レビューを中断中",
     "Back to Submission List": "投稿リストに戻る",

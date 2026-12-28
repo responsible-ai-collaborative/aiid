@@ -30,6 +30,12 @@ import {
 } from './fields/users';
 
 import {
+    queryFields as editorConsoleQueryFields,
+    mutationFields as editorConsoleMutationFields,
+    permissions as editorConsolePermissions
+} from './fields/editorConsole';
+
+import {
     queryFields as incidentsQueryFields,
     mutationFields as incidentsMutationFields,
     permissions as incidentsPermissions
@@ -122,6 +128,7 @@ export const getSchema = () => {
             ...entitiesQueryFields,
             ...usersQueryFields,
             ...submissionsQueryFields,
+            ...editorConsoleQueryFields,
             ...entity_relationshipsQueryFields,
             ...classificationsQueryFields,
             ...taxaQueryFields,
@@ -146,6 +153,7 @@ export const getSchema = () => {
             ...entitiesMutationFields,
             ...usersMutationFields,
             ...submissionsMutationFields,
+            ...editorConsoleMutationFields,
             ...entity_relationshipsMutationFields,
             ...classificationsMutationFields,
             ...candidatesMutationFields,
@@ -184,6 +192,7 @@ export const getSchema = () => {
                 ...entitiesPermissions.Query,
                 ...usersPermissions.Query,
                 ...submissionsPermissions.Query,
+                ...editorConsolePermissions.Query,
                 ...entity_relationshipsPermissions.Query,
                 ...classificationsPermissions.Query,
                 ...taxaPermissions.Query,
@@ -205,6 +214,7 @@ export const getSchema = () => {
                 ...entitiesPermissions.Mutation,
                 ...usersPermissions.Mutation,
                 ...submissionsPermissions.Mutation,
+                ...editorConsolePermissions.Mutation,
                 ...entity_relationshipsPermissions.Mutation,
                 ...classificationsPermissions.Mutation,
                 ...candidatesPermissions.Mutation,

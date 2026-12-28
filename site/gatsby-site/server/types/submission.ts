@@ -5,6 +5,8 @@ import { EntityType } from "../types/entity";
 import { GraphQLDateTime, GraphQLLong } from "graphql-scalars";
 import { ObjectIdScalar } from "../scalars";
 import { UserType } from "./user";
+import { Context } from "../interfaces";
+import { getSubmitterMarks, markFor } from "../editorConsole/submitters";
 
 
 const EmbeddingType = new GraphQLObjectType({
@@ -58,6 +60,21 @@ export const SubmissionType = new GraphQLObjectType({
         snippet_max_characters: { type: GraphQLInt },
         quiet: { type: GraphQLBoolean },
         implicated_systems: getListRelationshipConfig(EntityType, GraphQLString, 'implicated_systems', 'entity_id', 'entities', 'aiidprod'),
+        // 'trusted' or 'spam', set in the editor console. Only editors see it.
+        submitter_mark: {
+            type: GraphQLString,
+            resolve: async (source: Record<string, unknown>, _args: unknown, context: Context & { submitterMarks?: Promise<Map<string, string>> }) => {
+
+                const roles = context.user?.roles || [];
+
+                if (!roles.includes('incident_editor') && !roles.includes('admin')) return null;
+
+                // Loaded once per request, not once per submission.
+                context.submitterMarks ??= getSubmitterMarks(context);
+
+                return markFor(await context.submitterMarks, source);
+            },
+        },
     })
 });
 
@@ -73,3 +90,5 @@ SubmissionType.getFields().incident_editors.dependencies = ['incident_editors']
 SubmissionType.getFields().user.dependencies = ['user']
 //@ts-ignore
 SubmissionType.getFields().implicated_systems.dependencies = ['implicated_systems']
+//@ts-ignore
+SubmissionType.getFields().submitter_mark.dependencies = ['user', 'submitters']

@@ -32,5 +32,7 @@
   "apiTokenRegenerated": "Nouveau jeton d'API généré.",
   "apiTokenRegenerateError": "Impossible de régénérer le jeton d'API.",
   "apiTokenUsage": "Requêtes reçues avec ce jeton : {{count}}. Dernière utilisation : {{last}}.",
-  "never": "jamais"
+  "never": "jamais",
+  "Editor tools": "Outils d’édition",
+  "Editor console": "Console de l’éditeur"
 }

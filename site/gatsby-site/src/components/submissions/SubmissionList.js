@@ -422,7 +422,7 @@ const SubmissionList = ({ data }) => {
         disableSortBy: true,
         width: 150,
         Filter: SelectColumnFilter,
-        Cell: ({ row: { values } }) => {
+        Cell: ({ row: { values, original } }) => {
           return (
             <div className="flex justify-center flex-wrap gap-1">
               {values.submitters.map((submitter, index) => {
@@ -432,6 +432,17 @@ const SubmissionList = ({ data }) => {
                   </Badge>
                 );
               })}
+              {/* Set in the editor console's submitter panel; only editors receive it. */}
+              {original.submitter_mark === 'trusted' && (
+                <Badge color="success" className="w-fit" data-cy="submitter-mark-trusted">
+                  {t('Trusted submitter')}
+                </Badge>
+              )}
+              {original.submitter_mark === 'spam' && (
+                <Badge color="failure" className="w-fit" data-cy="submitter-mark-spam">
+                  {t('Marked as spam')}
+                </Badge>
+              )}
             </div>
           );
         },

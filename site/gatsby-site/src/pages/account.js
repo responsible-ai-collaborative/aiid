@@ -9,7 +9,7 @@ import HeadContent from 'components/HeadContent';
 import { ApiAccessGate } from 'components/ui/ApiLoginRequired';
 
 const Account = () => {
-  const { user, loading } = useUserContext();
+  const { user, loading, isRole } = useUserContext();
 
   return (
     <>
@@ -42,6 +42,20 @@ const Account = () => {
             </h2>
             <UserSubscriptions />
           </div>
+
+          {isRole('incident_editor') && (
+            <div
+              className="block mt-6 p-6 rounded-lg border border-gray-200 shadow-md dark:bg-gray-800 dark:border-gray-700"
+              data-cy="account-editor-tools"
+            >
+              <h2>
+                <Trans ns="account">Editor tools</Trans>
+              </h2>
+              <Link to="/apps/editor/">
+                <Trans ns="account">Editor console</Trans>
+              </Link>
+            </div>
+          )}
         </ApiAccessGate>
       ) : (
         <Link to="/login">

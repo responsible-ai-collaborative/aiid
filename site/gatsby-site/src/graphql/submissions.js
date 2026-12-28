@@ -36,6 +36,7 @@ export const FIND_SUBMISSIONS = gql(`
   query FindSubmissions {
     submissions {
       _id
+      submitter_mark
       cloudinary_id
       date_downloaded
       date_modified

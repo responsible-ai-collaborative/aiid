@@ -312,6 +312,7 @@ const plugins = [
           'incidents',
           'auth',
           'gallery',
+          'editor',
         ],
         debug: process.env.GATSBY_I18N_DEBUG,
         nsSeparator: false,
