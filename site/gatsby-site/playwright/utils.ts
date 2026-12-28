@@ -18,8 +18,6 @@ declare module '@playwright/test' {
     }
 }
 
-export type Options = { defaultItem: string };
-
 // Captured before any spec runs: some specs stub `global.Date` (sinon) to pin the
 // clock, and a token or session whose `expires` was computed with the stubbed
 // constructor would already be in the past when the server checks it.
