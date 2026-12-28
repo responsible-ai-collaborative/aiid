@@ -6,6 +6,8 @@ const { updateTsneInDatabase } = require('../src/utils/updateTsne');
 
 const { switchLocalizedPath } = require('../i18n');
 
+const { spatialClassifications, packSpatialClassifications } = require('../src/utils/spatialAxes');
+
 const createTsneVisualizationPage = async (graphql, createPage) => {
   await updateTsneInDatabase();
 
@@ -73,9 +75,16 @@ const createTsneVisualizationPage = async (graphql, createPage) => {
 
   const classificationNodes = classificationsQuery.data.allMongodbAiidprodClassifications.nodes;
 
-  const classifications = classificationNodes.filter((c) => c.publish);
-
   const taxa = taxaQuery.data.allMongodbAiidprodTaxa.nodes;
+
+  // Only the fields the view can colour by, packed (SEE: src/utils/spatialAxes.js)
+  const classifications = packSpatialClassifications(
+    spatialClassifications({
+      classifications: classificationNodes.filter((c) => c.publish),
+      taxa,
+      csetClassifications,
+    })
+  );
 
   for (const language of config.i18n.availableLanguages) {
     const pagePath = switchLocalizedPath({

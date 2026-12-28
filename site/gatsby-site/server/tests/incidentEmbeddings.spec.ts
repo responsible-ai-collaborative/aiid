@@ -95,6 +95,17 @@ describe('embedding provider profiles and validation', () => {
     expect(resolveEmbeddingProfile('vendor/new-model').id).toBe('openai-compatible-v1');
   });
 
+  it('sends the configured input types', () => {
+    process.env.EMBEDDING_DOCUMENT_INPUT_TYPE = 'document';
+    process.env.EMBEDDING_QUERY_INPUT_TYPE = 'query';
+
+    const profile = resolveEmbeddingProfile('mongodb/voyage-4-lite');
+
+    expect(profile.id).toBe('input-type-document-query');
+    expect(profile.requestOptions('document')).toEqual({ input_type: 'document' });
+    expect(profile.requestOptions('query')).toEqual({ input_type: 'query' });
+  });
+
   it.each([
     ['nvidia/nemotron-3.5-embed-1b', 'data : x, Data : y, <\u200bimg src=z>, <\u200b IMG>'],
     ['nvidia/nemotron-3.5-embed-8b', 'data : x, Data : y, <\u200bimg src=z>, <\u200b IMG>'],

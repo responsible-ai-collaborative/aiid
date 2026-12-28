@@ -2,7 +2,7 @@ import EntitiesTable from 'components/entities/EntitiesTable';
 import { graphql } from 'gatsby';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { makeEntitiesHash, makeIncidentsHash } from 'utils/entities';
+import { computeEntities, makeEntitiesHash, makeIncidentsHash } from 'utils/entities';
 import HeadContent from 'components/HeadContent';
 
 const incidentFields = [
@@ -15,12 +15,24 @@ const incidentFields = [
 
 const entitiesFields = ['relatedEntities'];
 
-const EntitiesPage = ({ pageContext, data, ...props }) => {
+const EntitiesPage = ({ data, ...props }) => {
   const { t } = useTranslation(['entities']);
 
-  const { entities, entityRelationships } = pageContext;
-
   const { incidents } = data;
+
+  const entityRelationships = data.entityRelationships.nodes;
+
+  // Computed here rather than by the page creator: the query's data is about a fifth of the size
+  // of the computed entities. Same function and data as the entity pages (createEntitiesPages.js).
+  const entities = useMemo(
+    () =>
+      computeEntities({
+        incidents: incidents.nodes,
+        entities: data.entities.nodes,
+        responses: data.responses.nodes,
+      }),
+    [incidents.nodes, data.entities.nodes, data.responses.nodes]
+  );
 
   const incidentsHash = useMemo(() => makeIncidentsHash(incidents.nodes), [incidents.nodes]);
 
@@ -79,15 +91,42 @@ export const Head = (props) => {
   return <HeadContent path={pathname} {...{ metaTitle, metaDescription, canonicalUrl }} />;
 };
 
+// The same data createEntitiesPages.js computes the entity pages from
 export const query = graphql`
   query EntitiesPageQuery {
     incidents: allMongodbAiidprodIncidents {
       nodes {
         incident_id
+        title
+        Alleged_deployer_of_AI_system
+        Alleged_developer_of_AI_system
+        Alleged_harmed_or_nearly_harmed_parties
+        implicated_systems
         reports {
           report_number
         }
+      }
+    }
+    entities: allMongodbAiidprodEntities {
+      nodes {
+        entity_id
+        name
+      }
+    }
+    responses: allMongodbAiidprodReports(filter: { tags: { in: ["response"] } }) {
+      nodes {
+        report_number
         title
+      }
+    }
+    entityRelationships: allMongodbAiidprodEntityRelationships(
+      filter: { pred: { eq: "related" } }
+    ) {
+      nodes {
+        sub
+        obj
+        is_symmetric
+        pred
       }
     }
   }
