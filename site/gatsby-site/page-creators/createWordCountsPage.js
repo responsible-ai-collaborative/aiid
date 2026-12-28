@@ -2,7 +2,7 @@ const path = require('path');
 
 const stopword = require('stopword');
 
-const stemmer = require('stemmer');
+const { stemmer } = require('stemmer');
 
 const customStopWords = require('../constants/customStopWords');
 

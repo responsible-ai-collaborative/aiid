@@ -1,11 +1,11 @@
-const remark = require('remark');
+const { remark } = require('remark');
 
-const remarkStrip = require('strip-markdown');
+const remarkStrip = require('strip-markdown').default;
 
 async function stripMarkdown(markdown) {
   const result = await remark().use(remarkStrip).process(markdown);
 
-  return result.contents.toString();
+  return String(result);
 }
 
 /**

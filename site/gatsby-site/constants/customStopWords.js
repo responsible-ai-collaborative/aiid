@@ -1,6 +1,6 @@
 const stopword = require('stopword');
 
-const englishStopwords = stopword.en;
+const englishStopwords = stopword.eng;
 
 const customStopWords = [
   'not',
