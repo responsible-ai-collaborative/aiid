@@ -77,7 +77,7 @@ straight from MongoDB via `gatsby-source-mongodb` (see `gatsby-config.js`), not 
 `/api/graphql`. Requiring a login for the API therefore does not make the public site
 require a login, and does not affect the build. What needs a session is the *dynamic*
 behaviour layered on those pages: submitting a report or variant, flagging, subscribing,
-checklists, live/editor views, and everything under `/admin`.
+live/editor views, and everything under `/admin`.
 
 Login itself is unaffected: NextAuth is served from `/api/auth/*` by a separate function
 (`netlify/functions/auth.ts`) and the login form calls it directly rather than going through
@@ -136,7 +136,7 @@ carry `skip: !hasApiAccess || !isLiveData || ...`.
 
 Before gating a page wholesale, check for `export const query = graphql` and what the `data`
 prop actually supplies. Of the pages gated here, only `/apps/incidents/` had build-time content
-worth keeping; `checklists`, `incidents/history` and `csettool` use their page queries purely
+worth keeping; `incidents/history` and `csettool` use their page queries purely
 for vocabulary (taxa/field lists) and have nothing to show without the API.
 
 ### Beware components mounted per row
@@ -277,8 +277,16 @@ another. Because the generated
 `notFiltersByApiAccessFields` in `server/rules.ts` also refuses a non-admin query that
 filters or sorts on them — otherwise `users(filter: {api_access_blocked: {EQ: true}}) { userId }`
 would reveal the list without ever reading the field. The values are withheld rather than the
-query refused so that `FindUsers`, which the history pages use to show editor names, keeps
+query refused so that `FindUserNames`, which the history pages use to show editor names, keeps
 working for every logged-in user.
+
+#### Looking up accounts
+
+Any logged-in user may look up accounts by id: `user` and `users` with a filter of exactly
+`{ userId: { EQ: id } }` or `{ userId: { IN: [ids] } }` (`filtersOnlyByUserIds` in
+`server/rules.ts`). That is how the history pages get the names of the editors they show.
+Any other filter, or none, lists accounts, which needs the `incident_editor` role (the
+editors picker on the incident form lists every account) or `admin`.
 
 ### `roles` is protected by the same rule
 

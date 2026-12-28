@@ -77,8 +77,8 @@ const fixture: Fixture<User, UserUpdateType> = {
         ],
     },
     testPluralPagination: {
-        allowed: [admin, subscriber, anonymous],
-        denied: [],
+        allowed: [admin],
+        denied: [subscriber, anonymous],
         pagination: { limit: 1, skip: 1 },
         sort: { first_name: "ASC" },
         result: [
@@ -91,8 +91,8 @@ const fixture: Fixture<User, UserUpdateType> = {
         ],
     },
     testPluralSort: {
-        allowed: [admin, subscriber, anonymous],
-        denied: [],
+        allowed: [admin],
+        denied: [subscriber, anonymous],
         sort: { first_name: "ASC" },
         result: [
             {

@@ -275,7 +275,7 @@ describe('API access gate', () => {
 
         const listQuery = {
             query: `query VisibilityProbe {
-                users {
+                users(filter: { userId: { IN: ["blocked1"] } }) {
                     userId
                     api_access_blocked
                     api_access_blocked_at
@@ -296,8 +296,8 @@ describe('API access gate', () => {
 
             // The reason may describe a customer, and which accounts are blocked
             // is not one user's business about another. The row itself is still
-            // returned: this is the public listing the history pages read editor
-            // names from, so the fields are withheld rather than the query refused.
+            // returned: the history pages look up editor names this way, so the
+            // fields are withheld rather than the query refused.
             const blocked = response.body.data.users.find((u: any) => u.userId === 'blocked1');
 
             expect(blocked).toMatchObject({

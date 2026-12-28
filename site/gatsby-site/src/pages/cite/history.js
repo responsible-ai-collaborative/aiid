@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Image } from 'utils/cloudinary';
 import { fill } from '@cloudinary/base/actions/resize';
 import { NumberParam, useQueryParam, withDefault } from 'use-query-params';
 import { FIND_REPORT_HISTORY, UPDATE_REPORT } from '../../graphql/reports';
-import { FIND_USERS } from '../../graphql/users';
+import { FIND_USER_NAMES } from '../../graphql/users';
 import { useMutation, useQuery } from '@apollo/client/react/hooks';
 import { useTranslation, Trans } from 'react-i18next';
 import DefaultSkeleton from 'elements/Skeletons/Default';
@@ -42,8 +42,6 @@ function IncidentHistoryPage() {
 
   const [reportVersionDetails, setReportVersionDetails] = useState(null);
 
-  const { data: usersData, loading: loadingUsers } = useQuery(FIND_USERS, { skip: !hasApiAccess });
-
   const {
     data: reportHistoryData,
     loading: loadingReportHistory,
@@ -56,6 +54,18 @@ function IncidentHistoryPage() {
         report_number: { EQ: reportNumber },
       },
     },
+  });
+
+  // The accounts whose names the versions show: who made each one.
+  const userIds = useMemo(() => {
+    const versions = reportHistoryData?.history_reports || [];
+
+    return [...new Set(versions.map((version) => version.modifiedBy).filter(Boolean))];
+  }, [reportHistoryData]);
+
+  const { data: usersData, loading: loadingUsers } = useQuery(FIND_USER_NAMES, {
+    skip: !hasApiAccess || userIds.length === 0,
+    variables: { filter: { userId: { IN: userIds } } },
   });
 
   const [updateReport] = useMutation(UPDATE_REPORT);

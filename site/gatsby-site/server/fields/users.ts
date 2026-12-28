@@ -3,7 +3,7 @@ import { rule } from "graphql-shield";
 import { regenerateUserApiToken } from "../apiTokens";
 import { generateMutationFields, generateQueryFields } from "../utils";
 import { Context } from "../interfaces";
-import { notQueriesAdminData, isRole, isSelf, canEditProtectedUserFields, notFiltersByApiAccessFields } from "../rules";
+import { notQueriesAdminData, isRole, isSelf, canEditProtectedUserFields, notFiltersByApiAccessFields, filtersOnlyByUserIds } from "../rules";
 import { UserType } from "../types/user";
 import { and, or } from "graphql-shield";
 
@@ -61,13 +61,20 @@ export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
     },
 }
 
+const canListUsers = or(isRole('incident_editor'), filtersOnlyByUserIds());
+
 export const permissions = {
     Query: {
         // The API-block fields are admin-or-self only. Their values are withheld
         // by the field resolvers (SEE: server/types/user.ts); the rule keeps a
         // non-admin from learning them through `filter` or `sort` instead.
-        user: or(isSelf(), and(notQueriesAdminData(), notFiltersByApiAccessFields())),
-        users: or(isRole('admin'), and(notQueriesAdminData(), notFiltersByApiAccessFields())),
+        //
+        // Any logged-in user may look up accounts by id (`filtersOnlyByUserIds`), as
+        // the history pages do for the editors they show. Listing accounts is for
+        // incident editors, who pick an incident's editors from the list, and for
+        // admins (`isRole` passes for admins too).
+        user: or(isSelf(), and(notQueriesAdminData(), notFiltersByApiAccessFields(), canListUsers)),
+        users: or(isRole('admin'), and(notQueriesAdminData(), notFiltersByApiAccessFields(), canListUsers)),
     },
     Mutation: {
         // `isSelf()` also passes for admins, and permits a user to edit their own
