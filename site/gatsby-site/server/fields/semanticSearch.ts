@@ -284,7 +284,6 @@ const embedQuery = async (query: string): Promise<Embedded> => {
 
 /** What a request asks of each result, so nothing it leaves out is loaded. */
 interface Wanted {
-  /** Each incident's stored legacy embedding, by far its largest field. */
   incidentEmbedding: boolean;
   image: boolean;
 }
@@ -392,7 +391,6 @@ export const queryFields: GraphQLFieldConfigMap<any, Context> = {
           (hit, _index, [best]) => hit.score >= MIN_SHARE_OF_BEST * best.score
         );
 
-        // The legacy embedding is most of an incident's size, so it is loaded only when asked for.
         const incidents = await context.client
           .db('aiidprod')
           .collection<DBIncident>('incidents')
