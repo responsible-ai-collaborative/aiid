@@ -66,6 +66,21 @@
           "placeholder" : "Who wrote this blog post, could be multiple authors (mandatory)"
         }
       },
+      "article_number" : {
+        "type" : "Number",
+        "config" : {
+          "label" : "Article number",
+          "placeholder" : "The next unused number when the article is first published. Needed only on the original-language version"
+        }
+      },
+      "article_type" : {
+        "type" : "Select",
+        "config" : {
+          "label" : "Article type",
+          "placeholder" : "Needed only on the original-language version",
+          "options" : [ "Research", "Commentary", "Roundup", "News" ]
+        }
+      },
       "content" : {
         "type" : "StructuredText",
         "config" : {

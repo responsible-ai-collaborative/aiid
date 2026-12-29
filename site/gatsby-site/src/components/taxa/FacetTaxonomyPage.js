@@ -43,9 +43,7 @@ export default function FacetTaxonomyPage(props) {
       <div className={'titleWrapper'}>
         <h1>{namespace}</h1>
       </div>
-      <Markdown
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw]}
+      <div
         className="
           taxonomy-markdown 
           prose
@@ -57,8 +55,10 @@ export default function FacetTaxonomyPage(props) {
           [&_.footnotes_ol]:list-decimal
         "
       >
-        {markdownDescription}
-      </Markdown>
+        <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+          {markdownDescription}
+        </Markdown>
+      </div>
       <h2 className="heading1">
         <Trans>Taxonomy Fields</Trans>
       </h2>
@@ -88,9 +88,9 @@ export default function FacetTaxonomyPage(props) {
                   permitted_values={permitted_values}
                   stats={stats}
                 />
-                <Markdown className="taxonomy-markdown">
-                  {`**${t('Definition')}**: ` + t(long_description)}
-                </Markdown>
+                <div className="taxonomy-markdown">
+                  <Markdown>{`**${t('Definition')}**: ` + t(long_description)}</Markdown>
+                </div>
               </Card>
             </div>
           ))}

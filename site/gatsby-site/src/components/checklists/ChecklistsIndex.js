@@ -352,7 +352,9 @@ const CheckListCard = ({ checklist, setChecklists, owner }) => {
           {[
             owner && owner.first_name && owner.last_name && (
               <>
-                {owner.first_name} {owner.last_name}
+                {owner.first_name}
+                {'\u00a0'}
+                {owner.last_name}
               </>
             ),
             checklist.date_created && (
@@ -379,7 +381,9 @@ const CheckListCard = ({ checklist, setChecklists, owner }) => {
                   <>{fragment}</>
                 ) : (
                   <>
-                    {result} • {fragment}
+                    {result}
+                    {'\u00a0•\u00a0'}
+                    {fragment}
                   </>
                 ),
               []

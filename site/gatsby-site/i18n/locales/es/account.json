@@ -32,5 +32,7 @@
   "apiTokenRegenerated": "Nuevo token de la API generado.",
   "apiTokenRegenerateError": "No se pudo regenerar el token de la API.",
   "apiTokenUsage": "Solicitudes recibidas con este token: {{count}}. Último uso: {{last}}.",
-  "never": "nunca"
+  "never": "nunca",
+  "Editor tools": "Herramientas de edición",
+  "Editor console": "Consola del editor"
 }

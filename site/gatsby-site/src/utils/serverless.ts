@@ -9,7 +9,7 @@
 
 import config from "../../server/config"
 import { HandlerEvent } from '@netlify/functions'
-import cookie from 'cookie';
+import { parseCookie } from 'cookie';
 
 export const createResponse = () => {
 
@@ -148,7 +148,7 @@ export const netlifyEventToLambdaEvent = (event: HandlerEvent) => {
     }
 
     if (!extendedEvent.cookies) {
-        extendedEvent.cookies = cookie.parse(event.headers.cookie || '');
+        extendedEvent.cookies = parseCookie(event.headers.cookie || '');
     }
 
     return extendedEvent;

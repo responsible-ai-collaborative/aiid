@@ -1,7 +1,7 @@
 import React from 'react';
 import { getClassificationValue } from 'utils/classifications';
 import BillboardJS from '@billboard.js/react';
-import bb, { bar } from 'billboard.js';
+import bb, { bar, category, grid } from 'billboard.js';
 import { Trans, useTranslation } from 'react-i18next';
 
 export default function GroupBarChart({
@@ -75,6 +75,9 @@ export default function GroupBarChart({
   }, {});
 
   const options = {
+    // billboard.js 4 includes the category axis and grid lines only when asked for
+    ...category(),
+    ...grid(),
     size: { height: 320 + 20 * allValues.length },
     data: {
       order: attributeShortName == 'Autonomy Level' ? autonomySort : undefined,

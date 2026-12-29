@@ -82,6 +82,7 @@
   "Incidents reports matched by URL: <1>{{url}}</1>": "URL: <1>{{url}}</1>に一致するインシデントレポート",
   "AI Translated": "自動翻訳済み",
   "View Original": "オリジナルを表示",
+  "About the journal: scope, editors, review, and license": "本誌について：対象範囲、編集者、査読、ライセンス",
   "Search over 6000 reports of AI harms": "AI加害の6000件以上のレポートを検索",
   "Search 6000+ AI harm reports": "6000件以上のAI加害レポートを検索",
   "Search 6000+ reports": "6000件以上のレポートを検索",
@@ -94,6 +95,7 @@
   "Flagged Incidents": "フラグの立ったインシデント",
   "Word Counts": "文字数カウント",
   "Read More": "さらに読む",
+  "Follow the AI Incident Review by RSS": "RSSでAI Incident Reviewをフォロー",
   "Email address": "メールアドレス",
   "or": "または",
   "An unknown error has occurred": "不明なエラーが発生しました",
@@ -622,6 +624,7 @@
   "First request": "最初のリクエスト",
   "Last request": "最後のリクエスト",
   "Could not load taxonomies": "分類法を読み込めませんでした",
+  "Could not load this table. Reload the page to try again.": "この表を読み込めませんでした。ページを再読み込みしてもう一度お試しください。",
   "Search is unavailable right now. Check your connection and try again.": "現在、検索を利用できません。接続を確認してから、もう一度お試しください。",
   "Try again": "もう一度試す",
   "Could not compute semantic similarity": "意味的類似度を計算できませんでした",
@@ -775,5 +778,10 @@
   "Results": "結果",
   "Export to CSV": "CSVにエクスポート",
   "Export to Excel": "Excelにエクスポート",
-  "Could not export these results. Please try again.": "結果をエクスポートできませんでした。もう一度お試しください。"
+  "Could not export these results. Please try again.": "結果をエクスポートできませんでした。もう一度お試しください。",
+  "Research": "研究",
+  "Commentary": "論評",
+  "Roundup": "まとめ",
+  "News": "お知らせ",
+  "Published by the Responsible AI Collaborative": "Responsible AI Collaborative 発行"
 }

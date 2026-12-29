@@ -84,6 +84,7 @@
   "Incidents reports matched by URL: <1>{{url}}</1>": "Informes por URL: <1>{{url}}</1>",
   "AI Translated": "Traducido por IA",
   "View Original": "Ver Original",
+  "About the journal: scope, editors, review, and license": "Sobre la revista: alcance, editores, revisión y licencia",
   "Search over 6000 reports of AI harms": "Busca en más de 6000 informes de daños de IA",
   "Search 6000+ AI harm reports": "Busca +6000 daños de IA",
   "Search 6000+ reports": "Buscar +6000 Informes",
@@ -96,6 +97,7 @@
   "Flagged Incidents": "Informes Denunciados",
   "Word Counts": "Contadores de palabras",
   "Read More": "Leer Más",
+  "Follow the AI Incident Review by RSS": "Siga AI Incident Review por RSS",
   "Email address": "Correo electrónico",
   "or": "o",
   "An unknown error has occurred": "Ha ocurrido un error desconocido",
@@ -623,6 +625,7 @@
   "First request": "Primera solicitud",
   "Last request": "Última solicitud",
   "Could not load taxonomies": "No se pudieron cargar las taxonomías",
+  "Could not load this table. Reload the page to try again.": "No se pudo cargar esta tabla. Recarga la página para intentarlo de nuevo.",
   "Search is unavailable right now. Check your connection and try again.": "La búsqueda no está disponible en este momento. Compruebe su conexión e inténtelo de nuevo.",
   "Try again": "Intentar de nuevo",
   "Could not compute semantic similarity": "No se pudo calcular la similitud semántica",
@@ -775,5 +778,10 @@
   "Results": "Resultados",
   "Export to CSV": "Exportar a CSV",
   "Export to Excel": "Exportar a Excel",
-  "Could not export these results. Please try again.": "No se pudieron exportar estos resultados. Inténtelo de nuevo."
+  "Could not export these results. Please try again.": "No se pudieron exportar estos resultados. Inténtelo de nuevo.",
+  "Research": "Investigación",
+  "Commentary": "Comentario",
+  "Roundup": "Resumen",
+  "News": "Noticias",
+  "Published by the Responsible AI Collaborative": "Publicado por Responsible AI Collaborative"
 }

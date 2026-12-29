@@ -1,7 +1,15 @@
-import { expect } from '@playwright/test';
+import { expect, Page } from '@playwright/test';
 import { expectPageToLoad, query, test } from '../utils';
 import { gql } from '@apollo/client';
 import { init } from '../memory-mongo';
+
+// The table filters only once the page's scripts have run; text typed before then is lost.
+const filterByName = async (page: Page, name: string) => {
+  await expect(async () => {
+    await page.locator('[data-cy="input-filter-Entity"]').fill(name);
+    await expect(page.locator('[data-cy="row"]').first()).toContainText(name, { timeout: 2000 });
+  }).toPass();
+};
 
 test.describe('Entities page', () => {
   const url = '/entities';
@@ -50,14 +58,11 @@ test.describe('Entities page', () => {
   test('Entities row should be expandable', async ({ page, skipOnEmptyEnvironment }) => {
     await init();
     await page.goto(url);
-    await page.locator('[data-cy="input-filter-Entity"]').fill('Entity 1');
-    const row = await page.locator('[data-cy="row"]').filter({ hasText: 'Entity 1' }).first();
+    await filterByName(page, 'Entity 1');
+    const row = page.locator('[data-cy="row"]').filter({ hasText: 'Entity 1' }).first();
     await row.locator('[title="Toggle Row Expanded"]').first().click();
-    const cell = await row.locator('[data-cy="cell-incidentsAsDeployer"]');
-    await cell.locator('ul').isVisible();
-    await cell.locator('ul > li').count().then(count => {
-      expect(count).toBeGreaterThanOrEqual(2);
-    });
+    // Entity 1 deployed the AI in at least two incidents
+    await expect(row.locator('[data-cy="cell-incidentsAsDeployer"] ul > li').nth(1)).toBeVisible();
   });
 
   test('Should display Entity responses', async ({ page, skipOnEmptyEnvironment }) => {
@@ -67,7 +72,7 @@ test.describe('Entities page', () => {
     await page.locator('[data-cy="cell-responses"]').count().then(count => {
       expect(count).toBeGreaterThanOrEqual(1);
     });
-    await page.locator('[data-cy="input-filter-Entity"]').fill('Entity 1');
+    await filterByName(page, 'Entity 1');
     await expect(page.locator('[data-cy="cell-responses"]').first()).toHaveText('1 Incident responses');
   });
 

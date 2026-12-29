@@ -241,7 +241,8 @@ const EntityPage = ({ pageContext, data, ...props }) => {
         <div className="w-full flex flex-wrap items-center justify-between gap-2">
           <h1>{name}</h1>
           <div className="flex items-center">
-            {loadingSubscription && subscriptionNetworkStatus === NetworkStatus.loading ? (
+            {loading ||
+            (loadingSubscription && subscriptionNetworkStatus === NetworkStatus.loading) ? (
               <Spinner size="sm" />
             ) : subscriptions?.subscriptions.length > 0 ? (
               <UnsubscribeButton

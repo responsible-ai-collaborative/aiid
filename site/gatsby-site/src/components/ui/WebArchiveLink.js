@@ -13,6 +13,7 @@ async function getSnapshotURL(url) {
 export default function WebArchiveLink({ url, children, className = '' }) {
   const onClick = async () => {
     const win = window.open('', '_blank');
+
     const fallbackUrl = `https://web.archive.org/web/*/${url}`;
 
     try {

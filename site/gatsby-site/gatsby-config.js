@@ -7,9 +7,15 @@ const cloudinary = require('cloudinary').v2;
 
 const config = require('./config');
 
+const { journalFeedItems, journalFeedQuery } = require('./src/utils/journalFeed');
+
 cloudinary.config({ cloud_name: config.cloudinary.cloudName });
 
 const adapter = require('gatsby-adapter-netlify').default;
+
+const { localizedExcludedPaths, isExcludedFromSitemap } = require('./src/utils/crawlers');
+
+const { sitemapDates } = require('./src/utils/sitemapDates');
 
 let googleTrackingIds = [];
 
@@ -27,7 +33,64 @@ const plugins = [
       excludePattern: /(\/discover\/)/,
     },
   },
-  'gatsby-plugin-sitemap',
+  {
+    resolve: 'gatsby-plugin-sitemap',
+    options: {
+      // Pages of no use to crawlers, in every language (SEE: config.crawlerExcludedPaths)
+      excludes: localizedExcludedPaths({
+        paths: config.crawlerExcludedPaths,
+        languages: config.i18n.availableLanguages,
+        defaultLanguage: config.i18n.defaultLanguage,
+      }),
+      filterPages: (page, excludedPath) => isExcludedFromSitemap(page.path, excludedPath),
+      // Incident and report pages carry the date their records last changed (SEE: sitemapDates)
+      query: `
+        {
+          site {
+            siteMetadata {
+              siteUrl
+            }
+          }
+          allSitePage {
+            nodes {
+              path
+            }
+          }
+          allMongodbAiidprodIncidents {
+            nodes {
+              incident_id
+              date_modified
+              reports {
+                date_modified
+                date_submitted
+              }
+            }
+          }
+          allMongodbAiidprodReports {
+            nodes {
+              report_number
+              date_modified
+              date_submitted
+            }
+          }
+        }
+      `,
+      resolvePages: ({
+        allSitePage: { nodes: pages },
+        allMongodbAiidprodIncidents: { nodes: incidents },
+        allMongodbAiidprodReports: { nodes: reports },
+      }) => {
+        const lastmodFor = sitemapDates({
+          incidents,
+          reports,
+          languages: config.i18n.availableLanguages,
+        });
+
+        return pages.map((page) => ({ ...page, lastmod: lastmodFor(page.path) }));
+      },
+      serialize: ({ path, lastmod }) => ({ url: path, ...(lastmod ? { lastmod } : {}) }),
+    },
+  },
   `gatsby-plugin-image`,
   'gatsby-plugin-sharp',
   `gatsby-transformer-sharp`,
@@ -215,6 +278,17 @@ const plugins = [
           output: '/rss.xml',
           title: 'AI Incident Database RSS Feed',
         },
+        {
+          serialize: ({ query }) => journalFeedItems(query),
+          query: journalFeedQuery,
+          output: '/journal/rss.xml',
+          title: 'AI Incident Review',
+          description: 'Articles of the AI Incident Review, published by the AI Incident Database',
+          site_url: `${config.gatsby.siteUrl}/journal/`,
+          feed_url: `${config.gatsby.siteUrl}/journal/rss.xml`,
+          // Announce the feed on the journal's pages in every language
+          match: '^(/[a-z]{2})?/journal/',
+        },
       ],
     },
   },
@@ -251,6 +325,7 @@ const plugins = [
           'incidents',
           'auth',
           'gallery',
+          'editor',
         ],
         debug: process.env.GATSBY_I18N_DEBUG,
         nsSeparator: false,
