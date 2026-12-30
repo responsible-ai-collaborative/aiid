@@ -18,6 +18,7 @@
   "Remove report {{number}}": "Quitar el informe {{number}}",
   "{{count}} existing report(s) linked.": "{{count}} informe(s) existente(s) vinculado(s).",
   "Incident Date": "Fecha del Incidente",
+  "Incident ID created": "ID de incidente creado",
   "Published Date": "Fecha de Publicado",
   "Flagged": "Reportado",
   "No result": "Sin resultados",

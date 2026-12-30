@@ -257,6 +257,7 @@ export const FIND_FULL_INCIDENT = gql(`
         last_name
       }
       date
+      created_at
       AllegedDeployerOfAISystem {
         entity_id
         name
@@ -325,6 +326,7 @@ export const FIND_INCIDENT_HISTORY = gql(`
       AllegedHarmedOrNearlyHarmedParties
       implicated_systems
       _id
+      created_at
       date
       description
       modifiedBy

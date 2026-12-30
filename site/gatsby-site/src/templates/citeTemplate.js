@@ -385,6 +385,7 @@ function CiteTemplate({
                       incidentId: incident.incident_id,
                       reportCount: sortedReports.length,
                       incidentDate: incident.date,
+                      incidentCreated: incident.created_at,
                       taxonomiesWithClassifications: Array.from(
                         visibleClassifications.nodes.reduce((namespaces, classification) => {
                           namespaces.add(classification.namespace);

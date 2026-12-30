@@ -255,6 +255,7 @@ export const query = graphql`
       title
       description
       date
+      created_at
       editors {
         userId
         first_name
