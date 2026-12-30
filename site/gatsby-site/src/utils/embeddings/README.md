@@ -156,6 +156,16 @@ The job only uses these three collections:
 `readWrite` on all of `aiidprod` also works, but it lets the job write to every collection,
 including `incidents` and `reports`.
 
+## Semantic search on the site
+
+Semantic search (`/apps/semantic-search/`, `server/fields/semanticSearch.ts`) embeds each query in the `graphql` Netlify function and compares it with the vectors in `aiidprod.incident_embeddings`. The function reads its settings from Netlify's environment variables, not from GitHub (see [Deployment](../../../../docs/DEPLOYMENT.md#7-environment-variables-for-the-api-functions)). For each deploy context, set these in Netlify:
+
+- `EMBEDDING_API_KEY`. Without it, every search returns `UNAVAILABLE`.
+- `EMBEDDING_API_BASE_URL`, `EMBEDDING_MODEL`, `EMBEDDING_DOCUMENT_INPUT_TYPE` and `EMBEDDING_QUERY_INPUT_TYPE`, with the same values the Embed Incidents workflow uses for that database. Leave a value unset in Netlify if it is unset in GitHub.
+- `EMBEDDING_MIN_SCORE`, if you have measured one for your model.
+
+A search only uses vectors made with the same model, input types and dimensions as the query. If Netlify's values differ from the ones the stored vectors were made with, searches return `UNAVAILABLE` and nothing is reported to Sentry. If a deploy context's functions use a different database from the one the nightly job fills, run Embed Incidents against that database first. Netlify gives changed values to the functions at the next deploy.
+
 ## Configuration
 
 | Name                            |                           Default | Purpose                                        |
@@ -168,6 +178,9 @@ including `incidents` and `reports`.
 | `EMBEDDING_CONCURRENCY`         |                               `2` | Incidents processed concurrently.              |
 | `EMBEDDING_TIMEOUT_MS`          |                          `120000` | Per-request timeout.                           |
 | `EMBEDDING_MAX_ATTEMPTS`        |                               `6` | Attempts per provider request.                 |
+| `EMBEDDING_DOCUMENT_INPUT_TYPE` |                             unset | Input type sent with report passages. Used only when set together with `EMBEDDING_QUERY_INPUT_TYPE`. Unset, Nemotron models get `passage` and `query`, and other models get none. |
+| `EMBEDDING_QUERY_INPUT_TYPE`    |                             unset | Input type sent with search queries.           |
+| `EMBEDDING_MIN_SCORE`           |                            `0.35` | Lowest score semantic search shows.            |
 
 Numeric settings must be positive integers, and overlap must be smaller than the input budget.
 Transient statuses are retried with exponential backoff and jitter. `Retry-After` is honored up to
@@ -187,5 +200,5 @@ Confirm schema version 2, the expected model/profile, non-empty passages where r
 and `dims: 2048` for the current Nemotron model. Run the same command with `--skip-unchanged`;
 unchanged documents should be reported as skipped and retain their original `generated_at`.
 
-Atlas vector-search index creation and the search/ranking code belong to the retrieval change, not
-this pipeline PR.
+Search and ranking are in `server/fields/semanticSearch.ts` (see
+[Semantic search on the site](#semantic-search-on-the-site)).
