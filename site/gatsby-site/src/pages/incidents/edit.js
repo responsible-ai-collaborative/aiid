@@ -6,7 +6,7 @@ import IncidentForm, {
 import { NumberParam, useQueryParam, withDefault } from 'use-query-params';
 import useToastContext, { SEVERITY } from '../../hooks/useToast';
 import { Button, Spinner } from 'flowbite-react';
-import { FIND_FULL_INCIDENT, UPDATE_INCIDENT, UPDATE_INCIDENTS } from '../../graphql/incidents';
+import { FIND_FULL_INCIDENT, UPDATE_INCIDENT } from '../../graphql/incidents';
 import {
   UPDATE_INCIDENT_TRANSLATION,
   translationsFields,
@@ -54,8 +54,6 @@ function EditCitePage(props) {
   const [incidentTranslations, setIncidentTranslations] = useState(null);
 
   const [updateIncident] = useMutation(UPDATE_INCIDENT);
-
-  const [updateIncidents] = useMutation(UPDATE_INCIDENTS);
 
   const [createEntityMutation] = useMutation(UPSERT_ENTITY);
 
@@ -201,37 +199,10 @@ function EditCitePage(props) {
         });
       }
 
-      await updateSimilarIncidentsReciprocal(
-        updated.editor_similar_incidents,
-        updated.editor_dissimilar_incidents
-      );
-
       addToast(updateSuccessToast({ incidentId }));
     } catch (error) {
       addToast(updateErrorToast({ incidentId, error }));
     }
-  };
-
-  const updateSimilarIncidentsReciprocal = async (similarIncidents, dissimilarIncidents) => {
-    const updateIncidentSet = async (incidents, setKey) => {
-      if (incidents.length > 0) {
-        const querySet = {
-          [setKey]: [incident.incident_id],
-        };
-
-        await updateIncidents({
-          variables: {
-            filter: { incident_id: { IN: incidents } },
-            update: { set: querySet },
-          },
-        });
-      }
-    };
-
-    await Promise.all([
-      updateIncidentSet(similarIncidents, 'editor_similar_incidents'),
-      updateIncidentSet(dissimilarIncidents, 'editor_dissimilar_incidents'),
-    ]);
   };
 
   const entityNames = entitiesData?.entities

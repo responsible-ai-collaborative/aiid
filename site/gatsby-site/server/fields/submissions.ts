@@ -12,7 +12,7 @@ import { Context, DBIncident, DBNotification, DBSubmission } from '../interfaces
 import { allow, or } from 'graphql-shield';
 import { ObjectIdScalar } from '../scalars';
 import { isRole } from '../rules';
-import { createNotificationsOnNewIncident, createNotificationsOnNewIssueReport, linkReportsToIncidents } from './common';
+import { createNotificationsOnNewIncident, createNotificationsOnNewIssueReport, linkReportsToIncidents, updateRelatedIncidentsReciprocal } from './common';
 import { SubmissionType } from '../types/submission';
 import { GraphQLString } from 'graphql';
 
@@ -209,6 +209,8 @@ export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
                     }
 
                     await incidents.insertOne({ ...newIncident, incident_id: newIncident.incident_id, created_at: new Date() });
+
+                    await updateRelatedIncidentsReciprocal(context.client, newIncident.incident_id!, null, newIncident);
 
 
                     await createNotificationsOnNewIncident(newIncident, context);

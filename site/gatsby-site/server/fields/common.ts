@@ -1,4 +1,4 @@
-import { MongoClient } from "mongodb";
+import { AnyBulkWriteOperation, MongoClient } from "mongodb";
 import { Context, DBIncident, DBIncidentHistory, DBNotification, DBReport, DBReportHistory } from "../interfaces";
 import _ from "lodash";
 import { GraphQLError } from "graphql";
@@ -338,6 +338,44 @@ export const logReportHistory = async (updated: DBReport, context: Context) => {
     const reportHistoryCollection = context.client.db('history').collection<DBReportHistory>("reports");
 
     await reportHistoryCollection.insertOne(reportHistory);
+};
+
+type RelatedIncidents = { editor_similar_incidents?: (number | null)[] | null, editor_dissimilar_incidents?: (number | null)[] | null };
+
+/**
+ * Keeps hand-picked related incidents two-way: when incident A lists B as similar (or not
+ * similar), B lists A the same way, and a link removed from A is removed from B.
+ *
+ * Only this incident's entry in the other incidents' lists changes. The edit page used to replace
+ * their whole lists with `[A]`, which erased every link they had to other incidents, so links saved
+ * earlier seemed to disappear (#4096). Every link `after` lists is written again, which also repairs
+ * links lost that way when an incident is saved.
+ */
+export const updateRelatedIncidentsReciprocal = async (client: MongoClient, incident_id: number, before: RelatedIncidents | null, after: RelatedIncidents) => {
+
+    const ids = (list?: (number | null)[] | null) => new Set((list || []).filter((id): id is number => Number.isInteger(id) && id !== incident_id));
+
+    const [similarBefore, dissimilarBefore] = [ids(before?.editor_similar_incidents), ids(before?.editor_dissimilar_incidents)];
+
+    const [similar, dissimilar] = [ids(after.editor_similar_incidents), ids(after.editor_dissimilar_incidents)];
+
+    const operations: AnyBulkWriteOperation<DBIncident>[] = [];
+
+    const update = (ids: Iterable<number>, change: Record<string, unknown>) => {
+        for (const id of ids) {
+            operations.push({ updateOne: { filter: { incident_id: id }, update: change } });
+        }
+    };
+
+    update(similar, { $addToSet: { editor_similar_incidents: incident_id }, $pull: { editor_dissimilar_incidents: incident_id } });
+
+    update([...dissimilar].filter((id) => !similar.has(id)), { $addToSet: { editor_dissimilar_incidents: incident_id }, $pull: { editor_similar_incidents: incident_id } });
+
+    update([...similarBefore, ...dissimilarBefore].filter((id) => !similar.has(id) && !dissimilar.has(id)), { $pull: { editor_similar_incidents: incident_id, editor_dissimilar_incidents: incident_id } });
+
+    if (operations.length > 0) {
+        await client.db('aiidprod').collection<DBIncident>('incidents').bulkWrite(operations, { ordered: false });
+    }
 };
 
 export const logIncidentHistory = async (updated: DBIncident, context: Context) => {

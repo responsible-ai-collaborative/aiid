@@ -1547,6 +1547,23 @@ test.describe('The Submit form', () => {
         await expect(page.locator(':has-text("*Date must be in the past")').first()).toBeVisible();
     });
 
+    test('Should accept a publication date that is today in a time zone ahead', async ({ page }) => {
+
+        // SEE: #3432
+        await page.goto(url);
+
+        const latest = new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+        await page.locator('input[name="date_published"]').fill(latest);
+
+        await page.locator('input[name="date_downloaded"]').fill('2020-01-01');
+
+        await page.locator('[data-cy="submit-step-1"]').click();
+
+        // Other required fields are empty, so the form shows their errors, but not this one.
+        await expect(page.locator('form').getByText('Date must be in the past')).toHaveCount(0);
+    });
+
     test('Should display an error message if Date Downloaded is not in the past', async ({ page }) => {
         await page.goto(url);
 

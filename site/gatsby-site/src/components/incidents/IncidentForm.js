@@ -200,6 +200,8 @@ function IncidentForm({
             schema={schema}
             data-cy="alleged-deployer-of-ai-system-input"
             options={entityNames}
+            // Entity names can contain commas, such as "Meta Platforms, Inc." (#4269).
+            splitChar={null}
           />
         </FieldContainer>
 
@@ -213,6 +215,7 @@ function IncidentForm({
             schema={schema}
             data-cy="alleged-developer-of-ai-system-input"
             options={entityNames}
+            splitChar={null}
           />
         </FieldContainer>
 
@@ -226,6 +229,7 @@ function IncidentForm({
             schema={schema}
             data-cy="alleged-harmed-or-nearly-harmed-parties-input"
             options={entityNames}
+            splitChar={null}
           />
         </FieldContainer>
 
@@ -239,6 +243,7 @@ function IncidentForm({
             schema={schema}
             data-cy="implicated-systems-input"
             options={entityNames}
+            splitChar={null}
           />
           {legacyEmptyEntityFields.includes('implicated_systems') && (
             <div className="text-sm text-gray-500 mt-1" data-cy="implicated-systems-legacy-note">
