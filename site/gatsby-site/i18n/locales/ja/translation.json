@@ -18,6 +18,7 @@
   "Remove report {{number}}": "レポート{{number}}を削除",
   "{{count}} existing report(s) linked.": "既存のレポート{{count}}件をリンクしました。",
   "Incident Date": "インシデント発生日",
+  "Incident ID created": "インシデントID作成日",
   "Published Date": "公開日",
   "Flagged": "フラグあり",
   "No result": "結果がありません",

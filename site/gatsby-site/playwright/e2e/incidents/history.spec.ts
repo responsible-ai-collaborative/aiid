@@ -56,6 +56,22 @@ test.describe('Incidents', () => {
     await lastRow.evaluate((node) => node.textContent.includes('Initial version'));
   });
 
+  test('Should show when the incident ID was created with the initial version', async ({ page }) => {
+
+    // SEE: #4049
+    await init();
+
+    await page.goto(url);
+
+    const lastRow = page.locator('[data-cy="history-row"]').last();
+
+    await expect(lastRow).toContainText('Initial version');
+
+    await expect(lastRow.locator('[data-cy="incident-created"]')).toHaveText('Incident ID created: 2020-01-01');
+
+    await expect(page.locator('[data-cy="incident-created"]')).toHaveCount(1);
+  });
+
   test('Should not display the Version History table data if no data is present', async ({ page }) => {
     await page.goto(urlNoHistory);
 

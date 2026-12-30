@@ -66,6 +66,9 @@ function IncidentHistoryPage(props) {
     },
   });
 
+  // The latest version carries the incident's creation date. SEE: #4049
+  const incidentCreated = incidentHistoryData?.history_incidents?.[0]?.created_at;
+
   const { data: classificationsData, loading: loadingIncidentClassifications } = useQuery(
     FIND_CLASSIFICATION,
     {
@@ -147,6 +150,8 @@ function IncidentHistoryPage(props) {
           __typename: undefined,
           _id: undefined,
           changes: undefined,
+          // Set when the incident was created, and the API keeps it. SEE: #4049
+          created_at: undefined,
           date_modified: new Date(),
           editor_notes: version.editor_notes ? version.editor_notes : '',
         };
@@ -300,6 +305,12 @@ function IncidentHistoryPage(props) {
                       {!version.changes && (
                         <div>
                           <Trans>Initial version</Trans>
+                        </div>
+                      )}
+                      {!version.changes && incidentCreated && (
+                        <div data-cy="incident-created">
+                          <Trans>Incident ID created</Trans>:{' '}
+                          {new Date(incidentCreated).toISOString().slice(0, 10)}
                         </div>
                       )}
                       {version.changes?.map((change, index) => {

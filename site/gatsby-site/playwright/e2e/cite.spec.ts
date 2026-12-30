@@ -97,6 +97,13 @@ test.describe('Cite pages', () => {
         await expect(page.locator('[data-cy=incident-stats]')).toBeVisible();
     });
 
+    test('Should show when the incident ID was created, apart from the incident date', async ({ page }) => {
+        // SEE: #4049
+        await page.goto(url);
+        await expect(page.getByTestId('Incident Date')).toHaveText('2014-08-14');
+        await expect(page.getByTestId('Incident ID created')).toHaveText('2020-03-01');
+    });
+
     test('Should show editors in the stats table', async ({ page }) => {
         await page.goto(url);
         const incidentStats = await page.locator('[data-cy=incident-stats] > * > *:has-text("Editors")');

@@ -28,6 +28,7 @@ const items: DBIncidentHistory[] = [
         "editor_dissimilar_incidents": [],
         "flagged_dissimilar_incidents": [],
         "date_modified": "2024-10-30T10:29:49.000Z",
+        "created_at": "2020-01-01T00:00:00.000Z",
         "modifiedBy": "6737a6e881955aa4905ccb04"
     },
     {
@@ -58,6 +59,7 @@ const items: DBIncidentHistory[] = [
         "editor_dissimilar_incidents": [],
         "flagged_dissimilar_incidents": [],
         "date_modified": "2024-10-30T10:32:54.000Z",
+        "created_at": "2020-01-01T00:00:00.000Z",
         "modifiedBy": "619b47ea5eed5334edfa3bbc"
     },
     {
@@ -88,6 +90,7 @@ const items: DBIncidentHistory[] = [
         "editor_dissimilar_incidents": [],
         "flagged_dissimilar_incidents": [],
         "date_modified": "2024-10-30T10:33:03.000Z",
+        "created_at": "2020-01-01T00:00:00.000Z",
         "modifiedBy": "619b47ea5eed5334edfa3bbc"
     },
     {
@@ -118,6 +121,7 @@ const items: DBIncidentHistory[] = [
         "editor_dissimilar_incidents": [],
         "flagged_dissimilar_incidents": [],
         "date_modified": "2024-10-30T10:33:19.000Z",
+        "created_at": "2020-01-01T00:00:00.000Z",
         "modifiedBy": "6737a6e881955aa4905ccb04"
     }
 ]

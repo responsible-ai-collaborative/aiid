@@ -570,6 +570,18 @@ async function parseDBMappings(Type: GraphQLObjectType, updateArg: Record<string
 
 type Data = { [key: string]: any }
 
+/**
+ * `created_at` is set once, when a document is inserted (SEE: insertOne and upsertOne below), and
+ * updates leave it as it is: restoring an earlier version of an incident, for one, sends it back.
+ * SEE: #4049
+ */
+const withoutCreatedAt = <T extends Record<string, any>>(update: T): T => {
+
+    const { created_at, ...rest } = update;
+
+    return rest as T;
+}
+
 type MutationFields = 'deleteOne' | 'deleteMany' | 'insertOne' | 'insertMany' | 'updateOne' | 'updateMany' | 'upsertOne';
 
 const defaultMutationFields: MutationFields[] = ['deleteOne', 'deleteMany', 'insertOne', 'insertMany', 'updateOne', 'updateMany', 'upsertOne'];
@@ -751,7 +763,7 @@ export function generateMutationFields({
 
                     const initial = await collection.findOne(filter);
 
-                    await collection.updateOne(filter, { $set: update }, options);
+                    await collection.updateOne(filter, { $set: withoutCreatedAt(update) }, options);
 
                     const updated = await collection.findOne(filter);
 
@@ -790,7 +802,7 @@ export function generateMutationFields({
                     let update = await parseRelationshipFields(Type, args.update.set, mongoUpdate, context);
                     update = await parseDBMappings(Type, update);
 
-                    const result = await collection.updateMany(filter, { $set: update }, options);
+                    const result = await collection.updateMany(filter, { $set: withoutCreatedAt(update) }, options);
 
                     return { modifiedCount: result.modifiedCount!, matchedCount: result.matchedCount };
                 }
@@ -823,7 +835,7 @@ export function generateMutationFields({
                     let update: any = await parseRelationshipFields(Type, args.update, mongoUpdate, context);
                     update = await parseDBMappings(Type, update);
 
-                    await collection.updateOne(filter, { $set: update, $setOnInsert: { created_at: new Date() } }, { ...projection, upsert: true });
+                    await collection.updateOne(filter, { $set: withoutCreatedAt(update), $setOnInsert: { created_at: new Date() } }, { ...projection, upsert: true });
 
                     const updated = await collection.findOne(filter);
 

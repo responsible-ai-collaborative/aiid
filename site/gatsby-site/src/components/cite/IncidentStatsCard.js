@@ -6,6 +6,7 @@ const IncidentStatsCard = ({
   incidentId,
   reportCount,
   incidentDate,
+  incidentCreated,
   editors,
   taxonomiesWithClassifications,
 }) => {
@@ -24,6 +25,16 @@ const IncidentStatsCard = ({
       key: 'incidentDate',
       label: t('Incident Date'),
     },
+    // When the incident entered the database, as opposed to when it happened. Unknown for most
+    // incidents opened before 2024. SEE: #4049
+    ...(incidentCreated
+      ? [
+          {
+            key: 'incidentCreated',
+            label: t('Incident ID created'),
+          },
+        ]
+      : []),
     {
       key: 'editors',
       label: t('Editors'),
@@ -38,6 +49,7 @@ const IncidentStatsCard = ({
     incidentId,
     reportCount,
     incidentDate,
+    incidentCreated: incidentCreated && new Date(incidentCreated).toISOString().slice(0, 10),
     editors,
   };
 
