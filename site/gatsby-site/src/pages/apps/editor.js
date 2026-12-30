@@ -13,6 +13,7 @@ import { EditorActivity, MostEditedRecords } from 'components/editor/Activity';
 import SubmitterQuality from 'components/editor/SubmitterQuality';
 import WhatsLive from 'components/editor/WhatsLive';
 import FlaggedContent from 'components/editor/FlaggedContent';
+import GenerativeCovers from 'components/editor/GenerativeCovers';
 
 /**
  * The editor console: insights and actions across the database, for incident editors.
@@ -24,6 +25,7 @@ const PANELS = [
   'incomplete-incidents',
   'incomplete-reports',
   'flagged',
+  'generative-covers',
   'integrity',
   'duplicates',
   'merge-split',
@@ -69,6 +71,7 @@ const EditorConsolePage = ({ location }) => {
     'incomplete-incidents': t('Incomplete incidents'),
     'incomplete-reports': t('Incomplete reports'),
     flagged: t('Flagged content'),
+    'generative-covers': t('Generative Covers'),
     integrity: t('Data integrity'),
     duplicates: t('Possible duplicates'),
     'merge-split': t('Merge or split'),
@@ -121,6 +124,7 @@ const EditorConsolePage = ({ location }) => {
       {panel === 'incomplete-incidents' && <IncompleteIncidents />}
       {panel === 'incomplete-reports' && <IncompleteReports />}
       {panel === 'flagged' && <FlaggedContent />}
+      {panel === 'generative-covers' && <GenerativeCovers />}
       {panel === 'integrity' && <IntegrityChecks />}
       {panel === 'duplicates' && <DuplicateCandidates onMerge={onMerge} />}
       {panel === 'merge-split' && <MergeSplit mergeRequest={mergeRequest} />}

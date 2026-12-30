@@ -47,6 +47,7 @@ test.describe('Editor console', () => {
         const panels = [
             ['incomplete-reports', 'panel-incomplete-reports'],
             ['flagged', 'panel-flagged'],
+            ['generative-covers', 'panel-generative-covers'],
             ['integrity', 'panel-integrity'],
             ['duplicates', 'panel-duplicates'],
             ['merge-split', 'panel-merge-split'],

@@ -636,6 +636,31 @@ export type EditorGapCount = {
   gap: Scalars['String']['output'];
 };
 
+export type EditorGenerativeCover = {
+  __typename?: 'EditorGenerativeCover';
+  cloudinary_id?: Maybe<Scalars['String']['output']>;
+  cover_url: Scalars['String']['output'];
+  created_at?: Maybe<Scalars['String']['output']>;
+  date?: Maybe<Scalars['String']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  height?: Maybe<Scalars['Int']['output']>;
+  image_url?: Maybe<Scalars['String']['output']>;
+  incident_id: Scalars['Int']['output'];
+  model?: Maybe<Scalars['String']['output']>;
+  report_count: Scalars['Int']['output'];
+  status: Scalars['String']['output'];
+  title?: Maybe<Scalars['String']['output']>;
+  width?: Maybe<Scalars['Int']['output']>;
+};
+
+export type EditorGenerativeCovers = {
+  __typename?: 'EditorGenerativeCovers';
+  covers: Array<EditorGenerativeCover>;
+  error?: Maybe<Scalars['String']['output']>;
+  generated_at?: Maybe<Scalars['String']['output']>;
+  manifest_url: Scalars['String']['output'];
+};
+
 export type EditorIncidentOperation = {
   __typename?: 'EditorIncidentOperation';
   created_at?: Maybe<Scalars['DateTime']['output']>;
@@ -1110,6 +1135,7 @@ export type History_Incident = {
   AllegedDeveloperOfAISystem?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   AllegedHarmedOrNearlyHarmedParties?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   _id?: Maybe<Scalars['ObjectId']['output']>;
+  cloudinary_id?: Maybe<Scalars['String']['output']>;
   created_at?: Maybe<Scalars['DateTime']['output']>;
   date: Scalars['String']['output'];
   date_modified?: Maybe<Scalars['DateTime']['output']>;
@@ -1120,6 +1146,7 @@ export type History_Incident = {
   editors: Array<Maybe<Scalars['String']['output']>>;
   embedding?: Maybe<IncidentEmbedding>;
   flagged_dissimilar_incidents?: Maybe<Array<Maybe<Scalars['Int']['output']>>>;
+  image_url?: Maybe<Scalars['String']['output']>;
   implicated_systems?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   incident_id: Scalars['Int']['output'];
   modifiedBy?: Maybe<Scalars['String']['output']>;
@@ -1134,6 +1161,7 @@ export type History_IncidentFilterType = {
   NOR?: InputMaybe<Array<InputMaybe<History_IncidentFilterType>>>;
   OR?: InputMaybe<Array<InputMaybe<History_IncidentFilterType>>>;
   _id?: InputMaybe<ObjectIdFilter>;
+  cloudinary_id?: InputMaybe<StringFilter>;
   created_at?: InputMaybe<DateTimeFilter>;
   date?: InputMaybe<StringFilter>;
   date_modified?: InputMaybe<DateTimeFilter>;
@@ -1144,6 +1172,7 @@ export type History_IncidentFilterType = {
   editors?: InputMaybe<StringFilter>;
   embedding?: InputMaybe<IncidentEmbeddingObjectFilterType>;
   flagged_dissimilar_incidents?: InputMaybe<IntFilter>;
+  image_url?: InputMaybe<StringFilter>;
   implicated_systems?: InputMaybe<StringFilter>;
   incident_id?: InputMaybe<IntFilter>;
   modifiedBy?: InputMaybe<StringFilter>;
@@ -1155,12 +1184,14 @@ export type History_IncidentFilterType = {
 
 export type History_IncidentSortType = {
   _id?: InputMaybe<SortType>;
+  cloudinary_id?: InputMaybe<SortType>;
   created_at?: InputMaybe<SortType>;
   date?: InputMaybe<SortType>;
   date_modified?: InputMaybe<SortType>;
   description?: InputMaybe<SortType>;
   editor_notes?: InputMaybe<SortType>;
   embedding?: InputMaybe<IncidentEmbeddingSortType>;
+  image_url?: InputMaybe<SortType>;
   incident_id?: InputMaybe<SortType>;
   modifiedBy?: InputMaybe<SortType>;
   title?: InputMaybe<SortType>;
@@ -1276,6 +1307,7 @@ export type Incident = {
   AllegedHarmedOrNearlyHarmedParties?: Maybe<Array<Maybe<Entity>>>;
   _id?: Maybe<Scalars['ObjectId']['output']>;
   classifications?: Maybe<Array<Maybe<Classification>>>;
+  cloudinary_id?: Maybe<Scalars['String']['output']>;
   created_at?: Maybe<Scalars['DateTime']['output']>;
   date: Scalars['String']['output'];
   date_modified?: Maybe<Scalars['DateTime']['output']>;
@@ -1286,6 +1318,7 @@ export type Incident = {
   editors?: Maybe<Array<Maybe<User>>>;
   embedding?: Maybe<IncidentEmbedding>;
   flagged_dissimilar_incidents: Array<Maybe<Scalars['Int']['output']>>;
+  image_url?: Maybe<Scalars['String']['output']>;
   implicated_systems?: Maybe<Array<Maybe<Entity>>>;
   incident_id: Scalars['Int']['output'];
   nlp_similar_incidents?: Maybe<Array<Maybe<IncidentNlp_Similar_Incident>>>;
@@ -1353,6 +1386,7 @@ export type IncidentFilterType = {
   NOR?: InputMaybe<Array<InputMaybe<IncidentFilterType>>>;
   OR?: InputMaybe<Array<InputMaybe<IncidentFilterType>>>;
   _id?: InputMaybe<ObjectIdFilter>;
+  cloudinary_id?: InputMaybe<StringFilter>;
   created_at?: InputMaybe<DateTimeFilter>;
   date?: InputMaybe<StringFilter>;
   date_modified?: InputMaybe<DateTimeFilter>;
@@ -1363,6 +1397,7 @@ export type IncidentFilterType = {
   editors?: InputMaybe<StringFilter>;
   embedding?: InputMaybe<IncidentEmbeddingObjectFilterType>;
   flagged_dissimilar_incidents?: InputMaybe<IntFilter>;
+  image_url?: InputMaybe<StringFilter>;
   implicated_systems?: InputMaybe<StringFilter>;
   incident_id?: InputMaybe<IntFilter>;
   nlp_similar_incidents?: InputMaybe<IncidentNlp_Similar_IncidentObjectFilterType>;
@@ -1380,6 +1415,7 @@ export type IncidentInsertType = {
   AllegedDeveloperOfAISystem?: InputMaybe<IncidentAllegeddeveloperofaisystemRelationInput>;
   AllegedHarmedOrNearlyHarmedParties?: InputMaybe<IncidentAllegedharmedornearlyharmedpartiesRelationInput>;
   _id?: InputMaybe<Scalars['ObjectId']['input']>;
+  cloudinary_id?: InputMaybe<Scalars['String']['input']>;
   created_at?: InputMaybe<Scalars['DateTime']['input']>;
   date: Scalars['String']['input'];
   date_modified?: InputMaybe<Scalars['DateTime']['input']>;
@@ -1390,6 +1426,7 @@ export type IncidentInsertType = {
   editors?: InputMaybe<IncidentEditorsRelationInput>;
   embedding?: InputMaybe<IncidentEmbeddingInsertType>;
   flagged_dissimilar_incidents: Array<InputMaybe<Scalars['Int']['input']>>;
+  image_url?: InputMaybe<Scalars['String']['input']>;
   implicated_systems?: InputMaybe<IncidentImplicated_SystemsRelationInput>;
   incident_id: Scalars['Int']['input'];
   nlp_similar_incidents?: InputMaybe<Array<InputMaybe<IncidentNlp_Similar_IncidentInsertType>>>;
@@ -1429,6 +1466,7 @@ export type IncidentSetType = {
   AllegedDeveloperOfAISystem?: InputMaybe<IncidentAllegeddeveloperofaisystemRelationInput>;
   AllegedHarmedOrNearlyHarmedParties?: InputMaybe<IncidentAllegedharmedornearlyharmedpartiesRelationInput>;
   _id?: InputMaybe<Scalars['ObjectId']['input']>;
+  cloudinary_id?: InputMaybe<Scalars['String']['input']>;
   created_at?: InputMaybe<Scalars['DateTime']['input']>;
   date?: InputMaybe<Scalars['String']['input']>;
   date_modified?: InputMaybe<Scalars['DateTime']['input']>;
@@ -1439,6 +1477,7 @@ export type IncidentSetType = {
   editors?: InputMaybe<IncidentEditorsRelationInput>;
   embedding?: InputMaybe<IncidentEmbeddingSetObjectType>;
   flagged_dissimilar_incidents?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  image_url?: InputMaybe<Scalars['String']['input']>;
   implicated_systems?: InputMaybe<IncidentImplicated_SystemsRelationInput>;
   incident_id?: InputMaybe<Scalars['Int']['input']>;
   nlp_similar_incidents?: InputMaybe<Array<InputMaybe<IncidentNlp_Similar_IncidentSetListObjectType>>>;
@@ -1449,12 +1488,14 @@ export type IncidentSetType = {
 
 export type IncidentSortType = {
   _id?: InputMaybe<SortType>;
+  cloudinary_id?: InputMaybe<SortType>;
   created_at?: InputMaybe<SortType>;
   date?: InputMaybe<SortType>;
   date_modified?: InputMaybe<SortType>;
   description?: InputMaybe<SortType>;
   editor_notes?: InputMaybe<SortType>;
   embedding?: InputMaybe<IncidentEmbeddingSortType>;
+  image_url?: InputMaybe<SortType>;
   incident_id?: InputMaybe<SortType>;
   title?: InputMaybe<SortType>;
   tsne?: InputMaybe<IncidentTsneSortType>;
@@ -1678,12 +1719,14 @@ export type Mutation = {
   editorMergeIncidents: EditorActionResult;
   editorMergeReports: EditorActionResult;
   editorRejectPendingSubmissions: EditorActionResult;
+  editorRemoveGenerativeCover: EditorActionResult;
   editorRepairIntegrityIssue: EditorRepairResult;
   editorResolveSimilarityFlag: EditorActionResult;
   editorSetSubmitterMark: EditorActionResult;
   editorSplitIncident: EditorActionResult;
   editorTriggerSiteBuild: EditorActionResult;
   editorUndoIncidentOperation: EditorActionResult;
+  editorUseGenerativeCover: EditorActionResult;
   flagIncidentSimilarity?: Maybe<Incident>;
   flagReport?: Maybe<Report>;
   insertManyCandidates?: Maybe<InsertManyPayload>;
@@ -1857,6 +1900,11 @@ export type MutationEditorRejectPendingSubmissionsArgs = {
 };
 
 
+export type MutationEditorRemoveGenerativeCoverArgs = {
+  incident_id: Scalars['Int']['input'];
+};
+
+
 export type MutationEditorRepairIntegrityIssueArgs = {
   action?: InputMaybe<Scalars['String']['input']>;
   check: Scalars['String']['input'];
@@ -1894,6 +1942,11 @@ export type MutationEditorTriggerSiteBuildArgs = {
 
 export type MutationEditorUndoIncidentOperationArgs = {
   operation_id: Scalars['String']['input'];
+};
+
+
+export type MutationEditorUseGenerativeCoverArgs = {
+  incident_id: Scalars['Int']['input'];
 };
 
 
@@ -2312,6 +2365,7 @@ export type Query = {
   editorChanges: Array<EditorChange>;
   editorDuplicateCandidates: EditorDuplicateCandidates;
   editorFlaggedContent: EditorFlaggedContent;
+  editorGenerativeCovers: EditorGenerativeCovers;
   editorIncidentOperations: Array<EditorIncidentOperation>;
   editorIncompleteIncidents: EditorIncompleteIncidents;
   editorIncompleteReports: EditorIncompleteReports;
@@ -2450,6 +2504,11 @@ export type QueryEditorDuplicateCandidatesArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   skip?: InputMaybe<Scalars['Int']['input']>;
   threshold?: InputMaybe<Scalars['Float']['input']>;
+};
+
+
+export type QueryEditorGenerativeCoversArgs = {
+  fresh?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
@@ -3017,7 +3076,7 @@ export type RisksObjectFilterType = {
   touched?: InputMaybe<BooleanFilter>;
 };
 
-/** The picture shown for an incident, taken from the earliest of its reports that has one. */
+/** The picture shown for an incident: its own, else the earliest of its reports that has one. */
 export type SemanticSearchImage = {
   __typename?: 'SemanticSearchImage';
   cloudinary_id?: Maybe<Scalars['String']['output']>;
@@ -3032,7 +3091,7 @@ export type SemanticSearchResponse = {
 
 export type SemanticSearchResult = {
   __typename?: 'SemanticSearchResult';
-  /** Null when none of the incident's reports has a picture. */
+  /** Null when neither the incident nor any of its reports has a picture. */
   image?: Maybe<SemanticSearchImage>;
   incident: Incident;
   /** Weighted cosine similarity across the incident overview and best passage. */
@@ -3907,6 +3966,27 @@ export type EditorMergeReportsMutationVariables = Exact<{
 
 export type EditorMergeReportsMutation = { __typename?: 'Mutation', editorMergeReports: { __typename?: 'EditorActionResult', ok: boolean, message?: string | null, operation_id?: string | null, count?: number | null } };
 
+export type EditorGenerativeCoversQueryVariables = Exact<{
+  fresh?: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+export type EditorGenerativeCoversQuery = { __typename?: 'Query', editorGenerativeCovers: { __typename?: 'EditorGenerativeCovers', manifest_url: string, generated_at?: string | null, error?: string | null, covers: Array<{ __typename?: 'EditorGenerativeCover', incident_id: number, title?: string | null, description?: string | null, date?: string | null, report_count: number, cover_url: string, model?: string | null, created_at?: string | null, width?: number | null, height?: number | null, status: string, image_url?: string | null, cloudinary_id?: string | null }> } };
+
+export type EditorUseGenerativeCoverMutationVariables = Exact<{
+  incident_id: Scalars['Int']['input'];
+}>;
+
+
+export type EditorUseGenerativeCoverMutation = { __typename?: 'Mutation', editorUseGenerativeCover: { __typename?: 'EditorActionResult', ok: boolean, message?: string | null, incident_id?: number | null } };
+
+export type EditorRemoveGenerativeCoverMutationVariables = Exact<{
+  incident_id: Scalars['Int']['input'];
+}>;
+
+
+export type EditorRemoveGenerativeCoverMutation = { __typename?: 'Mutation', editorRemoveGenerativeCover: { __typename?: 'EditorActionResult', ok: boolean, message?: string | null, incident_id?: number | null } };
+
 export type UpsertEntityMutationVariables = Exact<{
   filter: EntityFilterType;
   update: EntityInsertType;
@@ -4410,6 +4490,9 @@ export const EditorClearReportFlagDocument = {"kind":"Document","definitions":[{
 export const EditorResolveSimilarityFlagDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"EditorResolveSimilarityFlag"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"incident_id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"other_incident_id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"dissimilar"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"editorResolveSimilarityFlag"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"incident_id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"incident_id"}}},{"kind":"Argument","name":{"kind":"Name","value":"other_incident_id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"other_incident_id"}}},{"kind":"Argument","name":{"kind":"Name","value":"dissimilar"},"value":{"kind":"Variable","name":{"kind":"Name","value":"dissimilar"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"ok"}},{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]}}]} as unknown as DocumentNode<EditorResolveSimilarityFlagMutation, EditorResolveSimilarityFlagMutationVariables>;
 export const EditorReportMergePreviewDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"EditorReportMergePreview"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"report_number"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"other_report_number"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"editorReportMergePreview"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"report_number"},"value":{"kind":"Variable","name":{"kind":"Name","value":"report_number"}}},{"kind":"Argument","name":{"kind":"Name","value":"other_report_number"},"value":{"kind":"Variable","name":{"kind":"Name","value":"other_report_number"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"a"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"report_number"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"text_length"}},{"kind":"Field","name":{"kind":"Name","value":"incident_ids"}},{"kind":"Field","name":{"kind":"Name","value":"classifications"}},{"kind":"Field","name":{"kind":"Name","value":"translations"}},{"kind":"Field","name":{"kind":"Name","value":"fields"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"field"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"b"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"report_number"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"text_length"}},{"kind":"Field","name":{"kind":"Name","value":"incident_ids"}},{"kind":"Field","name":{"kind":"Name","value":"classifications"}},{"kind":"Field","name":{"kind":"Name","value":"translations"}},{"kind":"Field","name":{"kind":"Name","value":"fields"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"field"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"conflicts"}},{"kind":"Field","name":{"kind":"Name","value":"problems"}}]}}]}}]} as unknown as DocumentNode<EditorReportMergePreviewQuery, EditorReportMergePreviewQueryVariables>;
 export const EditorMergeReportsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"EditorMergeReports"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"keep_report_number"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"discard_report_number"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"take_from_discarded"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"editorMergeReports"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"keep_report_number"},"value":{"kind":"Variable","name":{"kind":"Name","value":"keep_report_number"}}},{"kind":"Argument","name":{"kind":"Name","value":"discard_report_number"},"value":{"kind":"Variable","name":{"kind":"Name","value":"discard_report_number"}}},{"kind":"Argument","name":{"kind":"Name","value":"take_from_discarded"},"value":{"kind":"Variable","name":{"kind":"Name","value":"take_from_discarded"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"ok"}},{"kind":"Field","name":{"kind":"Name","value":"message"}},{"kind":"Field","name":{"kind":"Name","value":"operation_id"}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}}]}}]} as unknown as DocumentNode<EditorMergeReportsMutation, EditorMergeReportsMutationVariables>;
+export const EditorGenerativeCoversDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"EditorGenerativeCovers"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"fresh"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"editorGenerativeCovers"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"fresh"},"value":{"kind":"Variable","name":{"kind":"Name","value":"fresh"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"manifest_url"}},{"kind":"Field","name":{"kind":"Name","value":"generated_at"}},{"kind":"Field","name":{"kind":"Name","value":"error"}},{"kind":"Field","name":{"kind":"Name","value":"covers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"incident_id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"date"}},{"kind":"Field","name":{"kind":"Name","value":"report_count"}},{"kind":"Field","name":{"kind":"Name","value":"cover_url"}},{"kind":"Field","name":{"kind":"Name","value":"model"}},{"kind":"Field","name":{"kind":"Name","value":"created_at"}},{"kind":"Field","name":{"kind":"Name","value":"width"}},{"kind":"Field","name":{"kind":"Name","value":"height"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"image_url"}},{"kind":"Field","name":{"kind":"Name","value":"cloudinary_id"}}]}}]}}]}}]} as unknown as DocumentNode<EditorGenerativeCoversQuery, EditorGenerativeCoversQueryVariables>;
+export const EditorUseGenerativeCoverDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"EditorUseGenerativeCover"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"incident_id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"editorUseGenerativeCover"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"incident_id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"incident_id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"ok"}},{"kind":"Field","name":{"kind":"Name","value":"message"}},{"kind":"Field","name":{"kind":"Name","value":"incident_id"}}]}}]}}]} as unknown as DocumentNode<EditorUseGenerativeCoverMutation, EditorUseGenerativeCoverMutationVariables>;
+export const EditorRemoveGenerativeCoverDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"EditorRemoveGenerativeCover"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"incident_id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"editorRemoveGenerativeCover"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"incident_id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"incident_id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"ok"}},{"kind":"Field","name":{"kind":"Name","value":"message"}},{"kind":"Field","name":{"kind":"Name","value":"incident_id"}}]}}]}}]} as unknown as DocumentNode<EditorRemoveGenerativeCoverMutation, EditorRemoveGenerativeCoverMutationVariables>;
 export const UpsertEntityDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpsertEntity"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"EntityFilterType"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"update"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"EntityInsertType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"upsertOneEntity"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}},{"kind":"Argument","name":{"kind":"Name","value":"update"},"value":{"kind":"Variable","name":{"kind":"Name","value":"update"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"entity_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<UpsertEntityMutation, UpsertEntityMutationVariables>;
 export const FindEntitiesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FindEntities"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"entities"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"entity_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<FindEntitiesQuery, FindEntitiesQueryVariables>;
 export const FindEntityDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"FindEntity"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filter"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"EntityFilterType"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"entity"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"entity_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"created_at"}},{"kind":"Field","name":{"kind":"Name","value":"date_modified"}}]}}]}}]} as unknown as DocumentNode<FindEntityQuery, FindEntityQueryVariables>;

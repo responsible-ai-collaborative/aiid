@@ -8,6 +8,7 @@ import {
     EditorChangeType,
     EditorDuplicateCandidatesType,
     EditorFlaggedContentType,
+    EditorGenerativeCoversType,
     EditorIncidentOperationType,
     EditorIncompleteIncidentsType,
     EditorIncompleteReportsType,
@@ -29,6 +30,7 @@ import { findSubmitterQuality, rejectPendingSubmissions, setSubmitterMark } from
 import { getSiteBuildStatus, triggerSiteBuild } from "../editorConsole/siteBuild";
 import { clearReportFlag, findFlaggedContent, resolveSimilarityFlag } from "../editorConsole/flagged";
 import { mergeReports, previewReportMerge } from "../editorConsole/reportMerge";
+import { findGenerativeCovers, removeGenerativeCover, useGenerativeCover } from "../editorConsole/generativeCovers";
 
 /**
  * The editor console (`/apps/editor`): insights and actions across the collections, for
@@ -139,6 +141,12 @@ export const queryFields: GraphQLFieldConfigMap<any, Context> = {
         },
         resolve: (_source, args, context) => previewReportMerge(context, args),
     },
+
+    editorGenerativeCovers: {
+        type: new GraphQLNonNull(EditorGenerativeCoversType),
+        args: { fresh: { type: GraphQLBoolean } },
+        resolve: (_source, args, context) => findGenerativeCovers(context, args),
+    },
 };
 
 export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
@@ -241,6 +249,18 @@ export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
             take_from_discarded: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(GraphQLString))) },
         },
         resolve: (_source, args, context) => mergeReports(context, args),
+    },
+
+    editorUseGenerativeCover: {
+        type: new GraphQLNonNull(EditorActionResultType),
+        args: { incident_id: { type: new GraphQLNonNull(GraphQLInt) } },
+        resolve: (_source, args, context) => useGenerativeCover(context, args),
+    },
+
+    editorRemoveGenerativeCover: {
+        type: new GraphQLNonNull(EditorActionResultType),
+        args: { incident_id: { type: new GraphQLNonNull(GraphQLInt) } },
+        resolve: (_source, args, context) => removeGenerativeCover(context, args),
     },
 };
 

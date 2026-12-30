@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import md5 from 'md5';
 import { AdvancedImage, lazyload } from '@cloudinary/react';
 import { CloudinaryImage } from '@cloudinary/base';
 import { format, quality } from '@cloudinary/base/actions/delivery';
@@ -132,4 +133,26 @@ if (typeof window !== 'undefined') {
   }
 }
 
-export { getCloudinaryPublicID, Image };
+/** A Cloudinary ID worth showing: one made from an empty address is just `reports/`. */
+const isRealPublicID = (publicID) =>
+  typeof publicID === 'string' && publicID.replace(/^reports\//, '').trim() !== '';
+
+/** The Cloudinary ID of a report's image, or '' when it has none. */
+const reportPublicID = (report) => {
+  if (isRealPublicID(report?.cloudinary_id)) return report.cloudinary_id;
+
+  if (report?.image_url) return `legacy/${md5(report.image_url)}`;
+
+  return '';
+};
+
+/**
+ * The Cloudinary ID of an incident's image: its own (SEE: server/incidentImage.ts), else its first
+ * report's, or '' when neither has one.
+ */
+const incidentPublicID = (incident) =>
+  isRealPublicID(incident?.cloudinary_id)
+    ? incident.cloudinary_id
+    : reportPublicID(incident?.reports?.[0]);
+
+export { getCloudinaryPublicID, Image, incidentPublicID, isRealPublicID, reportPublicID };

@@ -17,6 +17,7 @@ import CiteDynamicTemplate from './citeDynamicTemplate';
 import { useTranslation } from 'react-i18next';
 import useResponseReports from 'hooks/useResponseReports';
 import useTaxa from 'hooks/useTaxa';
+import { isRealPublicID } from 'utils/cloudinary';
 
 function CitePage(props) {
   const {
@@ -164,7 +165,10 @@ export const Head = (props) => {
 
   const sortedReports = sortedIncidentReports.filter((report) => isCompleteReport(report));
 
-  const publicID = sortedReports.find((report) => report.cloudinary_id)?.cloudinary_id;
+  // The incident's own image, else its first report with one. SEE: server/incidentImage.ts
+  const publicID = isRealPublicID(incident.cloudinary_id)
+    ? incident.cloudinary_id
+    : sortedReports.find((report) => isRealPublicID(report.cloudinary_id))?.cloudinary_id;
 
   const image = new CloudinaryImage(publicID, {
     cloudName: config.cloudinary.cloudName,
@@ -249,6 +253,8 @@ export const query = graphql`
     }
     incident: mongodbAiidprodIncidents(incident_id: { eq: $incident_id }) {
       incident_id
+      image_url
+      cloudinary_id
       reports {
         report_number
       }

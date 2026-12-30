@@ -44,6 +44,8 @@ const typeDefs = `
         reports: [mongodbAiidprodReports] @link(by: "report_number")
         incident_id: Int
         date_modified: Date
+        image_url: String
+        cloudinary_id: String
         Alleged_deployer_of_AI_system: [String]
         Alleged_developer_of_AI_system: [String]
         Alleged_harmed_or_nearly_harmed_parties: [String]
