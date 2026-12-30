@@ -3,7 +3,7 @@ import { allow } from "graphql-shield";
 import { generateMutationFields, generateQueryFields, getQueryResolver } from "../utils";
 import { Context, DBIncident } from "../interfaces";
 import { isRole } from "../rules";
-import { assertTranslationFilled, createNotificationsOnNewIncident, createNotificationsOnUpdatedIncident, hasRelevantUpdates, linkReportsToIncidents, logIncidentHistory, incidentEmbedding, translationDirtyUpdate } from './common';
+import { assertTranslationFilled, createNotificationsOnNewIncident, createNotificationsOnUpdatedIncident, hasRelevantUpdates, linkReportsToIncidents, logIncidentHistory, incidentEmbedding, translationDirtyUpdate, updateRelatedIncidentsReciprocal } from './common';
 import { IncidentType } from "../types/incidents";
 import { GraphQLDateTime } from "graphql-scalars";
 
@@ -61,12 +61,16 @@ export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
 
                 await logIncidentHistory(result, context);
 
+                await updateRelatedIncidentsReciprocal(context.client, result.incident_id, null, result);
+
                 await createNotificationsOnNewIncident(result, context);
             }
 
             if (operation === 'updateOne') {
 
                 await logIncidentHistory(result, context);
+
+                await updateRelatedIncidentsReciprocal(context.client, result.incident_id, initial, result);
 
                 if (hasRelevantUpdates(initial, result)) {
 

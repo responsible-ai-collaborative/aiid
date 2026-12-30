@@ -45,6 +45,26 @@ test.describe('Incidents', () => {
     await page.locator('.tw-toast:has-text("Incident 3 updated successfully.")').isVisible();
   });
 
+  test('Should keep an entity name that contains a comma as one tag', async ({ page, login }) => {
+
+    // SEE: #4269
+    await init();
+
+    await login();
+
+    await page.goto(url);
+
+    const deployers = page.locator('[data-cy="alleged-deployer-of-ai-system-input"]');
+
+    await deployers.locator('input').first().fill('Meta Platforms, Inc.');
+
+    await page.keyboard.press('Enter');
+
+    await expect(deployers.locator('.rbt-token', { hasText: 'Meta Platforms, Inc.' })).toHaveCount(1);
+
+    await expect(deployers.locator('.rbt-token', { hasText: /^Inc\.$/ })).toHaveCount(0);
+  });
+
   test('Should save a legacy incident without requiring Implicated Systems', async ({ page, login }) => {
 
     // Seeded incident 4 predates the Implicated Systems field: it is blank, as

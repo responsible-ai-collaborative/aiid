@@ -7,6 +7,7 @@ import ImageCarousel from 'components/cite/ImageCarousel';
 import Timeline from '../components/visualizations/Timeline';
 import IncidentStatsCard from '../components/cite/IncidentStatsCard';
 import ReportCard from '../components/reports/ReportCard';
+import useScrollToHash from '../hooks/useScrollToHash';
 import { useUserContext } from 'contexts/UserContext';
 import SimilarIncidents from '../components/cite/SimilarIncidents';
 import Card from '../elements/Card';
@@ -83,6 +84,8 @@ function CiteTemplate({
   const [isSubscribed, setIsSubscribed] = useState(false);
 
   const [reportExpandedStates, setReportExpandedStates] = useState({});
+
+  useScrollToHash(incident.incident_id);
 
   const { data } = useQuery(FIND_USER_SUBSCRIPTIONS, {
     variables: {

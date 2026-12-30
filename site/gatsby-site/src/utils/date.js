@@ -14,13 +14,22 @@ export const validateDate = (date) => {
   return date;
 };
 
+/**
+ * Today's date where it is latest on Earth (UTC+14), as `yyyy-MM-dd`. A report published "today"
+ * in New Zealand or Hong Kong can be dated tomorrow for an editor in the Americas (#3432).
+ */
+export const latestDateOnEarth = (now = new Date()) =>
+  new Date(now.getTime() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
 export const isPastDate = {
   message: '*Date must be in the past',
   test(value) {
     const parsedDate = parse(value, 'yyyy-MM-dd', new Date());
 
-    const today = new Date();
+    if (isNaN(parsedDate)) {
+      return false;
+    }
 
-    return parsedDate <= today;
+    return value <= latestDateOnEarth();
   },
 };

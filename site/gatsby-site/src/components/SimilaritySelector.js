@@ -13,6 +13,10 @@ const SimilaritySelector = ({
 
   const { t } = useTranslation();
 
+  // Clicking Yes or No again doesn't list the incident twice.
+  const withIncident = (list) =>
+    (list || []).includes(incident_id) ? list : (list || []).concat([incident_id]);
+
   /* This useEffect is specific for the IncidentForm since it uses two instances of relatedIncidentsArea which can't communicate with each other
    * When a user selects an incident as similar or dissimilar in one instance, the other instance should remove it from the notSureList
    */
@@ -44,7 +48,7 @@ const SimilaritySelector = ({
             onClick: () => {
               setFieldValue(
                 'editor_dissimilar_incidents',
-                (values.editor_dissimilar_incidents || []).concat([incident_id])
+                withIncident(values.editor_dissimilar_incidents)
               );
               setFieldValue(
                 'editor_similar_incidents',
@@ -80,7 +84,7 @@ const SimilaritySelector = ({
             onClick: () => {
               setFieldValue(
                 'editor_similar_incidents',
-                (values.editor_similar_incidents || []).concat([incident_id])
+                withIncident(values.editor_similar_incidents)
               );
               setFieldValue(
                 'editor_dissimilar_incidents',

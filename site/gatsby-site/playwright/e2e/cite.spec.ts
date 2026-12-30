@@ -634,7 +634,8 @@ test.describe('Cite pages', () => {
             `,
         });
 
-        expect(data.incident_1).toMatchObject({ editor_dissimilar_incidents: [], editor_similar_incidents: [3] });
+        // Incident 1 keeps its link to incident 4. SEE: #4096
+        expect(data.incident_1).toMatchObject({ editor_dissimilar_incidents: [], editor_similar_incidents: [4, 3] });
         expect(data.incident_2).toMatchObject({ editor_dissimilar_incidents: [3], editor_similar_incidents: [] });
         expect(data.incident_3).toMatchObject({ editor_dissimilar_incidents: [2], editor_similar_incidents: [1] });
     });

@@ -220,15 +220,6 @@ export const UPDATE_INCIDENT = gql(`
   }
 `);
 
-export const UPDATE_INCIDENTS = gql(`
-  mutation UpdateIncidents($filter: IncidentFilterType!, $update: IncidentUpdateType!) {
-    updateManyIncidents(filter: $filter, update: $update) {
-      matchedCount
-      modifiedCount
-    }
-  }
-`);
-
 export const INSERT_INCIDENT = gql(`
   mutation InsertIncident($data: IncidentInsertType!) {
     insertOneIncident(data: $data) {

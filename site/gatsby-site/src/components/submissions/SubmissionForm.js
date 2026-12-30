@@ -441,6 +441,8 @@ const SubmissionForm = ({ onChange = null, promoType = null }) => {
                 placeholder={t('Who employed or was responsible for the technology?')}
                 className="mt-3"
                 options={entityNames}
+                // Entity names can contain commas, such as "Meta Platforms, Inc." (#4269).
+                splitChar={null}
                 {...TextInputGroupProps}
               />
 
@@ -452,6 +454,7 @@ const SubmissionForm = ({ onChange = null, promoType = null }) => {
                 placeholder={t('Who created or built the technology involved in the incident?')}
                 className="mt-3"
                 options={entityNames}
+                splitChar={null}
                 {...TextInputGroupProps}
               />
 
@@ -463,6 +466,7 @@ const SubmissionForm = ({ onChange = null, promoType = null }) => {
                 placeholder={t('Who experienced negative impacts?')}
                 className="mt-3"
                 options={entityNames}
+                splitChar={null}
                 {...TextInputGroupProps}
               />
 
@@ -474,6 +478,7 @@ const SubmissionForm = ({ onChange = null, promoType = null }) => {
                 placeholder={t('Which AI systems were involved?')}
                 className="mt-3"
                 options={entityNames}
+                splitChar={null}
                 {...TextInputGroupProps}
               />
               <hr />
