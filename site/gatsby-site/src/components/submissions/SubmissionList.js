@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import isEqual from 'lodash/isEqual';
 import { Trans, useTranslation } from 'react-i18next';
 import { Badge, Button, Checkbox, Label, Select, Spinner } from 'flowbite-react';
 import { useUserContext } from 'contexts/UserContext';
@@ -18,6 +19,7 @@ import Table, {
 } from 'components/ui/Table';
 import { STATUS } from 'utils/submissions';
 import { readStoredJSON, writeStoredJSON } from 'utils/storage';
+import { hasQueueFilters, parseQueueQuery, queueQueryString } from 'utils/submissionQueueQuery';
 import { useMutation } from '@apollo/client';
 import {
   REJECT_SUBMISSION,
@@ -46,6 +48,22 @@ const PAGE_SIZES = [10, 50, 100, 9999];
 
 const DEFAULT_PAGE_SIZE = 10;
 
+// Sorting by status puts submissions waiting for an editor first. Unset means pending review.
+const STATUS_ORDER = [STATUS.pendingReview.name, STATUS.inReview.name, STATUS.rejected.name];
+
+const statusRank = (status) => {
+  const rank = STATUS_ORDER.indexOf(status || STATUS.pendingReview.name);
+
+  return rank === -1 ? STATUS_ORDER.length : rank;
+};
+
+/**
+ * The filters and sort in the address when the page opened (SEE: utils/submissionQueueQuery.js).
+ * A parameter that is present wins over what the browser remembers; filters are never remembered.
+ */
+const queryAtLoad = () =>
+  parseQueueQuery(typeof window === 'undefined' ? '' : window.location.search);
+
 const SubmissionList = ({ data }) => {
   const { t } = useTranslation('submitted');
 
@@ -66,12 +84,43 @@ const SubmissionList = ({ data }) => {
 
   const [restoreSubmission] = useMutation(RESTORE_SUBMISSION);
 
-  const [showRejected, setShowRejected] = useState(() =>
-    readStoredJSON(STORAGE_KEYS.showRejected, false)
+  const [initialQuery] = useState(queryAtLoad);
+
+  // Filtering by the rejected status needs rejected submissions shown.
+  const rejectedFromQuery =
+    initialQuery.showRejected ??
+    (initialQuery.filters.some(
+      (filter) => filter.id === 'status' && filter.value === STATUS.rejected.name
+    )
+      ? true
+      : null);
+
+  /**
+   * A value the page opened with from a link is not remembered as the editor's own choice until
+   * they change it, so following a link doesn't change how their queue opens next time.
+   */
+  const linked = useRef({
+    showRejected: rejectedFromQuery,
+    dateFilter: initialQuery.dateField,
+    sortBy: initialQuery.sortBy,
+  });
+
+  const remember = (name, key, value) => {
+    if (linked.current[name] !== null && isEqual(linked.current[name], value)) return;
+
+    linked.current[name] = null;
+    writeStoredJSON(key, value);
+  };
+
+  const [showRejected, setShowRejected] = useState(
+    () => rejectedFromQuery ?? readStoredJSON(STORAGE_KEYS.showRejected, false)
   );
 
+  // Only from the address: the editor console links to one submitter account's submissions.
+  const [account, setAccount] = useState(initialQuery.account);
+
   useEffect(() => {
-    writeStoredJSON(STORAGE_KEYS.showRejected, showRejected);
+    remember('showRejected', STORAGE_KEYS.showRejected, showRejected);
   }, [showRejected]);
 
   const addToast = useToastContext();
@@ -107,11 +156,13 @@ const SubmissionList = ({ data }) => {
     if (data) {
       setTableData(
         data.submissions.filter(
-          (submission) => showRejected || submission.status !== STATUS.rejected.name
+          (submission) =>
+            (showRejected || submission.status !== STATUS.rejected.name) &&
+            (!account || submission.user?.userId === account)
         )
       );
     }
-  }, [data, showRejected]);
+  }, [data, showRejected, account]);
 
   const defaultColumn = React.useMemo(
     () => ({
@@ -218,15 +269,15 @@ const SubmissionList = ({ data }) => {
     );
   }
 
-  const [dateFilter, setDateFilter] = useState(() =>
-    readStoredJSON(STORAGE_KEYS.dateFilter, 'incident_date')
+  const [dateFilter, setDateFilter] = useState(
+    () => initialQuery.dateField ?? readStoredJSON(STORAGE_KEYS.dateFilter, 'incident_date')
   );
 
   useEffect(() => {
-    writeStoredJSON(STORAGE_KEYS.dateFilter, dateFilter);
+    remember('dateFilter', STORAGE_KEYS.dateFilter, dateFilter);
   }, [dateFilter]);
 
-  const [dateValues, setDateValues] = useState([]);
+  const [dateValues, setDateValues] = useState(() => initialQuery.dateRange || []);
 
   function SelectDatesColumnFilter({ column }) {
     return (
@@ -566,6 +617,7 @@ const SubmissionList = ({ data }) => {
         accessor: 'status',
         width: 200,
         Filter: SelectStatusFilter,
+        sortType: (rowA, rowB) => statusRank(rowA.values.status) - statusRank(rowB.values.status),
         filter: (rows, [field], value) =>
           rows.filter((row) => {
             let rowValue = row.values[field];
@@ -716,8 +768,11 @@ const SubmissionList = ({ data }) => {
 
   const [tableState, setTableState] = useState(() => ({
     pageIndex: 0,
-    filters: [],
-    sortBy: readStoredJSON(STORAGE_KEYS.sortBy, []),
+    filters: [
+      ...initialQuery.filters,
+      ...(initialQuery.dateRange ? [{ id: 'incident_date', value: initialQuery.dateRange }] : []),
+    ],
+    sortBy: initialQuery.sortBy ?? readStoredJSON(STORAGE_KEYS.sortBy, []),
   }));
 
   const [initialPageSize] = useState(() => {
@@ -747,12 +802,44 @@ const SubmissionList = ({ data }) => {
 
   useEffect(() => {
     setTableState({ pageIndex: 0, filters: table.state.filters, sortBy: table.state.sortBy });
-    writeStoredJSON(STORAGE_KEYS.sortBy, table.state.sortBy);
+    remember('sortBy', STORAGE_KEYS.sortBy, table.state.sortBy);
   }, [table.state.filters, table.state.sortBy]);
 
   useEffect(() => {
     writeStoredJSON(STORAGE_KEYS.pageSize, table.state.pageSize);
   }, [table.state.pageSize]);
+
+  // The address follows the filters and sort, so the queue as shown can be linked to.
+  const queueState = {
+    filters: table.state.filters,
+    sortBy: table.state.sortBy,
+    showRejected,
+    account,
+    dateField: dateFilter,
+    dateRange: dateValues.length === 2 ? dateValues : null,
+  };
+
+  const query = queueQueryString(
+    queueState,
+    typeof window === 'undefined' ? '' : window.location.search
+  );
+
+  useEffect(() => {
+    if (query !== window.location.search) {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${window.location.pathname}${query}${window.location.hash}`
+      );
+    }
+  }, [query]);
+
+  const clearFilters = () => {
+    table.setAllFilters([]);
+    setShowRejected(false);
+    setAccount(null);
+    setDateValues([]);
+  };
 
   useEffect(() => {
     table.gotoPage(tableState.pageIndex);
@@ -852,6 +939,27 @@ const SubmissionList = ({ data }) => {
       {performingAction && (
         <div className="absolute inset-0 flex items-center justify-center bg-gray-400 opacity-20">
           <Spinner size="xl" />
+        </div>
+      )}
+      {(hasQueueFilters(query) || account) && (
+        <div className="flex flex-wrap items-center gap-3 mb-4" data-cy="queue-filters">
+          {account && (
+            <span className="text-sm" data-cy="account-filter">
+              {t('Showing the submissions of one submitter account, submitted as: {{names}}', {
+                names:
+                  [
+                    ...new Set(
+                      data.submissions
+                        .filter((submission) => submission.user?.userId === account)
+                        .flatMap((submission) => submission.submitters || [])
+                    ),
+                  ].join(', ') || '–',
+              })}
+            </span>
+          )}
+          <Button color="gray" size="sm" onClick={clearFilters} data-cy="clear-filters">
+            {t('Clear filters')}
+          </Button>
         </div>
       )}
       {/* Actions */}

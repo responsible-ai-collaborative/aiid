@@ -47,8 +47,6 @@ export const EditorIncompleteReportsType = new GraphQLObjectType({
                     report_number: { type: nonNull(GraphQLInt) },
                     title: { type: GraphQLString },
                     url: { type: GraphQLString },
-                    image_url: { type: GraphQLString },
-                    cloudinary_id: { type: GraphQLString },
                     incident_ids: { type: list(GraphQLInt) },
                     gaps: { type: list(GraphQLString) },
                 },
@@ -164,8 +162,13 @@ export const EditorIncidentOperationType = new GraphQLObjectType({
         operation_id: { type: nonNull(GraphQLString) },
         type: { type: nonNull(GraphQLString) },
         status: { type: nonNull(GraphQLString) },
-        incident_id: { type: nonNull(GraphQLInt) },
-        other_incident_id: { type: nonNull(GraphQLInt) },
+        // Set for incident merges and splits.
+        incident_id: { type: GraphQLInt },
+        other_incident_id: { type: GraphQLInt },
+        // Set for report merges: the kept report and the deleted one.
+        report_number: { type: GraphQLInt },
+        other_report_number: { type: GraphQLInt },
+        incident_ids: { type: list(GraphQLInt) },
         report_numbers: { type: list(GraphQLInt) },
         created_by: { type: GraphQLString },
         created_by_name: { type: GraphQLString },
@@ -328,5 +331,66 @@ export const EditorSiteBuildStatusType = new GraphQLObjectType({
                 },
             })),
         },
+    },
+});
+
+export const EditorFlaggedContentType = new GraphQLObjectType({
+    name: 'EditorFlaggedContent',
+    fields: {
+        reports: {
+            type: list(new GraphQLObjectType({
+                name: 'EditorFlaggedReport',
+                fields: {
+                    report_number: { type: nonNull(GraphQLInt) },
+                    title: { type: GraphQLString },
+                    url: { type: GraphQLString },
+                    source_domain: { type: GraphQLString },
+                    date_modified: { type: GraphQLDateTime },
+                    incident_ids: { type: list(GraphQLInt) },
+                },
+            })),
+        },
+        similarity: {
+            type: list(new GraphQLObjectType({
+                name: 'EditorSimilarityFlag',
+                fields: {
+                    incident_id: { type: nonNull(GraphQLInt) },
+                    title: { type: GraphQLString },
+                    other_incident_id: { type: nonNull(GraphQLInt) },
+                    other_title: { type: GraphQLString },
+                },
+            })),
+        },
+    },
+});
+
+const EditorReportMergeSideType = new GraphQLObjectType({
+    name: 'EditorReportMergeSide',
+    fields: {
+        report_number: { type: nonNull(GraphQLInt) },
+        title: { type: GraphQLString },
+        text_length: { type: nonNull(GraphQLInt) },
+        incident_ids: { type: list(GraphQLInt) },
+        classifications: { type: list(GraphQLString) },
+        translations: { type: list(GraphQLString) },
+        fields: {
+            type: list(new GraphQLObjectType({
+                name: 'EditorReportFieldValue',
+                fields: {
+                    field: { type: nonNull(GraphQLString) },
+                    value: { type: GraphQLString },
+                },
+            })),
+        },
+    },
+});
+
+export const EditorReportMergePreviewType = new GraphQLObjectType({
+    name: 'EditorReportMergePreview',
+    fields: {
+        a: { type: EditorReportMergeSideType },
+        b: { type: EditorReportMergeSideType },
+        conflicts: { type: list(GraphQLString) },
+        problems: { type: list(GraphQLString) },
     },
 });

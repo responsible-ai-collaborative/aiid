@@ -61,7 +61,7 @@ const GapFilter = ({ counts, labels, selected, setSelected }) => {
         <Button
           key={gap}
           size="xs"
-          color={selected.includes(gap) ? 'dark' : 'light'}
+          color={selected.includes(gap) ? 'info' : 'gray'}
           onClick={() => toggle(gap)}
           data-cy={`gap-${gap}`}
         >
@@ -75,6 +75,20 @@ const GapFilter = ({ counts, labels, selected, setSelected }) => {
   );
 };
 
+/** Sorting done by the server, before paging, so a column sorts across every page. */
+const useServerSort = (setSkip) => {
+  const [sort, setSort] = useState(null);
+
+  const onSort = (next) => {
+    setSort(next);
+    setSkip(0);
+  };
+
+  const variables = sort ? { sort: sort.key, desc: sort.desc } : {};
+
+  return { sort, onSort, variables };
+};
+
 export const IncompleteIncidents = () => {
   const { t } = useTranslation('editor');
 
@@ -84,8 +98,10 @@ export const IncompleteIncidents = () => {
 
   const [skip, setSkip] = useState(0);
 
+  const { sort, onSort, variables } = useServerSort(setSkip);
+
   const { data, loading, error } = useQuery(EDITOR_INCOMPLETE_INCIDENTS, {
-    variables: { gaps, skip, limit: LIMIT },
+    variables: { gaps, skip, limit: LIMIT, ...variables },
     fetchPolicy: 'cache-and-network',
   });
 
@@ -124,6 +140,8 @@ export const IncompleteIncidents = () => {
             cy="incomplete-incidents"
             rowKey={(row) => row.incident_id}
             rows={result.incidents}
+            sort={sort}
+            onSort={onSort}
             columns={[
               {
                 key: 'incident_id',
@@ -152,33 +170,6 @@ export const IncompleteIncidents = () => {
   );
 };
 
-/** Loads each image in the browser, the only place that can tell whether it shows. */
-const checkImages = (reports) =>
-  Promise.all(
-    reports
-      .filter((report) => report.image_url)
-      .map(
-        (report) =>
-          new Promise((resolve) => {
-            const image = new Image();
-
-            const done = (ok) => resolve([report.report_number, ok]);
-
-            const timer = setTimeout(() => done(false), 15000);
-
-            image.onload = () => {
-              clearTimeout(timer);
-              done(image.naturalWidth > 0);
-            };
-            image.onerror = () => {
-              clearTimeout(timer);
-              done(false);
-            };
-            image.src = report.image_url;
-          })
-      )
-  ).then((results) => Object.fromEntries(results));
-
 export const IncompleteReports = () => {
   const { t } = useTranslation('editor');
 
@@ -188,12 +179,10 @@ export const IncompleteReports = () => {
 
   const [skip, setSkip] = useState(0);
 
-  const [imageResults, setImageResults] = useState({});
-
-  const [checking, setChecking] = useState(false);
+  const { sort, onSort, variables } = useServerSort(setSkip);
 
   const { data, loading, error } = useQuery(EDITOR_INCOMPLETE_REPORTS, {
-    variables: { gaps, skip, limit: LIMIT },
+    variables: { gaps, skip, limit: LIMIT, ...variables },
     fetchPolicy: 'cache-and-network',
   });
 
@@ -204,52 +193,12 @@ export const IncompleteReports = () => {
     setSkip(0);
   };
 
-  const runImageCheck = async () => {
-    setChecking(true);
-
-    const results = await checkImages(result.reports);
-
-    setImageResults((previous) => ({ ...previous, ...results }));
-
-    setChecking(false);
-  };
-
-  const imageStatus = (report) => {
-    if (!report.image_url) return null;
-
-    if (!(report.report_number in imageResults)) return null;
-
-    return imageResults[report.report_number] ? (
-      <Badge color="success" className="w-fit">
-        {t('Image shows')}
-      </Badge>
-    ) : (
-      <Badge color="failure" className="w-fit" data-cy="broken-image">
-        {t('Image broken')}
-      </Badge>
-    );
-  };
-
   return (
     <div data-cy="panel-incomplete-reports">
       <PanelHeader
         title={t('Incomplete reports')}
-        description={t(
-          'Reports missing information, newest first. Broken images can only be found by loading them: use “Check images” to test the reports on this page.'
-        )}
-      >
-        {result && result.reports.length > 0 && (
-          <Button
-            size="sm"
-            color="light"
-            onClick={runImageCheck}
-            disabled={checking}
-            data-cy="check-images"
-          >
-            {checking ? t('Checking...') : t('Check images')}
-          </Button>
-        )}
-      </PanelHeader>
+        description={t('Reports missing information, newest first.')}
+      />
       {result && (
         <GapFilter
           counts={result.counts}
@@ -268,6 +217,8 @@ export const IncompleteReports = () => {
             cy="incomplete-reports"
             rowKey={(row) => row.report_number}
             rows={result.reports}
+            sort={sort}
+            onSort={onSort}
             columns={[
               {
                 key: 'report_number',
@@ -307,12 +258,7 @@ export const IncompleteReports = () => {
               {
                 key: 'gaps',
                 title: t('Missing'),
-                render: (row) => (
-                  <div className="flex flex-wrap gap-1">
-                    <GapBadges gaps={row.gaps} labels={labels} />
-                    {imageStatus(row)}
-                  </div>
-                ),
+                render: (row) => <GapBadges gaps={row.gaps} labels={labels} />,
               },
               {
                 key: 'edit',

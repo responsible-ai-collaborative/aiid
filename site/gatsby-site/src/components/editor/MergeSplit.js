@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
-import { Badge, Button, Checkbox, Label, TextInput, Textarea } from 'flowbite-react';
+import { Badge, Button, Label, TextInput, Textarea } from 'flowbite-react';
 import { useTranslation } from 'react-i18next';
 import {
   EDITOR_INCIDENT_OPERATIONS,
@@ -12,6 +12,8 @@ import {
 } from '../../graphql/editorConsole';
 import {
   DataTable,
+  dateOnly,
+  EditorCheckbox,
   Empty,
   IncidentLink,
   QueryError,
@@ -59,15 +61,22 @@ const Merge = ({ request, onDone }) => {
 
   const [combine, setCombine] = useState(true);
 
-  const [loadPreview, { data, loading, error }] = useLazyQuery(EDITOR_MERGE_PREVIEW, {
-    fetchPolicy: 'network-only',
-  });
+  const [loadPreview, { data, loading, error, variables: previewVariables }] = useLazyQuery(
+    EDITOR_MERGE_PREVIEW,
+    { fetchPolicy: 'network-only' }
+  );
 
   const [merge] = useMutation(EDITOR_MERGE_INCIDENTS);
 
   const { run, running } = useEditorAction();
 
   const preview = data?.editorMergePreview;
+
+  // The preview of the incidents in the boxes is already showing: nothing new to preview.
+  const previewShown =
+    !!preview &&
+    previewVariables?.duplicate_incident_id === toNumber(duplicate) &&
+    previewVariables?.true_incident_id === toNumber(target);
 
   const showPreview = (d, k) => {
     if (d !== null && k !== null)
@@ -146,7 +155,7 @@ const Merge = ({ request, onDone }) => {
             onChange={(e) => setDuplicate(e.target.value)}
           />
         </div>
-        <Button size="xs" color="light" type="button" onClick={swap} title={t('Swap')}>
+        <Button size="xs" color="gray" type="button" onClick={swap} title={t('Swap')}>
           ⇄
         </Button>
         <div>
@@ -163,8 +172,9 @@ const Merge = ({ request, onDone }) => {
         <Button
           size="sm"
           type="submit"
-          color="light"
-          disabled={loading}
+          color="gray"
+          disabled={loading || previewShown}
+          title={previewShown ? t('This preview is showing') : undefined}
           data-cy="merge-preview-button"
         >
           {t('Preview')}
@@ -222,7 +232,7 @@ const Merge = ({ request, onDone }) => {
               </ul>
               {preview.entities_to_add.length > 0 && (
                 <div className="flex items-center gap-2 mb-3">
-                  <Checkbox
+                  <EditorCheckbox
                     id="merge-combine"
                     checked={combine}
                     onChange={(e) => setCombine(e.target.checked)}
@@ -331,7 +341,7 @@ const Split = ({ onDone }) => {
             onChange={(e) => setIncidentId(e.target.value)}
           />
         </div>
-        <Button size="sm" type="submit" color="light" disabled={loading} data-cy="split-load">
+        <Button size="sm" type="submit" color="gray" disabled={loading} data-cy="split-load">
           {t('Show reports')}
         </Button>
       </form>
@@ -342,19 +352,27 @@ const Split = ({ onDone }) => {
           <p className="text-sm m-0 mb-2">
             <IncidentLink id={incident.incident_id} /> {incident.title}
           </p>
-          <ul className="list-none p-0 m-0 mb-3">
+          <ul className="list-none p-0 m-0 mb-3 divide-y">
             {incident.reports.map((report) => (
-              <li key={report.report_number} className="flex items-center gap-2 py-1 text-sm">
-                <Checkbox
+              <li key={report.report_number} className="flex items-start gap-3 py-2 text-sm">
+                <EditorCheckbox
                   id={`split-report-${report.report_number}`}
                   data-cy="split-report"
+                  className="mt-0.5"
                   checked={selected.includes(report.report_number)}
                   onChange={() => toggle(report.report_number)}
                 />
-                <Label htmlFor={`split-report-${report.report_number}`} className="font-normal">
-                  <ReportLink id={report.report_number} /> {report.title}{' '}
-                  <span className="text-gray-600">
-                    {report.source_domain} · {report.date_published}
+                <Label
+                  htmlFor={`split-report-${report.report_number}`}
+                  className="font-normal flex-1 min-w-0 cursor-pointer"
+                >
+                  <span className="block">
+                    <ReportLink id={report.report_number} /> {report.title || t('Untitled')}
+                  </span>
+                  <span className="block text-xs text-gray-600">
+                    {[report.source_domain, dateOnly(report.date_published)]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                 </Label>
               </li>
@@ -431,7 +449,12 @@ const Operations = ({ data, loading, error, refetch }) => {
 
   const doUndo = async (operation) => {
     const message =
-      operation.type === 'merge'
+      operation.type === 'report_merge'
+        ? t(
+            'Undo the merge of report {{other}} into report {{id}}? Report {{other}} will be restored.',
+            { other: operation.other_report_number, id: operation.report_number }
+          )
+        : operation.type === 'merge'
         ? t('Undo the merge of incident {{other}} into incident {{id}}?', {
             other: operation.other_incident_id,
             id: operation.incident_id,
@@ -459,7 +482,9 @@ const Operations = ({ data, loading, error, refetch }) => {
     <section data-cy="operations-section">
       <h3 className="text-lg font-semibold">{t('Recent merges and splits')}</h3>
       <p className="text-sm text-gray-600">
-        {t('A merge or split can be undone until one of its incidents is changed again.')}
+        {t(
+          'A merge or split can be undone until one of its incidents or reports is changed again.'
+        )}
       </p>
       <QueryError error={error} />
       {operations && operations.length === 0 && <Empty>{t('None yet.')}</Empty>}
@@ -472,8 +497,14 @@ const Operations = ({ data, loading, error, refetch }) => {
             {
               key: 'type',
               title: t('Change'),
+              sortValue: (row) => row.type,
               render: (row) =>
-                row.type === 'merge' ? (
+                row.type === 'report_merge' ? (
+                  <span>
+                    {t('Merged report')} #{row.other_report_number} →{' '}
+                    <ReportLink id={row.report_number} />
+                  </span>
+                ) : row.type === 'merge' ? (
                   <span>
                     {t('Merged')} <IncidentLink id={row.other_incident_id} /> →{' '}
                     <IncidentLink id={row.incident_id} />
@@ -488,7 +519,21 @@ const Operations = ({ data, loading, error, refetch }) => {
             {
               key: 'report_numbers',
               title: t('Reports'),
-              render: (row) => row.report_numbers.join(', '),
+              sortValue: (row) =>
+                row.type === 'report_merge' ? row.incident_ids : row.report_numbers,
+              render: (row) =>
+                row.type === 'report_merge' ? (
+                  <span>
+                    {t('In incidents')}{' '}
+                    {row.incident_ids.map((id) => (
+                      <span key={id} className="mr-1">
+                        <IncidentLink id={id} />
+                      </span>
+                    ))}
+                  </span>
+                ) : (
+                  row.report_numbers.join(', ')
+                ),
             },
             { key: 'created_by_name', title: t('By') },
             {
@@ -508,7 +553,7 @@ const Operations = ({ data, loading, error, refetch }) => {
                 ) : (
                   <Button
                     size="xs"
-                    color="light"
+                    color="gray"
                     disabled={!!running || loading}
                     onClick={() => doUndo(row)}
                     data-cy="undo-operation"

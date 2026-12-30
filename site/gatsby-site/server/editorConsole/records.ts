@@ -36,6 +36,73 @@ const page = <T>(items: T[], skip?: number | null, limit?: number | null) => {
 const tally = <G extends string>(gapLists: G[][], gaps: readonly G[]) =>
     gaps.map((gap) => ({ gap, count: gapLists.filter((list) => list.includes(gap)).length }));
 
+type SortArgs = { sort?: string | null, desc?: boolean | null };
+
+const isBlankValue = (value: unknown) => value === null || value === undefined || value === '';
+
+const compareValues = (a: unknown, b: unknown) =>
+    typeof a === 'number' && typeof b === 'number'
+        ? a - b
+        : String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+
+/**
+ * Sorts before paging, so a sorted column is sorted across every page. Blank values go last in
+ * either direction, and ties keep the default order (the newest record first). Without a sort the
+ * default order is used.
+ */
+const sortRows = <T>(rows: T[], args: SortArgs, keys: Record<string, (row: T) => unknown>, fallback: string) => {
+
+    const sort = args.sort || fallback;
+
+    if (!keys[sort]) {
+
+        throw new Error(`Unknown sort: ${sort}`);
+    }
+
+    const direction = (args.sort ? Boolean(args.desc) : true) ? -1 : 1;
+
+    const value = keys[sort];
+
+    const tie = keys[fallback];
+
+    return [...rows].sort((x, y) => {
+
+        const a = value(x);
+
+        const b = value(y);
+
+        if (isBlankValue(a) || isBlankValue(b)) {
+
+            if (!isBlankValue(a)) return -1;
+
+            if (!isBlankValue(b)) return 1;
+        }
+        else {
+
+            const primary = compareValues(a, b) * direction;
+
+            if (primary) return primary;
+        }
+
+        return compareValues(tie(y), tie(x));
+    });
+}
+
+const INCIDENT_SORTS = {
+    incident_id: (row: { incident_id: number }) => row.incident_id,
+    title: (row: { title?: string | null }) => row.title,
+    date: (row: { date?: string | null }) => row.date,
+    report_count: (row: { report_count: number }) => row.report_count,
+    gaps: (row: { gaps: string[] }) => row.gaps.length,
+};
+
+const REPORT_SORTS = {
+    report_number: (row: { report_number: number }) => row.report_number,
+    title: (row: { title?: string | null }) => row.title,
+    incident_ids: (row: { incident_ids: number[] }) => row.incident_ids[0],
+    gaps: (row: { gaps: string[] }) => row.gaps.length,
+};
+
 const assertGaps = (requested: string[], allowed: readonly string[]) => {
 
     const unknown = requested.filter((gap) => !allowed.includes(gap));
@@ -46,7 +113,7 @@ const assertGaps = (requested: string[], allowed: readonly string[]) => {
     }
 }
 
-export const findIncompleteIncidents = async (client: MongoClient, args: { gaps?: string[] | null, skip?: number | null, limit?: number | null }) => {
+export const findIncompleteIncidents = async (client: MongoClient, args: { gaps?: string[] | null, skip?: number | null, limit?: number | null } & SortArgs) => {
 
     const gaps = args.gaps ?? [];
 
@@ -116,14 +183,17 @@ export const findIncompleteIncidents = async (client: MongoClient, args: { gaps?
 
     const counts = tally(rows.map((row) => row.gaps), INCIDENT_GAPS);
 
-    const matching = rows
-        .filter((row) => row.gaps.length > 0 && gaps.every((gap) => row.gaps.includes(gap as typeof INCIDENT_GAPS[number])))
-        .sort((a, b) => b.incident_id - a.incident_id);
+    const matching = sortRows(
+        rows.filter((row) => row.gaps.length > 0 && gaps.every((gap) => row.gaps.includes(gap as typeof INCIDENT_GAPS[number]))),
+        args,
+        INCIDENT_SORTS,
+        'incident_id'
+    );
 
     return { total: matching.length, counts, incidents: page(matching, args.skip, args.limit) };
 }
 
-export const findIncompleteReports = async (client: MongoClient, args: { gaps?: string[] | null, skip?: number | null, limit?: number | null }) => {
+export const findIncompleteReports = async (client: MongoClient, args: { gaps?: string[] | null, skip?: number | null, limit?: number | null } & SortArgs) => {
 
     const gaps = args.gaps ?? [];
 
@@ -148,8 +218,6 @@ export const findIncompleteReports = async (client: MongoClient, args: { gaps?: 
                     report_number: 1,
                     title: 1,
                     url: 1,
-                    image_url: 1,
-                    cloudinary_id: 1,
                     has_image: nonBlankString('$image_url'),
                     has_text: { $or: [nonBlankString('$text'), nonBlankString('$plain_text')] },
                     has_date_published: { $in: [{ $type: '$date_published' }, ['string', 'date']] },
@@ -185,8 +253,6 @@ export const findIncompleteReports = async (client: MongoClient, args: { gaps?: 
             report_number: report.report_number as number,
             title: report.title as string,
             url: report.url as string,
-            image_url: (report.image_url as string) || null,
-            cloudinary_id: (report.cloudinary_id as string) || null,
             incident_ids: incidentsByReport.get(report.report_number) || [],
             gaps: found,
         };
@@ -194,9 +260,12 @@ export const findIncompleteReports = async (client: MongoClient, args: { gaps?: 
 
     const counts = tally(rows.map((row) => row.gaps), REPORT_GAPS);
 
-    const matching = rows
-        .filter((row) => row.gaps.length > 0 && gaps.every((gap) => row.gaps.includes(gap as typeof REPORT_GAPS[number])))
-        .sort((a, b) => b.report_number - a.report_number);
+    const matching = sortRows(
+        rows.filter((row) => row.gaps.length > 0 && gaps.every((gap) => row.gaps.includes(gap as typeof REPORT_GAPS[number]))),
+        args,
+        REPORT_SORTS,
+        'report_number'
+    );
 
     return { total: matching.length, counts, reports: page(matching, args.skip, args.limit) };
 }

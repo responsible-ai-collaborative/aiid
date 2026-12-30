@@ -1,8 +1,10 @@
 import { ObjectId } from "mongodb";
 import _ from "lodash";
 import { Context, DBIncident } from "../interfaces";
-import { createNotificationsOnNewIncident, createNotificationsOnUpdatedIncident, hasRelevantUpdates, incidentEmbedding, logIncidentHistory } from "../fields/common";
+import { createNotificationsOnNewIncident, createNotificationsOnUpdatedIncident, hasRelevantUpdates, logIncidentHistory } from "../fields/common";
 import { db, ENTITY_FIELDS, getUserNames, isBlank } from "./common";
+import { reportMergeUndoBlocker, undoReportMerge } from "./reportMerge";
+import { embeddingFor, saveIncident } from "./incidentSave";
 
 /**
  * Merging and splitting incidents, each recorded in `history.incident_operations` so it can be
@@ -17,6 +19,8 @@ import { db, ENTITY_FIELDS, getUserNames, isBlank } from "./common";
  *
  * A split moves some of an incident's reports to a new incident. The reports stay in any other
  * incidents they belong to.
+ *
+ * Report merges are recorded and undone here too. SEE: server/editorConsole/reportMerge.ts
  */
 
 type EntityLists = Record<string, string[]>;
@@ -27,35 +31,6 @@ const entityLists = (incident: Record<string, any>): EntityLists =>
 const sameNumbers = (a: number[] = [], b: number[] = []) => _.isEqual([...a].sort((x, y) => x - y), [...b].sort((x, y) => x - y));
 
 const sameEntities = (a: EntityLists, b: EntityLists) => ENTITY_FIELDS.every((field) => _.isEqual([...(a[field] || [])].sort(), [...(b[field] || [])].sort()));
-
-const embeddingFor = async (context: Context, report_numbers: number[]) => {
-
-    const reports = await db(context.client).reports.find({ report_number: { $in: report_numbers } }).toArray();
-
-    return incidentEmbedding(reports);
-}
-
-/** Saves an incident's new state with a fresh embedding and history entry. */
-const saveIncident = async (context: Context, incident_id: number, $set: Record<string, unknown>) => {
-
-    const incidents = db(context.client).incidents;
-
-    const embedding = $set.reports ? await embeddingFor(context, $set.reports as number[]) : undefined;
-
-    const update: Record<string, unknown> = { $set: { ...$set, date_modified: new Date() } };
-
-    if (embedding) (update.$set as Record<string, unknown>).embedding = embedding;
-
-    if (embedding === null) update.$unset = { embedding: '' };
-
-    await incidents.updateOne({ incident_id }, update);
-
-    const updated = (await incidents.findOne({ incident_id }))!;
-
-    await logIncidentHistory(updated, context);
-
-    return updated;
-}
 
 export const previewMerge = async (context: Context, args: { duplicate_incident_id: number, true_incident_id: number }) => {
 
@@ -297,6 +272,8 @@ const undoBlocker = async (context: Context, operation: Record<string, any>) => 
 
     if (operation.status !== 'done') return operation.status === 'undone' ? 'already_undone' : 'incomplete';
 
+    if (operation.type === 'report_merge') return reportMergeUndoBlocker(context, operation);
+
     const collections = db(context.client);
 
     if (operation.type === 'merge') {
@@ -336,8 +313,11 @@ export const listIncidentOperations = async (context: Context, args: { limit?: n
             operation_id: operation._id.toHexString(),
             type: operation.type,
             status: operation.status,
-            incident_id: operation.incident_id,
-            other_incident_id: operation.other_incident_id,
+            incident_id: operation.incident_id ?? null,
+            other_incident_id: operation.other_incident_id ?? null,
+            report_number: operation.report_number ?? null,
+            other_report_number: operation.other_report_number ?? null,
+            incident_ids: operation.incident_ids || [],
             report_numbers: operation.report_numbers || [],
             created_by: operation.created_by,
             created_by_name: names.get(operation.created_by)?.name ?? null,
@@ -364,7 +344,11 @@ export const undoIncidentOperation = async (context: Context, args: { operation_
 
     if (blocker) throw new Error(`Cannot undo: ${blocker}`);
 
-    if (operation.type === 'merge') {
+    if (operation.type === 'report_merge') {
+
+        await undoReportMerge(context, operation);
+    }
+    else if (operation.type === 'merge') {
 
         await saveIncident(context, operation.incident_id, {
             reports: operation.before.reports,
@@ -406,5 +390,5 @@ export const undoIncidentOperation = async (context: Context, args: { operation_
 
     await collections.incidentOperations.updateOne({ _id }, { $set: { status: 'undone', undone_at: new Date(), undone_by: context.user?.id ?? null } });
 
-    return { ok: true, message: null, operation_id: args.operation_id, incident_id: operation.incident_id };
+    return { ok: true, message: null, operation_id: args.operation_id, incident_id: operation.incident_id ?? null };
 }

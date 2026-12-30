@@ -12,6 +12,7 @@ import MergeSplit from 'components/editor/MergeSplit';
 import { EditorActivity, MostEditedRecords } from 'components/editor/Activity';
 import SubmitterQuality from 'components/editor/SubmitterQuality';
 import WhatsLive from 'components/editor/WhatsLive';
+import FlaggedContent from 'components/editor/FlaggedContent';
 
 /**
  * The editor console: insights and actions across the database, for incident editors.
@@ -22,6 +23,7 @@ import WhatsLive from 'components/editor/WhatsLive';
 const PANELS = [
   'incomplete-incidents',
   'incomplete-reports',
+  'flagged',
   'integrity',
   'duplicates',
   'merge-split',
@@ -66,6 +68,7 @@ const EditorConsolePage = ({ location }) => {
   const labels = {
     'incomplete-incidents': t('Incomplete incidents'),
     'incomplete-reports': t('Incomplete reports'),
+    flagged: t('Flagged content'),
     integrity: t('Data integrity'),
     duplicates: t('Possible duplicates'),
     'merge-split': t('Merge or split'),
@@ -105,10 +108,10 @@ const EditorConsolePage = ({ location }) => {
             onClick={() => open(id)}
             data-cy={`editor-tab-${id}`}
             aria-current={panel === id ? 'page' : undefined}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium ${
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium border ${
               panel === id
-                ? 'bg-gray-900 text-white'
-                : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
+                ? 'bg-blue-700 border-blue-700 text-white'
+                : 'bg-white border-gray-200 text-gray-900 hover:bg-gray-100 hover:text-blue-700'
             }`}
           >
             {labels[id]}
@@ -117,6 +120,7 @@ const EditorConsolePage = ({ location }) => {
       </nav>
       {panel === 'incomplete-incidents' && <IncompleteIncidents />}
       {panel === 'incomplete-reports' && <IncompleteReports />}
+      {panel === 'flagged' && <FlaggedContent />}
       {panel === 'integrity' && <IntegrityChecks />}
       {panel === 'duplicates' && <DuplicateCandidates onMerge={onMerge} />}
       {panel === 'merge-split' && <MergeSplit mergeRequest={mergeRequest} />}

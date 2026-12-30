@@ -7,6 +7,7 @@ import {
     EditorActivityType,
     EditorChangeType,
     EditorDuplicateCandidatesType,
+    EditorFlaggedContentType,
     EditorIncidentOperationType,
     EditorIncompleteIncidentsType,
     EditorIncompleteReportsType,
@@ -14,6 +15,7 @@ import {
     EditorMergePreviewType,
     EditorMostEditedRecordType,
     EditorRepairResultType,
+    EditorReportMergePreviewType,
     EditorSiteBuildStatusType,
     EditorSiteChangesType,
     EditorSubmitterStatsType,
@@ -25,6 +27,8 @@ import { listIncidentOperations, mergeIncidents, previewMerge, splitIncident, un
 import { findEditorActivity, findEditorChanges, findMostEditedRecords, findSiteChanges } from "../editorConsole/activity";
 import { findSubmitterQuality, rejectPendingSubmissions, setSubmitterMark } from "../editorConsole/submitters";
 import { getSiteBuildStatus, triggerSiteBuild } from "../editorConsole/siteBuild";
+import { clearReportFlag, findFlaggedContent, resolveSimilarityFlag } from "../editorConsole/flagged";
+import { mergeReports, previewReportMerge } from "../editorConsole/reportMerge";
 
 /**
  * The editor console (`/apps/editor`): insights and actions across the collections, for
@@ -42,17 +46,22 @@ const paging = {
     limit: { type: GraphQLInt },
 };
 
+const sorting = {
+    sort: { type: GraphQLString },
+    desc: { type: GraphQLBoolean },
+};
+
 export const queryFields: GraphQLFieldConfigMap<any, Context> = {
 
     editorIncompleteIncidents: {
         type: new GraphQLNonNull(EditorIncompleteIncidentsType),
-        args: { gaps: { type: new GraphQLList(new GraphQLNonNull(GraphQLString)) }, ...paging },
+        args: { gaps: { type: new GraphQLList(new GraphQLNonNull(GraphQLString)) }, ...paging, ...sorting },
         resolve: (_source, args, context) => findIncompleteIncidents(context.client, args),
     },
 
     editorIncompleteReports: {
         type: new GraphQLNonNull(EditorIncompleteReportsType),
-        args: { gaps: { type: new GraphQLList(new GraphQLNonNull(GraphQLString)) }, ...paging },
+        args: { gaps: { type: new GraphQLList(new GraphQLNonNull(GraphQLString)) }, ...paging, ...sorting },
         resolve: (_source, args, context) => findIncompleteReports(context.client, args),
     },
 
@@ -115,6 +124,20 @@ export const queryFields: GraphQLFieldConfigMap<any, Context> = {
     editorSiteBuildStatus: {
         type: new GraphQLNonNull(EditorSiteBuildStatusType),
         resolve: () => getSiteBuildStatus(),
+    },
+
+    editorFlaggedContent: {
+        type: new GraphQLNonNull(EditorFlaggedContentType),
+        resolve: (_source, _args, context) => findFlaggedContent(context),
+    },
+
+    editorReportMergePreview: {
+        type: new GraphQLNonNull(EditorReportMergePreviewType),
+        args: {
+            report_number: { type: new GraphQLNonNull(GraphQLInt) },
+            other_report_number: { type: new GraphQLNonNull(GraphQLInt) },
+        },
+        resolve: (_source, args, context) => previewReportMerge(context, args),
     },
 };
 
@@ -192,6 +215,32 @@ export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
         type: new GraphQLNonNull(EditorActionResultType),
         args: { environment: { type: new GraphQLNonNull(GraphQLString) } },
         resolve: (_source, args) => triggerSiteBuild(args),
+    },
+
+    editorClearReportFlag: {
+        type: new GraphQLNonNull(EditorActionResultType),
+        args: { report_number: { type: new GraphQLNonNull(GraphQLInt) } },
+        resolve: (_source, args, context) => clearReportFlag(context, args),
+    },
+
+    editorResolveSimilarityFlag: {
+        type: new GraphQLNonNull(EditorActionResultType),
+        args: {
+            incident_id: { type: new GraphQLNonNull(GraphQLInt) },
+            other_incident_id: { type: new GraphQLNonNull(GraphQLInt) },
+            dissimilar: { type: new GraphQLNonNull(GraphQLBoolean) },
+        },
+        resolve: (_source, args, context) => resolveSimilarityFlag(context, args),
+    },
+
+    editorMergeReports: {
+        type: new GraphQLNonNull(EditorActionResultType),
+        args: {
+            keep_report_number: { type: new GraphQLNonNull(GraphQLInt) },
+            discard_report_number: { type: new GraphQLNonNull(GraphQLInt) },
+            take_from_discarded: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(GraphQLString))) },
+        },
+        resolve: (_source, args, context) => mergeReports(context, args),
     },
 };
 
