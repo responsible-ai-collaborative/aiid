@@ -52,6 +52,39 @@ To get started, fork the repository to your GitHub account.
 - Name it, then click **Generate token**.
 - Copy the generated token. This should be added to the GitHub environment secrets as `NETLIFY_AUTH_TOKEN`.
 
+### 7. Environment variables for the API functions
+
+The site's API (`/api/graphql`, `/api/auth` and the other functions in `netlify/functions`) reads its settings from the site's environment variables in Netlify (**Site configuration** > **Environment variables**, scope Functions), not from GitHub. The deploy workflow builds the functions and uploads them with `netlify deploy --no-build`, so the secrets in the GitHub environment are only used for the build. The workflow sets three non-secret values in Netlify itself, and only for staging and preview deploys: `NEXTAUTH_URL`, `SITE_URL` and `GATSBY_AVAILABLE_LANGUAGES`. Set everything else by hand, for each deploy context (production and the `staging` branch).
+
+Required. The functions fail to start without these (they are checked in `server/config.ts`):
+
+```
+API_MONGODB_CONNECTION_STRING
+MONGODB_TRANSLATIONS_CONNECTION_STRING
+NEXTAUTH_SECRET
+NEXTAUTH_URL
+SITE_URL
+MAILERSEND_API_KEY
+NOTIFICATIONS_SENDER
+NOTIFICATIONS_SENDER_NAME
+GATSBY_PRISMIC_REPO_NAME
+PRISMIC_ACCESS_TOKEN
+GOOGLE_TRANSLATE_API_KEY
+```
+
+Optional:
+
+| Variable | Read by | Effect |
+| --- | --- | --- |
+| `API_REQUIRE_LOGIN` | `graphql` | `false` turns off the API's login requirement. See [API_ACCESS.md](API_ACCESS.md). |
+| `API_VALIDATE_ORIGIN`, `API_VALIDATE_USER_AGENT` | `graphql` | `true` turns on the older origin and user-agent checks. |
+| `PRISMIC_SECRET`, `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_TOKEN` | `prismicWebhook` | Rebuilds the site when Prismic content is published. See [PRISMIC.md](PRISMIC.md#prismic-github-action-webhook). |
+| `EMBEDDING_API_KEY`, `EMBEDDING_API_BASE_URL`, `EMBEDDING_MODEL`, `EMBEDDING_DOCUMENT_INPUT_TYPE`, `EMBEDDING_QUERY_INPUT_TYPE`, `EMBEDDING_MIN_SCORE` | `graphql` | Semantic search. Without `EMBEDDING_API_KEY`, every search returns `UNAVAILABLE`. The model and input types must match the ones the Embed Incidents workflow used. See [Incident Embeddings](../gatsby-site/src/utils/embeddings/README.md#semantic-search-on-the-site). |
+
+Some values are needed in both Netlify and the GitHub environment, and must be kept the same in both: the MongoDB connection strings, `MAILERSEND_API_KEY` and `GOOGLE_TRANSLATE_API_KEY` (used by the notification and translation workflows), `GATSBY_PRISMIC_REPO_NAME` and `PRISMIC_ACCESS_TOKEN` (used by the build), and the `EMBEDDING_*` values (used by the Embed Incidents workflow).
+
+Netlify gives changed values to the functions at the next deploy.
+
 ## Prismic
 
 This project uses Prismic to dynamically fetch page content.
@@ -154,9 +187,9 @@ API_MONGODB_CONNECTION_STRING
 
 [Mailersend](https://www.mailersend.com) is used to send emails.
 
-Create a new account to obtain the API key. This should be added to the GitHub secrets as `MAILERSEND_API_KEY`.
+Create a new account to obtain the API key. Add it as `MAILERSEND_API_KEY` to Netlify's environment variables (for the API functions) and to the GitHub secrets (for the notification workflows).
 
-Additionally, set the following environment variables:
+Additionally, set the following environment variables in both places:
 
 ```
 NOTIFICATIONS_SENDER= # The email address from which the emails will be sent
@@ -165,7 +198,7 @@ NOTIFICATIONS_SENDER_NAME= # The name of the sender
 
 ## Google Translate
 
-The system uses Google Translate to translate the content of the site. To enable this feature, you need to create a Google Translate API key.
+The system uses Google Translate to translate the content of the site. To enable this feature, you need to create a Google Translate API key. Add it to Netlify's environment variables (for the API functions) and to the GitHub secrets (for the translation workflow).
 
 ```
 GOOGLE_TRANSLATE_API_KEY=XXXXXXXXXXXX
@@ -211,6 +244,10 @@ Variables
 ```
 CLOUDFLARE_R2_ACCOUNT_ID
 CLOUDFLARE_R2_BUCKET_NAME
+EMBEDDING_API_BASE_URL
+EMBEDDING_DOCUMENT_INPUT_TYPE
+EMBEDDING_MODEL
+EMBEDDING_QUERY_INPUT_TYPE
 GATSBY_ALGOLIA_APP_ID
 GATSBY_ALGOLIA_SEARCH_KEY
 GATSBY_AVAILABLE_LANGUAGES
@@ -242,6 +279,7 @@ CLOUDFLARE_R2_SECRET_ACCESS_KEY
 CLOUDFLARE_R2_WRITE_ACCESS_KEY_ID
 CLOUDFLARE_R2_WRITE_SECRET_ACCESS_KEY
 CYPRESS_RECORD_KEY
+EMBEDDING_API_KEY
 GOOGLE_TRANSLATE_API_KEY
 MAILERSEND_API_KEY
 MONGODB_CONNECTION_STRING
@@ -259,5 +297,7 @@ anonymous requests, so the workflow authenticates with the API token of an accou
 create an account for the tests (no role is needed for reads), copy the token shown on its
 account page, and store it as this secret in the matching environment. See
 [API_ACCESS.md](API_ACCESS.md#api-tokens-4070).
+
+The `EMBEDDING_*` values are read by the Embed Incidents workflow (`embed-incidents.yml`). Apart from `EMBEDDING_API_KEY`, which must be a secret, each can be a variable or a secret. Semantic search on the site needs the same values in Netlify. See [Environment variables for the API functions](#7-environment-variables-for-the-api-functions).
 
 GitHub should detect the workflows in the `.github/workflows` directory. Once you have set up the environment variables and secrets, you can push your changes to the repository. The workflows should then be triggered, and the site will be deployed to Netlify.
