@@ -439,7 +439,7 @@ function CiteTemplate({
             <Row className="mt-6">
               <Col>
                 <Card className="mx-auto max-w-3xl">
-                  <ImageCarousel nodes={sortedReports} />
+                  <ImageCarousel nodes={sortedReports} fallbackPublicID={incident.cloudinary_id} />
                 </Card>
               </Col>
             </Row>

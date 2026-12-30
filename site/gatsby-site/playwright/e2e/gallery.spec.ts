@@ -10,6 +10,7 @@ const incidentsWithImagesQuery = gql`
     incidents(sort: { incident_id: ASC }) {
       incident_id
       title
+      cloudinary_id
       reports {
         cloudinary_id
         image_url
@@ -18,8 +19,11 @@ const incidentsWithImagesQuery = gql`
   }
 `;
 
+// The incident's own image, else its first report's. SEE: incidentPublicID in src/utils/cloudinary.js
+const realId = (id: string | null | undefined) => !!id && id.replace(/^reports\//, '').trim() !== '';
+
 const hasImage = (incident: any) =>
-  incident?.reports?.[0]?.cloudinary_id || incident?.reports?.[0]?.image_url;
+  realId(incident?.cloudinary_id) || realId(incident?.reports?.[0]?.cloudinary_id) || incident?.reports?.[0]?.image_url;
 
 test.describe('Incidents Gallery', () => {
   test('Successfully loads', async ({ page }) => {

@@ -5,6 +5,7 @@ import { Collection, MongoClient } from "mongodb";
 import { SendBulkEmailParams, sendBulkEmails } from "../../server/emails";
 import { markNotificationsAsProcessed, markNotificationsAsNotProcessed } from '../utils/notificationUtils';
 import { isNotifiableIssueReport } from "../../server/fields/common";
+import { isRealImage } from "../../server/incidentImage";
 
 const buildEntityList = (allEntities: DBEntity[], entityIds: string[] = []) => {
     const entityNames = entityIds.map((entityId: string) => {
@@ -220,6 +221,8 @@ export const processNotifications = async () => {
 
     const firstReportByNumber = new Map<number, DBReport>(firstReports.map(r => [r.report_number!, r]));
     const imageForIncident = (incident: DBIncident): string | undefined => {
+        // The incident's own image first. SEE: server/incidentImage.ts
+        if (isRealImage(incident.image_url)) return incident.image_url!;
         const firstReportNumber = incident.reports?.[0];
         if (typeof firstReportNumber !== 'number') return undefined;
         return (firstReportByNumber.get(firstReportNumber) ?? reportByNumber.get(firstReportNumber))?.image_url ?? undefined;

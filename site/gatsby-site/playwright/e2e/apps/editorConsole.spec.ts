@@ -12,7 +12,7 @@ test.describe('Editor console', () => {
 
     // The console's own collections aren't part of the default seed, so each test starts them empty.
     const reset = () => init({
-        history: { incident_operations: [] },
+        history: { incident_operations: [], audit_log: [] },
         customData: { submitter_marks: [], duplicate_dismissals: [], notifications: [] },
     }, { drop: true });
 
@@ -42,17 +42,26 @@ test.describe('Editor console', () => {
 
         await page.goto(url);
 
-        await expect(page.locator('[data-cy="incomplete-incidents-row"]').first()).toBeVisible();
+        // The review inbox opens first
+        await expect(page.locator('[data-cy="panel-inbox"]')).toBeVisible();
+
+        await expect(page.locator('[data-cy="editor-loading"]')).toHaveCount(0, { timeout: 30000 });
+
+        await expect(page.locator('[data-cy="editor-error"]')).toHaveCount(0);
 
         const panels = [
+            ['incomplete-incidents', 'panel-incomplete-incidents'],
             ['incomplete-reports', 'panel-incomplete-reports'],
             ['flagged', 'panel-flagged'],
+            ['generative-covers', 'panel-generative-covers'],
             ['integrity', 'panel-integrity'],
             ['duplicates', 'panel-duplicates'],
             ['merge-split', 'panel-merge-split'],
+            ['change-log', 'panel-change-log'],
             ['activity', 'panel-activity'],
             ['most-edited', 'panel-most-edited'],
             ['submitters', 'panel-submitters'],
+            ['translations', 'panel-translations'],
             ['whats-live', 'panel-whats-live'],
         ];
 
@@ -81,7 +90,7 @@ test.describe('Editor console', () => {
 
         await login(editor);
 
-        await page.goto(url);
+        await page.goto(`${url}?panel=incomplete-incidents`);
 
         await page.locator('[data-cy="gap-single_report"]').click();
 
@@ -215,6 +224,135 @@ test.describe('Editor console', () => {
         await expect(page.locator('[data-cy="flagged-reports"]')).toContainText('No flagged reports.');
     });
 
+    test('Moves through the review inbox from the keyboard', async ({ page, login }) => {
+
+        await reset();
+
+        await login(editor);
+
+        await execute(async (client) => {
+            await client.db('aiidprod').collection('reports').updateOne({ report_number: 3 }, { $set: { flag: true, date_modified: new Date('2020-01-01') } });
+        });
+
+        await page.goto(`${url}?panel=inbox`);
+
+        await expect(page.locator('[data-cy="inbox-kind-flagged_report"]')).toHaveText(/\(1\)/);
+
+        await page.locator('[data-cy="inbox-kind-flagged_report"]').click();
+
+        await expect(page.locator('[data-cy="inbox-item"]')).toHaveCount(1);
+
+        await expect(page.locator('[data-cy="inbox-detail"]')).toContainText('Flagged report');
+
+        await expect(page.locator('[data-cy="inbox-open"]')).toHaveAttribute('href', /\/apps\/editor\/?\?panel=flagged/);
+
+        // With every kind shown, the keys move the selection and the detail follows it
+        await page.locator('[data-cy="inbox-kind-all"]').click();
+
+        const items = page.locator('[data-cy="inbox-item"]');
+
+        expect(await items.count()).toBeGreaterThan(1);
+
+        await page.locator('[data-cy="inbox-list"]').focus();
+
+        await expect(items.nth(0)).toHaveAttribute('aria-selected', 'true');
+
+        await page.keyboard.press('ArrowDown');
+
+        await expect(items.nth(1)).toHaveAttribute('aria-selected', 'true');
+
+        await page.keyboard.press('k');
+
+        await expect(items.nth(0)).toHaveAttribute('aria-selected', 'true');
+
+        const title = await items.nth(0).locator('.line-clamp-2').innerText();
+
+        await expect(page.locator('[data-cy="inbox-detail"] h3')).toHaveText(title);
+    });
+
+    test('Shows who changed a record, and how, in the change log', async ({ page, login }) => {
+
+        await reset();
+
+        await login(editor);
+
+        await execute(async (client) => {
+            await client.db('aiidprod').collection('reports').updateOne({ report_number: 3 }, { $set: { flag: true } });
+        });
+
+        await page.goto(`${url}?panel=flagged`);
+
+        await page.locator('[data-cy="clear-report-flag"]').click();
+
+        await expect(page.locator('[data-cy="flagged-reports"]')).toContainText('No flagged reports.');
+
+        await page.locator('[data-cy="editor-tab-change-log"]').click();
+
+        const row = page.locator('[data-cy="audit-table-row"]').filter({ hasText: 'editorClearReportFlag' });
+
+        await expect(row).toHaveCount(1);
+
+        await expect(row).toContainText('Test Editor');
+
+        await expect(row).toContainText('aiidprod.reports');
+
+        await row.locator('[data-cy="audit-changes"] summary').click();
+
+        const change = row.locator('[data-cy="audit-change"]').filter({ hasText: /^flag/ });
+
+        await expect(change).toContainText('true');
+
+        await expect(change).toContainText('false');
+
+        // Filtering by the record shows its changes only
+        await row.locator('[data-cy="audit-record-filter"]').click();
+
+        await expect(page.locator('[data-cy="audit-id"]')).toHaveValue('3');
+
+        await expect(page.locator('[data-cy="audit-table-row"]')).toHaveCount(1);
+    });
+
+    test('Shows translation status and queues records to be translated again', async ({ page, login }) => {
+
+        await reset();
+
+        await login(editor);
+
+        await execute(async (client) => {
+            await client.db('translations').collection('runs').deleteMany({});
+            await client.db('translations').collection('runs').insertOne({
+                kind: 'reports', started_at: new Date(), finished_at: new Date(), dry_run: true, max_chars_per_run: 2000000, date_start: null,
+                planned: [], planned_chars: 0, chars_sent: 0, failures: [{ id: 3, language: 'es', message: 'Backend Error' }], error: null,
+            });
+        });
+
+        await page.goto(`${url}?panel=translations`);
+
+        await expect(page.locator('[data-cy="translation-languages-table-row"]').first()).toBeVisible();
+
+        await expect(page.locator('[data-cy="translation-next-run"]')).toContainText('per-run limit is 2,000,000 characters');
+
+        const run = page.locator('[data-cy="translation-runs-table-row"]');
+
+        await expect(run).toHaveCount(1);
+
+        await expect(run).toContainText('Dry run');
+
+        await run.locator('summary').click();
+
+        await expect(run).toContainText('Backend Error');
+
+        page.once('dialog', (dialog) => dialog.accept());
+
+        await page.locator('[data-cy="retranslate-ids"]').fill('3');
+
+        await page.locator('[data-cy="retranslate-language-es"]').check();
+
+        await page.locator('[data-cy="retranslate-submit"]').click();
+
+        await expect(page.locator('[data-cy="toast"]').first()).toContainText(/Marked \d+ translation/);
+    });
+
     test('Compares two possible duplicate reports, merges them and undoes the merge', async ({ page, login }) => {
 
         await reset();
@@ -306,7 +444,7 @@ test.describe('Editor console', () => {
 
         await expect(page.locator('[data-cy="editor-console"] h1')).toHaveText('Consola del editor');
 
-        await expect(page.locator('[data-cy="panel-incomplete-incidents"] h2')).toHaveText('Incidentes incompletos');
+        await expect(page.locator('[data-cy="panel-inbox"] h2')).toHaveText('Bandeja de revisión');
     });
 
     test('Links to the console from an editor’s account page', async ({ page, login }) => {

@@ -22,6 +22,8 @@ export const IncidentHistoryType = new GraphQLObjectType({
         embedding: { type: IncidentEmbeddingType },
         date_modified: { type: GraphQLDateTime },
         flagged_dissimilar_incidents: { type: new GraphQLList(GraphQLInt) },
+        image_url: { type: GraphQLString },
+        cloudinary_id: { type: GraphQLString },
         incident_id: { type: new GraphQLNonNull(GraphQLInt) },
         nlp_similar_incidents: { type: new GraphQLList(NlpSimilarIncidentType) },
         reports: { type: new GraphQLNonNull(new GraphQLList(GraphQLInt)) },

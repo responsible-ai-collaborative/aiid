@@ -2,11 +2,10 @@ import React, { useCallback, useState } from 'react';
 import { formatISO, format, parse } from 'date-fns';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFlag, faQuestionCircle, faEdit } from '@fortawesome/free-solid-svg-icons';
-import { Image } from '../../utils/cloudinary';
+import { Image, incidentPublicID } from '../../utils/cloudinary';
 import { fill } from '@cloudinary/base/actions/resize';
 import { useMutation } from '@apollo/client/react/hooks';
 import { FLAG_INCIDENT_SIMILARITY } from '../../graphql/incidents';
-import md5 from 'md5';
 import { useUserContext } from 'contexts/UserContext';
 import useToastContext, { SEVERITY } from '../../hooks/useToast';
 import Button from '../../elements/Button';
@@ -85,10 +84,7 @@ const SimilarIncidentCard = ({ incident, flaggable = true, flagged, parentIncide
       >
         <div className="object-cover w-full aspect-[16/9]">
           <Image
-            publicID={
-              incident.reports[0]?.cloudinary_id ||
-              (incident.reports[0]?.image_url ? `legacy/${md5(incident.reports[0].image_url)}` : '')
-            }
+            publicID={incidentPublicID(incident)}
             transformation={fill().height(480)}
             alt={incidentTitle}
             itemIdentifier={t('Incident {{id}}', { id: incident.incident_id }).replace(' ', '.')}

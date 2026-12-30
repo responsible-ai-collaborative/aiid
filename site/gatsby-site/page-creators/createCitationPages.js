@@ -12,6 +12,8 @@ const createCitationPages = async (graphql, createPage, { languages }) => {
           incident_id
           title
           date
+          image_url
+          cloudinary_id
           Alleged_deployer_of_AI_system
           Alleged_developer_of_AI_system
           Alleged_harmed_or_nearly_harmed_parties

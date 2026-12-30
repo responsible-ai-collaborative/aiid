@@ -5,6 +5,7 @@ import { createNotificationsOnNewIncident, createNotificationsOnUpdatedIncident,
 import { db, ENTITY_FIELDS, getUserNames, isBlank } from "./common";
 import { reportMergeUndoBlocker, undoReportMerge } from "./reportMerge";
 import { embeddingFor, saveIncident } from "./incidentSave";
+import { fillMissingIncidentImages } from "../incidentImage";
 
 /**
  * Merging and splitting incidents, each recorded in `history.incident_operations` so it can be
@@ -255,6 +256,14 @@ export const splitIncident = async (context: Context, args: { incident_id: numbe
     };
 
     await collections.incidents.insertOne({ ...newIncident });
+
+    if ((await fillMissingIncidentImages(context.client, { incident_id: new_incident_id })).length) {
+
+        Object.assign(newIncident, await collections.incidents.findOne(
+            { incident_id: new_incident_id },
+            { projection: { _id: 0, image_url: 1, cloudinary_id: 1 } }
+        ));
+    }
 
     await logIncidentHistory(newIncident, context);
 

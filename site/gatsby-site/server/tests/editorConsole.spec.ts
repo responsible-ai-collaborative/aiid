@@ -6,6 +6,7 @@ import { getCollection, makeRequest, mockAnonymousSession, mockSession, seedFixt
 import { clearBuildStatusCache, nextCronTime } from "../editorConsole/siteBuild";
 import { backAndForth } from "../editorConsole/activity";
 import { normalizeTitle, normalizeUrl } from "../editorConsole/duplicates";
+import { clearGenerativeCoversCache, MANIFEST_URL } from "../editorConsole/generativeCovers";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -174,8 +175,8 @@ describe('Editor console', () => {
                     ],
                     reports: [
                         report(1), report(2),
-                        report(3, { image_url: '', text: '', plain_text: '', language: '', authors: [] }),
-                        report(4, { image_url: '' }), report(5, { image_url: null, date_published: null }),
+                        report(3, { image_url: '', cloudinary_id: '', text: '', plain_text: '', language: '', authors: [] }),
+                        report(4, { image_url: '', cloudinary_id: 'reports/' }), report(5, { image_url: null, cloudinary_id: null, date_published: null }),
                         report(6),
                         // A variant: no title. Never listed.
                         report(7, { title: '', image_url: '', authors: [] }),
@@ -1062,6 +1063,151 @@ describe('Editor console', () => {
             const undo = await request(UNDO, { id: operation_id });
 
             expect(undo.body.errors[0].message).toBe('Cannot undo: changed_since');
+        });
+    });
+
+    describe('generative covers', () => {
+
+        const COVERS = `{ editorGenerativeCovers { generated_at covers { incident_id title status cover_url image_url } } }`;
+
+        const USE = `mutation ($id: Int!) { editorUseGenerativeCover(incident_id: $id) { ok message } }`;
+
+        const REMOVE = `mutation ($id: Int!) { editorRemoveGenerativeCover(incident_id: $id) { ok message } }`;
+
+        const cover = (incident_id: number) => ({
+            incident_id,
+            url: `https://res.cloudinary.com/covers/image/upload/v1/generative-covers/incident-${incident_id}.png`,
+            public_id: `generative-covers/incident-${incident_id}`,
+            model: 'a-model',
+        });
+
+        const manifest = {
+            generated_at: '2026-12-01T09:33:12Z',
+            error: null,
+            items: [cover(1), cover(2), cover(3), cover(4), cover(99), { incident_id: 5, url: 'http://insecure.example/x.png' }],
+        };
+
+        let get: jest.SpiedFunction<typeof axios.get>;
+
+        beforeEach(async () => {
+
+            clearGenerativeCoversCache();
+
+            get = jest.spyOn(axios, 'get').mockResolvedValue({ data: manifest });
+
+            await seed({
+                aiidprod: {
+                    incidents: [
+                        incident(1, { reports: [1] }),
+                        // A report has an image the incident hasn't taken yet.
+                        incident(2, { reports: [2] }),
+                        incident(3, { reports: [3], image_url: 'https://example.com/other.jpg', cloudinary_id: 'reports/example.com/other.jpg' }),
+                        incident(4, { reports: [4], image_url: cover(4).url, cloudinary_id: 'reports/' + cover(4).url.slice(8) }),
+                    ],
+                    reports: [
+                        report(1, { image_url: '', cloudinary_id: 'reports/' }),
+                        report(2),
+                        report(3, { image_url: '', cloudinary_id: '' }),
+                        report(4, { image_url: '', cloudinary_id: '' }),
+                    ],
+                },
+            });
+
+            mockSession('editor1');
+        });
+
+        it('matches the gallery’s covers with their incidents', async () => {
+
+            const response = await request(COVERS);
+
+            expect(response.body.errors).toBeUndefined();
+
+            expect(get).toHaveBeenCalledWith(MANIFEST_URL, expect.anything());
+
+            const { generated_at, covers } = response.body.data.editorGenerativeCovers;
+
+            expect(generated_at).toBe('2026-12-01T09:33:12Z');
+
+            // Newest incident first; the cover with an insecure address is left out.
+            expect(covers.map((c: { incident_id: number, status: string }) => [c.incident_id, c.status])).toEqual([
+                [99, 'missing_incident'],
+                [4, 'cover_in_use'],
+                [3, 'has_image'],
+                [2, 'report_image'],
+                [1, 'needs_image'],
+            ]);
+
+            // Cached: a second look doesn't fetch the gallery again.
+            await request(COVERS);
+
+            expect(get).toHaveBeenCalledTimes(1);
+        });
+
+        it('uses a cover, with a history entry, and removes it again', async () => {
+
+            const used = await request(USE, { id: 1 });
+
+            expect(used.body.data.editorUseGenerativeCover).toEqual({ ok: true, message: null });
+
+            const incidents = getCollection('aiidprod', 'incidents');
+
+            expect(await incidents.findOne({ incident_id: 1 })).toMatchObject({
+                image_url: cover(1).url,
+                cloudinary_id: 'reports/res.cloudinary.com/covers/image/upload/v1/generative-covers/incident-1.png',
+            });
+
+            expect(await getCollection('history', 'incidents').countDocuments({ incident_id: 1, modifiedBy: 'editor1', image_url: cover(1).url })).toBe(1);
+
+            const again = await request(USE, { id: 1 });
+
+            expect(again.body.data.editorUseGenerativeCover.message).toBe('already_in_use');
+
+            const removed = await request(REMOVE, { id: 1 });
+
+            expect(removed.body.data.editorRemoveGenerativeCover).toEqual({ ok: true, message: null });
+
+            expect((await incidents.findOne({ incident_id: 1 }))!.image_url).toBeUndefined();
+        });
+
+        it('refuses covers for incidents with an image, taking a report’s image instead', async () => {
+
+            const fromReport = await request(USE, { id: 2 });
+
+            expect(fromReport.body.data.editorUseGenerativeCover.message).toBe('has_image');
+
+            expect(await getCollection('aiidprod', 'incidents').findOne({ incident_id: 2 })).toMatchObject({ image_url: report(2).image_url });
+
+            const other = await request(USE, { id: 3 });
+
+            expect(other.body.data.editorUseGenerativeCover.message).toBe('has_image');
+
+            const notInUse = await request(REMOVE, { id: 3 });
+
+            expect(notInUse.body.data.editorRemoveGenerativeCover.message).toBe('not_in_use');
+
+            const none = await request(USE, { id: 7 });
+
+            expect(none.body.errors[0].message).toBe('Incident 7 has no generative cover');
+        });
+
+        it('counts an incident’s own image in the incomplete incidents', async () => {
+
+            const IMAGE_GAPS = `{ editorIncompleteIncidents(gaps: ["image"]) { incidents { incident_id } } }`;
+
+            const ids = async () => (await request(IMAGE_GAPS)).body.data.editorIncompleteIncidents.incidents.map((i: { incident_id: number }) => i.incident_id).sort();
+
+            expect(await ids()).toEqual([1]);
+
+            await request(USE, { id: 1 });
+
+            expect(await ids()).toEqual([]);
+        });
+
+        it('is only for editors', async () => {
+
+            mockSession('subscriber1');
+
+            expect((await request(USE, { id: 1 })).body.errors[0].message).toBe('not authorized');
         });
     });
 

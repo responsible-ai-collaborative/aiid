@@ -3,6 +3,7 @@ import { queue } from 'async';
 import { cloneDeep } from 'lodash';
 import { Document, MongoClient } from 'mongodb';
 import { describeChars, parseMaxCharsPerRun } from './translationBudget';
+import { startRun, plannedLanguages, saveRun } from './translationRuns';
 
 const keys: string[] = ['title', 'description'];
 
@@ -291,6 +292,13 @@ export default class IncidentTranslator {
 
     await this.mongoClient.connect();
 
+    const run = startRun({
+      kind: 'incidents',
+      dryRun: this.dryRun,
+      maxCharsPerRun: this.maxCharsPerRun,
+      dateStart: this.creationDateStart,
+    });
+
     try {
       let incidentsQuery = {};
 
@@ -339,6 +347,10 @@ export default class IncidentTranslator {
 
       const totalChars = plan.reduce((total, language) => total + language.chars, 0);
 
+      run.planned = plannedLanguages(plan);
+
+      run.planned_chars = totalChars;
+
       this.reporter.log(
         `This run would send ${describeChars(totalChars)}; the limit is ${this.maxCharsPerRun}`
       );
@@ -357,7 +369,18 @@ export default class IncidentTranslator {
       await Promise.all(plan.map((language) => this.translateLanguage(language)));
 
       this.reporter.log(`Sent ${describeChars(this.charsSent)} to Google Translate`);
+    } catch (error) {
+      run.error = error instanceof Error ? error.message : String(error);
+
+      throw error;
     } finally {
+      await saveRun(
+        this.mongoClient,
+        run,
+        { charsSent: this.charsSent, failures: this.failures },
+        this.reporter
+      );
+
       await this.mongoClient.close();
     }
 

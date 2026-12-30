@@ -3,16 +3,17 @@ import md5 from 'md5';
 import { fill } from '@cloudinary/base/actions/resize';
 import { useTranslation } from 'react-i18next';
 import { Carousel } from 'flowbite-react';
-import { Image } from 'utils/cloudinary';
+import { Image, isRealPublicID } from 'utils/cloudinary';
 import { CarouselLeftArrow, CarouselRightArrow } from 'elements/Carousel';
 
 /**
  * Get an image carousel of the report images along with their headlines.
  *
  * @param {nodes} The GraphQL nodes to render as a carousel.
+ * @param {fallbackPublicID} The incident's own image, shown for reports without one.
  * @return {jsx} The HTML to render to the page.
  */
-const ImageCarousel = ({ nodes }) => {
+const ImageCarousel = ({ nodes, fallbackPublicID = null }) => {
   const { t } = useTranslation();
 
   const shouldNavigate = nodes.length > 1;
@@ -32,7 +33,11 @@ const ImageCarousel = ({ nodes }) => {
 
         return (
           <div className="relative" key={`report-carousel-item-${index}`}>
-            <CloudinaryImage {...value} itemIdentifier={itemIdentifier} />
+            <CloudinaryImage
+              {...value}
+              fallbackPublicID={fallbackPublicID}
+              itemIdentifier={itemIdentifier}
+            />
             <div className="absolute bottom-10 flex flex-col justify-center items-center px-10 w-full">
               <h3 className="bg-black/50 px-1 rounded text-center">
                 <a
@@ -58,10 +63,12 @@ const ImageCarousel = ({ nodes }) => {
 const CloudinaryImage = (value) => {
   let publicID;
 
-  if (value.cloudinary_id) {
+  if (isRealPublicID(value.cloudinary_id)) {
     publicID = value.cloudinary_id;
   } else if (value.image_url) {
     publicID = `legacy/${md5(value.image_url)}`;
+  } else if (isRealPublicID(value.fallbackPublicID)) {
+    publicID = value.fallbackPublicID;
   } else {
     publicID = 'legacy/placeholder';
   }
