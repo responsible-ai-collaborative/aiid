@@ -8,6 +8,8 @@ const remarkStrip = require('strip-markdown').default;
 
 const { parseMaxCharsPerRun, describeChars } = require('./translationBudget');
 
+const { startRun, plannedLanguages, saveRun } = require('./translationRuns');
+
 const keys = ['text', 'title'];
 
 const countChars = (entry) => keys.reduce((total, key) => total + (entry[key] || '').length, 0);
@@ -241,6 +243,13 @@ class ReportTranslator {
 
     await this.mongoClient.connect();
 
+    const run = startRun({
+      kind: 'reports',
+      dryRun: this.dryRun,
+      maxCharsPerRun: this.maxCharsPerRun,
+      dateStart: this.submissionDateStart,
+    });
+
     try {
       let reportsQuery = {};
 
@@ -295,6 +304,10 @@ class ReportTranslator {
 
       const totalChars = plan.reduce((total, language) => total + language.chars, 0);
 
+      run.planned = plannedLanguages(plan);
+
+      run.planned_chars = totalChars;
+
       this.reporter.log(
         `This run would send ${describeChars(totalChars)}; the limit is ${this.maxCharsPerRun}`
       );
@@ -313,7 +326,18 @@ class ReportTranslator {
       await Promise.all(plan.map((language) => this.translateLanguage(language)));
 
       this.reporter.log(`Sent ${describeChars(this.charsSent)} to Google Translate`);
+    } catch (error) {
+      run.error = error instanceof Error ? error.message : String(error);
+
+      throw error;
     } finally {
+      await saveRun(
+        this.mongoClient,
+        run,
+        { charsSent: this.charsSent, failures: this.failures },
+        this.reporter
+      );
+
       await this.mongoClient.close();
     }
 

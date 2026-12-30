@@ -14,6 +14,9 @@ import SubmitterQuality from 'components/editor/SubmitterQuality';
 import WhatsLive from 'components/editor/WhatsLive';
 import FlaggedContent from 'components/editor/FlaggedContent';
 import GenerativeCovers from 'components/editor/GenerativeCovers';
+import ReviewInbox from 'components/editor/ReviewInbox';
+import ChangeLog from 'components/editor/ChangeLog';
+import TranslationStatus from 'components/editor/TranslationStatus';
 
 /**
  * The editor console: insights and actions across the database, for incident editors.
@@ -22,6 +25,7 @@ import GenerativeCovers from 'components/editor/GenerativeCovers';
  */
 
 const PANELS = [
+  'inbox',
   'incomplete-incidents',
   'incomplete-reports',
   'flagged',
@@ -29,9 +33,11 @@ const PANELS = [
   'integrity',
   'duplicates',
   'merge-split',
+  'change-log',
   'activity',
   'most-edited',
   'submitters',
+  'translations',
   'whats-live',
 ];
 
@@ -68,6 +74,7 @@ const EditorConsolePage = ({ location }) => {
   };
 
   const labels = {
+    inbox: t('Review inbox'),
     'incomplete-incidents': t('Incomplete incidents'),
     'incomplete-reports': t('Incomplete reports'),
     flagged: t('Flagged content'),
@@ -75,9 +82,11 @@ const EditorConsolePage = ({ location }) => {
     integrity: t('Data integrity'),
     duplicates: t('Possible duplicates'),
     'merge-split': t('Merge or split'),
+    'change-log': t('Change log'),
     activity: t('Editor activity'),
     'most-edited': t('Most-edited records'),
     submitters: t('Submitter quality'),
+    translations: t('Translation status'),
     'whats-live': t('What’s live'),
   };
 
@@ -121,6 +130,7 @@ const EditorConsolePage = ({ location }) => {
           </button>
         ))}
       </nav>
+      {panel === 'inbox' && <ReviewInbox />}
       {panel === 'incomplete-incidents' && <IncompleteIncidents />}
       {panel === 'incomplete-reports' && <IncompleteReports />}
       {panel === 'flagged' && <FlaggedContent />}
@@ -128,9 +138,11 @@ const EditorConsolePage = ({ location }) => {
       {panel === 'integrity' && <IntegrityChecks />}
       {panel === 'duplicates' && <DuplicateCandidates onMerge={onMerge} />}
       {panel === 'merge-split' && <MergeSplit mergeRequest={mergeRequest} />}
+      {panel === 'change-log' && <ChangeLog />}
       {panel === 'activity' && <EditorActivity />}
       {panel === 'most-edited' && <MostEditedRecords />}
       {panel === 'submitters' && <SubmitterQuality />}
+      {panel === 'translations' && <TranslationStatus />}
       {panel === 'whats-live' && <WhatsLive />}
     </div>
   );

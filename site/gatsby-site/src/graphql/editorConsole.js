@@ -530,3 +530,149 @@ export const EDITOR_REMOVE_GENERATIVE_COVER = gql(`
     }
   }
 `);
+
+export const EDITOR_REVIEW_INBOX = gql(`
+  query EditorReviewInbox {
+    editorReviewInbox {
+      counts {
+        kind
+        count
+      }
+      items {
+        kind
+        id
+        title
+        detail
+        since
+        link
+      }
+    }
+  }
+`);
+
+export const EDITOR_AUDIT_LOG = gql(`
+  query EditorAuditLog(
+    $collection: String
+    $operation: String
+    $editor: String
+    $id: String
+    $mutation: String
+    $batch: String
+    $from: DateTime
+    $to: DateTime
+    $skip: Int
+    $limit: Int
+  ) {
+    editorAuditLog(
+      collection: $collection
+      operation: $operation
+      editor: $editor
+      id: $id
+      mutation: $mutation
+      batch: $batch
+      from: $from
+      to: $to
+      skip: $skip
+      limit: $limit
+    ) {
+      total
+      collections
+      editors {
+        userId
+        name
+      }
+      entries {
+        _id
+        at
+        batch
+        mutation
+        editor
+        editor_name
+        source
+        collection
+        operation
+        id
+        title
+        count
+        filter
+        failed
+        changes {
+          field
+          before
+          after
+        }
+      }
+    }
+  }
+`);
+
+export const EDITOR_TRANSLATION_STATUS = gql(`
+  query EditorTranslationStatus {
+    editorTranslationStatus {
+      languages {
+        language
+        reports {
+          translated
+          missing
+          dirty
+          chars
+        }
+        incidents {
+          translated
+          missing
+          dirty
+          chars
+        }
+      }
+      pending_chars {
+        reports
+        incidents
+      }
+      max_chars_per_run
+      runs {
+        kind
+        started_at
+        finished_at
+        dry_run
+        date_start
+        planned_chars
+        chars_sent
+        planned {
+          language
+          new
+          dirty
+          chars
+        }
+        failures {
+          id
+          language
+          message
+        }
+        error
+      }
+    }
+  }
+`);
+
+export const EDITOR_TRANSLATION_QUEUE = gql(`
+  query EditorTranslationQueue($kind: String!, $language: String!, $skip: Int, $limit: Int) {
+    editorTranslationQueue(kind: $kind, language: $language, skip: $skip, limit: $limit) {
+      total
+      items {
+        id
+        title
+        state
+        chars
+      }
+    }
+  }
+`);
+
+export const EDITOR_QUEUE_RETRANSLATION = gql(`
+  mutation EditorQueueRetranslation($kind: String!, $ids: [Int!]!, $languages: [String!]!) {
+    editorQueueRetranslation(kind: $kind, ids: $ids, languages: $languages) {
+      marked
+      untranslated
+    }
+  }
+`);

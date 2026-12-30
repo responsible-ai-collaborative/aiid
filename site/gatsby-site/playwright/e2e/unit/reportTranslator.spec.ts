@@ -128,11 +128,13 @@ const createMocks = ({
 
   const reportsTranslationsCollection = {
     find: sinon.stub().callsFake((query: any) => ({
-      toArray: sinon
-        .stub()
-        .resolves(translatedReports.filter((t) => matchesQuery(t, query))),
+      toArray: sinon.stub().resolves(translatedReports.filter((t) => matchesQuery(t, query))),
     })),
     updateOne: sinon.stub().resolves({ upsertedCount: 1 }),
+  };
+
+  const runsCollection = {
+    insertOne: sinon.stub().resolves({ acknowledged: true }),
   };
 
   const mongoClient = {
@@ -150,6 +152,7 @@ const createMocks = ({
         return {
           collection: (name: string) => {
             if (name === 'reports') return reportsTranslationsCollection;
+            if (name === 'runs') return runsCollection;
             return null;
           },
         };
@@ -167,6 +170,7 @@ const createMocks = ({
     reporter,
     reportsCollection,
     reportsTranslationsCollection,
+    runsCollection,
     mongoClient,
     translateClient,
   };
@@ -526,16 +530,17 @@ test('Report Translations - Should re-translate a report once when any of its st
 });
 
 test('Report Translations - Should store the translations that succeed when one fails, then fail the run', async () => {
-  const { reporter, reportsTranslationsCollection, mongoClient, translateClient } = createMocks({
-    translate: (payload, { to }) => {
-      if (payload[0] === reports[1].text) {
-        const error: any = new Error('Request payload size exceeds the limit');
-        error.code = 400;
-        throw error;
-      }
-      return [payload.map((p) => `test-${to}-${p}`)];
-    },
-  });
+  const { reporter, reportsTranslationsCollection, runsCollection, mongoClient, translateClient } =
+    createMocks({
+      translate: (payload, { to }) => {
+        if (payload[0] === reports[1].text) {
+          const error: any = new Error('Request payload size exceeds the limit');
+          error.code = 400;
+          throw error;
+        }
+        return [payload.map((p) => `test-${to}-${p}`)];
+      },
+    });
 
   const translator = new Translator({
     mongoClient: mongoClient as any,
@@ -561,11 +566,27 @@ test('Report Translations - Should store the translations that succeed when one 
     reporter.error,
     sinon.match(/Error translating report 2 to \[en\], 400 Request payload size exceeds the limit/)
   );
+
+  // The run's summary lists what it planned, what it sent and what failed
+  sinon.assert.calledOnce(runsCollection.insertOne);
+  const run = runsCollection.insertOne.firstCall.args[0];
+  expect(run).toMatchObject({
+    kind: 'reports',
+    dry_run: false,
+    planned: [
+      { language: 'es', new: 1, dirty: 0 },
+      { language: 'en', new: 2, dirty: 0 },
+    ],
+    failures: [{ id: 2, language: 'en' }],
+  });
+  expect(run.chars_sent).toBeGreaterThan(0);
+  expect(run.planned_chars).toBe(run.planned.reduce((total: number, p: any) => total + p.chars, 0));
   sinon.assert.calledOnce(mongoClient.close);
 });
 
 test('Report Translations - Should refuse to run above the character budget before calling the translate API', async () => {
-  const { reporter, reportsTranslationsCollection, mongoClient, translateClient } = createMocks();
+  const { reporter, reportsTranslationsCollection, runsCollection, mongoClient, translateClient } =
+    createMocks();
 
   const translator = new Translator({
     mongoClient: mongoClient as any,
@@ -583,6 +604,15 @@ test('Report Translations - Should refuse to run above the character budget befo
   sinon.assert.notCalled(translateClient.translate);
   sinon.assert.notCalled(reportsTranslationsCollection.updateOne);
   sinon.assert.calledWith(reporter.error, sinon.match(/aborted before calling Google Translate/));
+  sinon.assert.calledWith(
+    runsCollection.insertOne,
+    sinon.match({
+      kind: 'reports',
+      max_chars_per_run: 10,
+      chars_sent: 0,
+      error: sinon.match(/above the TRANSLATE_MAX_CHARS_PER_RUN limit of 10/),
+    })
+  );
   sinon.assert.calledOnce(mongoClient.close);
 });
 

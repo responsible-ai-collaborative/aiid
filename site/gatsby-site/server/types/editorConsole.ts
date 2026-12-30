@@ -424,3 +424,182 @@ export const EditorGenerativeCoversType = new GraphQLObjectType({
         },
     },
 });
+
+export const EditorAuditLogType = new GraphQLObjectType({
+    name: 'EditorAuditLog',
+    fields: {
+        total: { type: nonNull(GraphQLInt) },
+        collections: { type: list(GraphQLString) },
+        editors: {
+            type: list(new GraphQLObjectType({
+                name: 'EditorAuditEditor',
+                fields: {
+                    userId: { type: nonNull(GraphQLString) },
+                    name: { type: GraphQLString },
+                },
+            })),
+        },
+        entries: {
+            type: list(new GraphQLObjectType({
+                name: 'EditorAuditEntry',
+                fields: {
+                    _id: { type: nonNull(GraphQLString) },
+                    at: { type: nonNull(GraphQLString) },
+                    batch: { type: nonNull(GraphQLString) },
+                    mutation: { type: nonNull(GraphQLString) },
+                    editor: { type: GraphQLString },
+                    editor_name: { type: GraphQLString },
+                    // website, api_token or script
+                    source: { type: nonNull(GraphQLString) },
+                    collection: { type: nonNull(GraphQLString) },
+                    // insert, update, delete or bulk
+                    operation: { type: nonNull(GraphQLString) },
+                    id: { type: GraphQLString },
+                    title: { type: GraphQLString },
+                    count: { type: GraphQLInt },
+                    filter: { type: GraphQLString },
+                    failed: { type: nonNull(GraphQLBoolean) },
+                    changes: {
+                        type: list(new GraphQLObjectType({
+                            name: 'EditorAuditChange',
+                            fields: {
+                                field: { type: nonNull(GraphQLString) },
+                                // JSON, or null when the field was absent
+                                before: { type: GraphQLString },
+                                after: { type: GraphQLString },
+                            },
+                        })),
+                    },
+                },
+            })),
+        },
+    },
+});
+
+export const EditorReviewInboxType = new GraphQLObjectType({
+    name: 'EditorReviewInbox',
+    fields: {
+        counts: {
+            type: list(new GraphQLObjectType({
+                name: 'EditorReviewInboxCount',
+                fields: {
+                    kind: { type: nonNull(GraphQLString) },
+                    count: { type: nonNull(GraphQLInt) },
+                },
+            })),
+        },
+        items: {
+            type: list(new GraphQLObjectType({
+                name: 'EditorReviewInboxItem',
+                fields: {
+                    // submission, flagged_report, similarity_flag, variant, news_article or classification
+                    kind: { type: nonNull(GraphQLString) },
+                    id: { type: nonNull(GraphQLString) },
+                    title: { type: GraphQLString },
+                    detail: { type: GraphQLString },
+                    since: { type: GraphQLString },
+                    link: { type: nonNull(GraphQLString) },
+                },
+            })),
+        },
+    },
+});
+
+const EditorTranslationCountsType = new GraphQLObjectType({
+    name: 'EditorTranslationCounts',
+    fields: {
+        translated: { type: nonNull(GraphQLInt) },
+        missing: { type: nonNull(GraphQLInt) },
+        dirty: { type: nonNull(GraphQLInt) },
+        chars: { type: nonNull(GraphQLFloat) },
+    },
+});
+
+export const EditorTranslationStatusType = new GraphQLObjectType({
+    name: 'EditorTranslationStatus',
+    fields: {
+        languages: {
+            type: list(new GraphQLObjectType({
+                name: 'EditorTranslationLanguage',
+                fields: {
+                    language: { type: nonNull(GraphQLString) },
+                    reports: { type: nonNull(EditorTranslationCountsType) },
+                    incidents: { type: EditorTranslationCountsType },
+                },
+            })),
+        },
+        pending_chars: {
+            type: nonNull(new GraphQLObjectType({
+                name: 'EditorTranslationPendingChars',
+                fields: {
+                    reports: { type: nonNull(GraphQLFloat) },
+                    incidents: { type: nonNull(GraphQLFloat) },
+                },
+            })),
+        },
+        max_chars_per_run: { type: GraphQLFloat },
+        runs: {
+            type: list(new GraphQLObjectType({
+                name: 'EditorTranslationRun',
+                fields: {
+                    kind: { type: nonNull(GraphQLString) },
+                    started_at: { type: GraphQLString },
+                    finished_at: { type: GraphQLString },
+                    dry_run: { type: nonNull(GraphQLBoolean) },
+                    date_start: { type: GraphQLString },
+                    planned_chars: { type: nonNull(GraphQLFloat) },
+                    chars_sent: { type: nonNull(GraphQLFloat) },
+                    planned: {
+                        type: list(new GraphQLObjectType({
+                            name: 'EditorTranslationRunLanguage',
+                            fields: {
+                                language: { type: nonNull(GraphQLString) },
+                                new: { type: nonNull(GraphQLInt) },
+                                dirty: { type: nonNull(GraphQLInt) },
+                                chars: { type: nonNull(GraphQLFloat) },
+                            },
+                        })),
+                    },
+                    failures: {
+                        type: list(new GraphQLObjectType({
+                            name: 'EditorTranslationFailure',
+                            fields: {
+                                id: { type: GraphQLInt },
+                                language: { type: GraphQLString },
+                                message: { type: GraphQLString },
+                            },
+                        })),
+                    },
+                    error: { type: GraphQLString },
+                },
+            })),
+        },
+    },
+});
+
+export const EditorTranslationQueueType = new GraphQLObjectType({
+    name: 'EditorTranslationQueue',
+    fields: {
+        total: { type: nonNull(GraphQLInt) },
+        items: {
+            type: list(new GraphQLObjectType({
+                name: 'EditorTranslationQueueItem',
+                fields: {
+                    id: { type: nonNull(GraphQLInt) },
+                    title: { type: GraphQLString },
+                    // missing or dirty
+                    state: { type: nonNull(GraphQLString) },
+                    chars: { type: nonNull(GraphQLFloat) },
+                },
+            })),
+        },
+    },
+});
+
+export const EditorRetranslationResultType = new GraphQLObjectType({
+    name: 'EditorRetranslationResult',
+    fields: {
+        marked: { type: nonNull(GraphQLInt) },
+        untranslated: { type: list(GraphQLInt) },
+    },
+});

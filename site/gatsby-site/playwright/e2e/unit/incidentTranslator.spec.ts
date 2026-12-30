@@ -86,11 +86,13 @@ const createMocks = ({
 
   const incidentsTranslationsCollection = {
     find: sinon.stub().callsFake((query: any) => ({
-      toArray: sinon
-        .stub()
-        .resolves(translatedIncidents.filter((t) => matchesQuery(t, query))),
+      toArray: sinon.stub().resolves(translatedIncidents.filter((t) => matchesQuery(t, query))),
     })),
     updateOne: sinon.stub().resolves({ upsertedCount: 1 }),
+  };
+
+  const runsCollection = {
+    insertOne: sinon.stub().resolves({ acknowledged: true }),
   };
 
   const mongoClient = {
@@ -108,6 +110,7 @@ const createMocks = ({
         return {
           collection: (name: string) => {
             if (name === 'incidents') return incidentsTranslationsCollection;
+            if (name === 'runs') return runsCollection;
             return null;
           },
         };
@@ -125,6 +128,7 @@ const createMocks = ({
     reporter,
     incidentsCollection,
     incidentsTranslationsCollection,
+    runsCollection,
     mongoClient,
     translateClient,
   };
@@ -491,7 +495,13 @@ test('Incident Translations - Should store the translations that succeed when on
 });
 
 test('Incident Translations - Should refuse to run above the character budget before calling the translate API', async () => {
-  const { reporter, incidentsTranslationsCollection, mongoClient, translateClient } = createMocks();
+  const {
+    reporter,
+    incidentsTranslationsCollection,
+    runsCollection,
+    mongoClient,
+    translateClient,
+  } = createMocks();
 
   const translator = new IncidentTranslator({
     mongoClient: mongoClient as any,
@@ -508,6 +518,16 @@ test('Incident Translations - Should refuse to run above the character budget be
 
   sinon.assert.notCalled(translateClient.translate);
   sinon.assert.notCalled(incidentsTranslationsCollection.updateOne);
+  sinon.assert.calledWith(
+    runsCollection.insertOne,
+    sinon.match({
+      kind: 'incidents',
+      max_chars_per_run: 10,
+      chars_sent: 0,
+      planned: [sinon.match({ language: 'es' }), sinon.match({ language: 'fr' })],
+      error: sinon.match(/above the TRANSLATE_MAX_CHARS_PER_RUN limit of 10/),
+    })
+  );
   sinon.assert.calledOnce(mongoClient.close);
 });
 

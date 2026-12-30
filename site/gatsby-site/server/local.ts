@@ -4,6 +4,7 @@ import { applyMiddleware } from 'graphql-middleware';
 import { ObjectIdScalar } from './scalars';
 import { apiAccessMiddleware } from './apiAccess';
 import { userFieldVisibilityMiddleware } from './userFieldVisibility';
+import { auditMiddleware } from './audit';
 
 import {
     queryFields as quickAddsQueryFields,
@@ -247,8 +248,11 @@ export const getSchema = () => {
      * root fields, so its position relative to the other two does not matter;
      * it withholds an account's API-block state from other non-admin users.
      * SEE: server/userFieldVisibility.ts
+     *
+     * `auditMiddleware` comes last, inside `permissions`, so it only runs mutations the caller
+     * may make. It logs each record they change. SEE: server/audit.ts
      */
-    const schemaWithAuth = applyMiddleware(schema, apiAccessMiddleware, userFieldVisibilityMiddleware, permissions)
+    const schemaWithAuth = applyMiddleware(schema, apiAccessMiddleware, userFieldVisibilityMiddleware, permissions, auditMiddleware)
 
     return schemaWithAuth;
 }
