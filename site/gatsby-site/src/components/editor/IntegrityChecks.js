@@ -193,10 +193,18 @@ const Check = ({ check, refetch }) => {
 
   const { run, running } = useEditorAction();
 
+  // "Repair all" applies each problem's first action; when that deletes records, say so.
+  const deletesAll =
+    check.items.length > 0 && check.items.every((item) => item.actions[0] === 'delete');
+
   const doRepair = async (key, action) => {
     if (
       key === '*' &&
-      !window.confirm(t('Repair all {{count}} problems of this kind?', { count: check.count }))
+      !window.confirm(
+        deletesAll
+          ? t('Delete all {{count}} of these records?', { count: check.count })
+          : t('Repair all {{count}} problems of this kind?', { count: check.count })
+      )
     ) {
       return;
     }
@@ -227,8 +235,14 @@ const Check = ({ check, refetch }) => {
           {text.description && <p className="text-sm text-gray-600 m-0 mt-1">{text.description}</p>}
         </button>
         {check.repair_all && check.count > 0 && (
-          <Button size="xs" onClick={() => doRepair('*')} disabled={!!running} data-cy="repair-all">
-            {t('Repair all')}
+          <Button
+            size="xs"
+            color={deletesAll ? 'failure' : 'info'}
+            onClick={() => doRepair('*')}
+            disabled={!!running}
+            data-cy="repair-all"
+          >
+            {deletesAll ? t('Delete all') : t('Repair all')}
           </Button>
         )}
       </div>
@@ -246,7 +260,7 @@ const Check = ({ check, refetch }) => {
                   <Button
                     key={action}
                     size="xs"
-                    color="light"
+                    color={action === 'delete' ? 'failure' : 'gray'}
                     disabled={!!running}
                     onClick={() => doRepair(item.key, action)}
                     data-cy={`repair-${action}`}
@@ -293,7 +307,7 @@ const IntegrityChecks = () => {
           'Problems in how records point at each other. Every repair saves the changed incident or report with its history, so it can be seen in the history pages.'
         )}
       >
-        <Button size="sm" color="light" onClick={() => refetch()} disabled={loading}>
+        <Button size="sm" color="gray" onClick={() => refetch()} disabled={loading}>
           {t('Check again')}
         </Button>
       </PanelHeader>

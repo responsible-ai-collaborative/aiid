@@ -6,8 +6,14 @@ import { gql } from '../../server/generated';
  */
 
 export const EDITOR_INCOMPLETE_INCIDENTS = gql(`
-  query EditorIncompleteIncidents($gaps: [String!], $skip: Int, $limit: Int) {
-    editorIncompleteIncidents(gaps: $gaps, skip: $skip, limit: $limit) {
+  query EditorIncompleteIncidents(
+    $gaps: [String!]
+    $skip: Int
+    $limit: Int
+    $sort: String
+    $desc: Boolean
+  ) {
+    editorIncompleteIncidents(gaps: $gaps, skip: $skip, limit: $limit, sort: $sort, desc: $desc) {
       total
       counts {
         gap
@@ -25,8 +31,14 @@ export const EDITOR_INCOMPLETE_INCIDENTS = gql(`
 `);
 
 export const EDITOR_INCOMPLETE_REPORTS = gql(`
-  query EditorIncompleteReports($gaps: [String!], $skip: Int, $limit: Int) {
-    editorIncompleteReports(gaps: $gaps, skip: $skip, limit: $limit) {
+  query EditorIncompleteReports(
+    $gaps: [String!]
+    $skip: Int
+    $limit: Int
+    $sort: String
+    $desc: Boolean
+  ) {
+    editorIncompleteReports(gaps: $gaps, skip: $skip, limit: $limit, sort: $sort, desc: $desc) {
       total
       counts {
         gap
@@ -36,8 +48,6 @@ export const EDITOR_INCOMPLETE_REPORTS = gql(`
         report_number
         title
         url
-        image_url
-        cloudinary_id
         incident_ids
         gaps
       }
@@ -181,6 +191,9 @@ export const EDITOR_INCIDENT_OPERATIONS = gql(`
       status
       incident_id
       other_incident_id
+      report_number
+      other_report_number
+      incident_ids
       report_numbers
       created_by_name
       created_at
@@ -370,6 +383,105 @@ export const EDITOR_TRIGGER_SITE_BUILD = gql(`
     editorTriggerSiteBuild(environment: $environment) {
       ok
       message
+    }
+  }
+`);
+
+export const EDITOR_FLAGGED_CONTENT = gql(`
+  query EditorFlaggedContent {
+    editorFlaggedContent {
+      reports {
+        report_number
+        title
+        url
+        source_domain
+        date_modified
+        incident_ids
+      }
+      similarity {
+        incident_id
+        title
+        other_incident_id
+        other_title
+      }
+    }
+  }
+`);
+
+export const EDITOR_CLEAR_REPORT_FLAG = gql(`
+  mutation EditorClearReportFlag($report_number: Int!) {
+    editorClearReportFlag(report_number: $report_number) {
+      ok
+      message
+    }
+  }
+`);
+
+export const EDITOR_RESOLVE_SIMILARITY_FLAG = gql(`
+  mutation EditorResolveSimilarityFlag(
+    $incident_id: Int!
+    $other_incident_id: Int!
+    $dissimilar: Boolean!
+  ) {
+    editorResolveSimilarityFlag(
+      incident_id: $incident_id
+      other_incident_id: $other_incident_id
+      dissimilar: $dissimilar
+    ) {
+      ok
+      message
+    }
+  }
+`);
+
+export const EDITOR_REPORT_MERGE_PREVIEW = gql(`
+  query EditorReportMergePreview($report_number: Int!, $other_report_number: Int!) {
+    editorReportMergePreview(report_number: $report_number, other_report_number: $other_report_number) {
+      a {
+        report_number
+        title
+        text_length
+        incident_ids
+        classifications
+        translations
+        fields {
+          field
+          value
+        }
+      }
+      b {
+        report_number
+        title
+        text_length
+        incident_ids
+        classifications
+        translations
+        fields {
+          field
+          value
+        }
+      }
+      conflicts
+      problems
+    }
+  }
+`);
+
+export const EDITOR_MERGE_REPORTS = gql(`
+  mutation EditorMergeReports(
+    $keep_report_number: Int!
+    $discard_report_number: Int!
+    $take_from_discarded: [String!]!
+  ) {
+    editorMergeReports(
+      keep_report_number: $keep_report_number
+      discard_report_number: $discard_report_number
+      take_from_discarded: $take_from_discarded
+    ) {
+      ok
+      message
+      operation_id
+      count
     }
   }
 `);

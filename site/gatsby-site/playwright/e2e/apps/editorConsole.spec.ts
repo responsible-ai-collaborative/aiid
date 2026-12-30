@@ -46,6 +46,7 @@ test.describe('Editor console', () => {
 
         const panels = [
             ['incomplete-reports', 'panel-incomplete-reports'],
+            ['flagged', 'panel-flagged'],
             ['integrity', 'panel-integrity'],
             ['duplicates', 'panel-duplicates'],
             ['merge-split', 'panel-merge-split'],
@@ -134,6 +135,17 @@ test.describe('Editor console', () => {
 
         await expect(page.locator('[data-cy="merge-preview"]')).toContainText('#2');
 
+        // The preview shown is of these incidents: nothing new to preview until they change.
+        await expect(page.locator('[data-cy="merge-preview-button"]')).toBeDisabled();
+
+        await page.locator('[data-cy="merge-target"]').fill('3');
+
+        await expect(page.locator('[data-cy="merge-preview-button"]')).toBeEnabled();
+
+        await page.locator('[data-cy="merge-target"]').fill('1');
+
+        await expect(page.locator('[data-cy="merge-preview-button"]')).toBeDisabled();
+
         page.once('dialog', (dialog) => dialog.accept());
 
         await page.locator('[data-cy="merge-button"]').click();
@@ -147,6 +159,112 @@ test.describe('Editor console', () => {
         await operation.locator('[data-cy="undo-operation"]').click();
 
         await expect(operation).toContainText('Already undone');
+    });
+
+    test('Sorts a table by a column', async ({ page, login }) => {
+
+        await reset();
+
+        await login(editor);
+
+        await page.goto(`${url}?panel=incomplete-reports`);
+
+        const table = page.locator('[data-cy="incomplete-reports"]');
+
+        const numbers = async () => (await table.locator('tbody tr td:first-child').allInnerTexts()).map((text) => parseInt(text.replace(/\D/g, '')));
+
+        await expect(table.locator('tbody tr').first()).toBeVisible();
+
+        await table.locator('[data-cy="sort-report_number"]').click();
+
+        await expect(table.locator('[data-cy="sort-report_number"]')).toContainText('▲');
+
+        const ascending = await numbers();
+
+        expect(ascending).toEqual([...ascending].sort((a, b) => a - b));
+
+        await table.locator('[data-cy="sort-report_number"]').click();
+
+        await expect(table.locator('[data-cy="sort-report_number"]')).toContainText('▼');
+
+        const descending = await numbers();
+
+        expect(descending).toEqual([...descending].sort((a, b) => b - a));
+    });
+
+    test('Clears the flag on a flagged report', async ({ page, login }) => {
+
+        await reset();
+
+        await login(editor);
+
+        await execute(async (client) => {
+            await client.db('aiidprod').collection('reports').updateOne({ report_number: 3 }, { $set: { flag: true } });
+        });
+
+        await page.goto(`${url}?panel=flagged`);
+
+        const row = page.locator('[data-cy="flagged-reports-table-row"]');
+
+        await expect(row).toHaveCount(1);
+
+        await expect(row).toContainText('#3');
+
+        await row.locator('[data-cy="clear-report-flag"]').click();
+
+        await expect(page.locator('[data-cy="flagged-reports"]')).toContainText('No flagged reports.');
+    });
+
+    test('Compares two possible duplicate reports, merges them and undoes the merge', async ({ page, login }) => {
+
+        await reset();
+
+        await login(editor);
+
+        await page.goto(`${url}?panel=duplicates`);
+
+        await page.locator('[data-cy="duplicate-kind"]').selectOption('reports');
+
+        await page.locator('[data-cy="compare-candidate"]').first().click();
+
+        const modal = page.locator('[data-cy="report-diff"]');
+
+        await expect(modal).toBeVisible();
+
+        await expect(page.locator('[data-cy="diff-row-title"]')).toBeVisible();
+
+        await page.locator('[data-cy="merge-reports-button"]').click();
+
+        await expect(modal).toBeHidden();
+
+        await page.goto(`${url}?panel=merge-split`);
+
+        const operation = page.locator('[data-cy="operations-row"]').first();
+
+        await expect(operation).toContainText('Merged report');
+
+        page.once('dialog', (dialog) => dialog.accept());
+
+        await operation.locator('[data-cy="undo-operation"]').click();
+
+        await expect(operation).toContainText('Already undone');
+    });
+
+    test('Links a submitter to their submissions in the review queue', async ({ page, login }) => {
+
+        await reset();
+
+        await login(editor);
+
+        await page.goto(`${url}?panel=submitters`);
+
+        await page.locator('[data-cy="submitter-queue-link"]').first().click();
+
+        await expect(page).toHaveURL(/\/apps\/submitted\/\?.*rejected=1.*sort=status/);
+
+        await expect(page.locator('[data-cy="clear-filters"]')).toBeVisible();
+
+        await expect(page.locator('[data-cy="header-status"]').getByTestId('show-rejected-submissions')).toBeChecked();
     });
 
     test('Splits an incident and undoes the split', async ({ page, login }) => {

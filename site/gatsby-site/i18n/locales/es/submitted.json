@@ -79,5 +79,7 @@
     "Saving changes...": "Guardando cambios...",
     "Sure you want to promote this Submission and link it to Incident {{ incident_id }}?": "¿Seguro que desea promover este envío y vincularlo al incidente {{ incident_id }}?",
     "Dates": "Fechas",
-    "Error deleting quick added incident: {{message}}": "Error al eliminar el incidente agregado rápidamente: {{message}}"
+    "Error deleting quick added incident: {{message}}": "Error al eliminar el incidente agregado rápidamente: {{message}}",
+    "Clear filters": "Quitar filtros",
+    "Showing the submissions of one submitter account, submitted as: {{names}}": "Se muestran los envíos de una cuenta de remitente, enviados como: {{names}}"
 }

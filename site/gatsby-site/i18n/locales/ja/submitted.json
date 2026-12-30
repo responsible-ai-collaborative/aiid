@@ -79,5 +79,7 @@
     "Saving changes...": "変更を保存中...",
     "Sure you want to promote this Submission and link it to Incident {{ incident_id }}?": "この投稿を昇格させ、インシデント {{ incident_id }} にリンクしてもよろしいですか？",
     "Dates": "日付",
-    "Error deleting quick added incident: {{message}}": "クイック追加したインシデントの削除中にエラーが発生しました: {{message}}"
+    "Error deleting quick added incident: {{message}}": "クイック追加したインシデントの削除中にエラーが発生しました: {{message}}",
+    "Clear filters": "フィルターをクリア",
+    "Showing the submissions of one submitter account, submitted as: {{names}}": "1つの投稿者アカウントの投稿を表示しています。投稿時の名前: {{names}}"
 }

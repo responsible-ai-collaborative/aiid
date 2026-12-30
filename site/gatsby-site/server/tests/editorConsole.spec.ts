@@ -235,6 +235,39 @@ describe('Editor console', () => {
 
             expect(filtered.body.data.editorIncompleteReports.total).toBe(1);
         });
+
+        it('sorts every matching record before paging', async () => {
+
+            const SORTED_REPORTS = `
+                query ($sort: String, $desc: Boolean, $limit: Int) {
+                    editorIncompleteReports(sort: $sort, desc: $desc, limit: $limit) { total reports { report_number } }
+                }
+            `;
+
+            const SORTED_INCIDENTS = `
+                query ($sort: String, $desc: Boolean) {
+                    editorIncompleteIncidents(sort: $sort, desc: $desc) { incidents { incident_id } }
+                }
+            `;
+
+            const numbers = async (variables: Record<string, unknown>) =>
+                (await request(SORTED_REPORTS, variables)).body.data.editorIncompleteReports.reports.map((r: { report_number: number }) => r.report_number);
+
+            expect(await numbers({ sort: 'report_number' })).toEqual([3, 4, 5]);
+
+            expect(await numbers({ sort: 'report_number', desc: true, limit: 1 })).toEqual([5]);
+
+            // By the number of gaps: 3 has four, 5 two and 4 one.
+            expect(await numbers({ sort: 'gaps', desc: true })).toEqual([3, 5, 4]);
+
+            const incidents = await request(SORTED_INCIDENTS, { sort: 'report_count' });
+
+            expect(incidents.body.data.editorIncompleteIncidents.incidents.map((i: { incident_id: number }) => i.incident_id)).toEqual([2, 3]);
+
+            const unknown = await request(SORTED_REPORTS, { sort: 'nonsense' });
+
+            expect(unknown.body.errors[0].message).toBe('Unknown sort: nonsense');
+        });
     });
 
     describe('integrity checks', () => {
@@ -719,6 +752,316 @@ describe('Editor console', () => {
             const untitled = await request(SPLIT, { id: 3, reports: [5], title: ' ' });
 
             expect(untitled.body.errors[0].message).toBe('The new incident needs a title');
+        });
+    });
+
+    describe('flagged content', () => {
+
+        const FLAGGED = `{
+            editorFlaggedContent {
+                reports { report_number title incident_ids }
+                similarity { incident_id title other_incident_id other_title }
+            }
+        }`;
+
+        const CLEAR = `mutation ($n: Int!) { editorClearReportFlag(report_number: $n) { ok message } }`;
+
+        const RESOLVE = `
+            mutation ($id: Int!, $other: Int!, $dissimilar: Boolean!) {
+                editorResolveSimilarityFlag(incident_id: $id, other_incident_id: $other, dissimilar: $dissimilar) { ok message }
+            }
+        `;
+
+        beforeEach(async () => {
+
+            await seed({
+                aiidprod: {
+                    incidents: [
+                        incident(1, { reports: [1, 2], flagged_dissimilar_incidents: [2, 3], editor_similar_incidents: [2] }),
+                        incident(2, { reports: [3] }),
+                        incident(3, { reports: [4] }),
+                        // A duplicate's flags are left out: its page redirects.
+                        incident(4, { reports: [5], flagged_dissimilar_incidents: [1] }),
+                    ],
+                    reports: [report(1, { flag: true }), report(2, { flag: false }), report(3), report(4, { flag: true }), report(5)],
+                    duplicates: [{ duplicate_incident_number: 4, true_incident_number: 3 }],
+                },
+            });
+
+            mockSession('editor1');
+        });
+
+        it('lists flagged reports and similarity flags', async () => {
+
+            const response = await request(FLAGGED);
+
+            expect(response.body.errors).toBeUndefined();
+
+            const { reports, similarity } = response.body.data.editorFlaggedContent;
+
+            expect(reports).toEqual([
+                { report_number: 4, title: report(4).title, incident_ids: [3] },
+                { report_number: 1, title: report(1).title, incident_ids: [1] },
+            ]);
+
+            expect(similarity).toEqual([
+                { incident_id: 1, title: 'Incident 1', other_incident_id: 2, other_title: 'Incident 2' },
+                { incident_id: 1, title: 'Incident 1', other_incident_id: 3, other_title: 'Incident 3' },
+            ]);
+        });
+
+        it('clears a report flag with a history entry', async () => {
+
+            const response = await request(CLEAR, { n: 1 });
+
+            expect(response.body.data.editorClearReportFlag).toEqual({ ok: true, message: null });
+
+            expect((await getCollection('aiidprod', 'reports').findOne({ report_number: 1 }))!.flag).toBe(false);
+
+            expect(await getCollection('history', 'reports').countDocuments({ report_number: 1, modifiedBy: 'editor1', flag: false })).toBe(1);
+
+            const again = await request(CLEAR, { n: 1 });
+
+            expect(again.body.data.editorClearReportFlag.message).toBe('not_flagged');
+
+            const missing = await request(CLEAR, { n: 99 });
+
+            expect(missing.body.errors[0].message).toBe('Report 99 not found');
+        });
+
+        it('takes an incident off the similar incidents, or keeps it, and drops the flag', async () => {
+
+            await request(RESOLVE, { id: 1, other: 2, dissimilar: true });
+
+            expect(await getCollection('aiidprod', 'incidents').findOne({ incident_id: 1 })).toMatchObject({
+                flagged_dissimilar_incidents: [3],
+                editor_similar_incidents: [],
+                editor_dissimilar_incidents: [2],
+            });
+
+            await request(RESOLVE, { id: 1, other: 3, dissimilar: false });
+
+            expect(await getCollection('aiidprod', 'incidents').findOne({ incident_id: 1 })).toMatchObject({
+                flagged_dissimilar_incidents: [],
+                editor_dissimilar_incidents: [2],
+            });
+
+            expect(await getCollection('history', 'incidents').countDocuments({ incident_id: 1, modifiedBy: 'editor1' })).toBe(2);
+
+            const none = await request(FLAGGED);
+
+            expect(none.body.data.editorFlaggedContent.similarity).toEqual([]);
+        });
+
+        it('is only for editors', async () => {
+
+            mockSession('subscriber1');
+
+            expect((await request(CLEAR, { n: 1 })).body.errors[0].message).toBe('not authorized');
+
+            expect((await request(FLAGGED)).body.errors[0].message).toBe('not authorized');
+        });
+    });
+
+    describe('merging duplicate reports', () => {
+
+        const PREVIEW = `
+            query ($a: Int!, $b: Int!) {
+                editorReportMergePreview(report_number: $a, other_report_number: $b) {
+                    a { report_number text_length incident_ids classifications translations fields { field value } }
+                    b { report_number text_length incident_ids classifications translations fields { field value } }
+                    conflicts problems
+                }
+            }
+        `;
+
+        const MERGE = `
+            mutation ($keep: Int!, $discard: Int!, $take: [String!]!) {
+                editorMergeReports(keep_report_number: $keep, discard_report_number: $discard, take_from_discarded: $take) { ok operation_id }
+            }
+        `;
+
+        const OPERATIONS = `{ editorIncidentOperations { operation_id type status incident_id report_number other_report_number incident_ids report_numbers undo_blocked_by } }`;
+
+        const UNDO = `mutation ($id: String!) { editorUndoIncidentOperation(operation_id: $id) { ok } }`;
+
+        const LONG = 'A much longer text about what happened, with the details the other copy lacks.';
+
+        const translation = (report_number: number, language: string) => ({
+            report_number, language, title: `Title ${report_number} ${language}`, text: 'Texto', plain_text: 'Texto',
+        });
+
+        beforeEach(async () => {
+
+            await seed({
+                aiidprod: {
+                    incidents: [
+                        incident(1, { reports: [1, 5] }),
+                        incident(2, { reports: [2] }),
+                        // Has both: the kept report stays once.
+                        incident(3, { reports: [1, 2] }),
+                    ],
+                    reports: [
+                        report(1, { text: 'Short', plain_text: 'Short', image_url: '' }),
+                        report(2, { title: 'The other title', text: LONG, plain_text: LONG, date_published: '2023-12-31' }),
+                        report(5),
+                    ],
+                    classifications: [{ namespace: 'CSETv1', incidents: [], reports: [2], attributes: [], publish: true }],
+                },
+                translations: {
+                    incidents: [],
+                    reports: [translation(1, 'es'), translation(2, 'es'), translation(2, 'fr')],
+                },
+            });
+
+            mockSession('editor1');
+        });
+
+        const field = (side: { fields: { field: string, value: string | null }[] }, name: string) =>
+            side.fields.find((f) => f.field === name)?.value;
+
+        it('compares two reports field by field', async () => {
+
+            const response = await request(PREVIEW, { a: 1, b: 2 });
+
+            expect(response.body.errors).toBeUndefined();
+
+            const { a, b, conflicts, problems } = response.body.data.editorReportMergePreview;
+
+            expect(a).toMatchObject({ report_number: 1, text_length: 5, incident_ids: [1, 3], classifications: [], translations: ['es'] });
+
+            expect(b).toMatchObject({ report_number: 2, text_length: LONG.length, incident_ids: [2, 3], classifications: ['CSETv1'], translations: ['es', 'fr'] });
+
+            expect(field(a, 'title')).toBe(report(1).title);
+
+            expect(field(b, 'title')).toBe('The other title');
+
+            expect(field(a, 'image_url')).toBeNull();
+
+            expect(field(b, 'date_published')).toBe('2023-12-31');
+
+            expect(field(a, 'authors')).toBe('Author');
+
+            expect(conflicts).toEqual([]);
+
+            expect(problems).toEqual([]);
+
+            const same = await request(PREVIEW, { a: 1, b: 1 });
+
+            expect(same.body.data.editorReportMergePreview.problems).toContain('same_report');
+        });
+
+        it('refuses reports classified in the same taxonomy', async () => {
+
+            await getCollection('aiidprod', 'classifications').insertOne({ namespace: 'CSETv1', incidents: [], reports: [1], attributes: [], publish: true });
+
+            const preview = await request(PREVIEW, { a: 1, b: 2 });
+
+            expect(preview.body.data.editorReportMergePreview).toMatchObject({ conflicts: ['CSETv1'], problems: ['classification_conflict'] });
+
+            const merge = await request(MERGE, { keep: 1, discard: 2, take: [] });
+
+            expect(merge.body.errors[0].message).toBe('Cannot merge: classification_conflict');
+
+            const unknown = await request(MERGE, { keep: 1, discard: 5, take: ['nonsense'] });
+
+            expect(unknown.body.errors[0].message).toBe('Unknown fields: nonsense');
+        });
+
+        it('merges, taking chosen values from the deleted report, then undoes the merge', async () => {
+
+            const response = await request(MERGE, { keep: 1, discard: 2, take: ['text', 'image_url'] });
+
+            expect(response.body.errors).toBeUndefined();
+
+            const { operation_id } = response.body.data.editorMergeReports;
+
+            const reports = getCollection('aiidprod', 'reports');
+
+            expect(await reports.countDocuments({ report_number: 2 })).toBe(0);
+
+            expect(await reports.findOne({ report_number: 1 })).toMatchObject({
+                title: report(1).title,
+                text: LONG,
+                plain_text: LONG,
+                image_url: report(2).image_url,
+                cloudinary_id: report(2).cloudinary_id,
+            });
+
+            const incidents = getCollection('aiidprod', 'incidents');
+
+            expect((await incidents.findOne({ incident_id: 1 }))!.reports).toEqual([1, 5]);
+
+            expect((await incidents.findOne({ incident_id: 2 }))!.reports).toEqual([1]);
+
+            expect((await incidents.findOne({ incident_id: 3 }))!.reports).toEqual([1]);
+
+            expect(await getCollection('aiidprod', 'classifications').findOne({ namespace: 'CSETv1' })).toMatchObject({ reports: [1] });
+
+            // The text changed, so report 1's translations are redone; report 2's are gone.
+            const translations = getCollection('translations', 'reports');
+
+            expect(await translations.find({ report_number: 1 }, { projection: { _id: 0, language: 1, dirty: 1 } }).toArray()).toEqual([{ language: 'es', dirty: true }]);
+
+            expect(await translations.countDocuments({ report_number: 2 })).toBe(0);
+
+            expect(await getCollection('history', 'reports').countDocuments({ report_number: 1, modifiedBy: 'editor1' })).toBe(1);
+
+            expect(await getCollection('history', 'incidents').countDocuments({ incident_id: { $in: [2, 3] }, modifiedBy: 'editor1' })).toBe(2);
+
+            const operations = await request(OPERATIONS);
+
+            expect(operations.body.data.editorIncidentOperations).toEqual([{
+                operation_id, type: 'report_merge', status: 'done', incident_id: null, report_number: 1, other_report_number: 2,
+                incident_ids: [1, 2, 3], report_numbers: [2], undo_blocked_by: null,
+            }]);
+
+            const undo = await request(UNDO, { id: operation_id });
+
+            expect(undo.body.errors).toBeUndefined();
+
+            expect(await reports.findOne({ report_number: 1 })).toMatchObject({ text: 'Short', image_url: '' });
+
+            expect(await reports.findOne({ report_number: 2 })).toMatchObject({ title: 'The other title', text: LONG });
+
+            expect((await incidents.findOne({ incident_id: 2 }))!.reports).toEqual([2]);
+
+            expect((await incidents.findOne({ incident_id: 3 }))!.reports).toEqual([1, 2]);
+
+            expect(await getCollection('aiidprod', 'classifications').findOne({ namespace: 'CSETv1' })).toMatchObject({ reports: [2] });
+
+            expect(await translations.countDocuments({ report_number: 2 })).toBe(2);
+
+            expect(await translations.countDocuments({ report_number: 1, dirty: true })).toBe(0);
+
+            const again = await request(UNDO, { id: operation_id });
+
+            expect(again.body.errors[0].message).toBe('Cannot undo: already_undone');
+        });
+
+        it('moves the deleted report\'s translations when its title and text are both kept', async () => {
+
+            await request(MERGE, { keep: 1, discard: 2, take: ['title', 'text'] });
+
+            const languages = await getCollection('translations', 'reports')
+                .find({ report_number: 1 }, { projection: { _id: 0, language: 1, title: 1 } })
+                .sort({ language: 1 })
+                .toArray();
+
+            expect(languages).toEqual([{ language: 'es', title: 'Title 2 es' }, { language: 'fr', title: 'Title 2 fr' }]);
+        });
+
+        it('refuses to undo once the kept report was edited', async () => {
+
+            const { operation_id } = (await request(MERGE, { keep: 2, discard: 1, take: [] })).body.data.editorMergeReports;
+
+            expect((await getCollection('aiidprod', 'incidents').findOne({ incident_id: 1 }))!.reports).toEqual([2, 5]);
+
+            await getCollection('aiidprod', 'reports').updateOne({ report_number: 2 }, { $set: { date_modified: new Date() } });
+
+            const undo = await request(UNDO, { id: operation_id });
+
+            expect(undo.body.errors[0].message).toBe('Cannot undo: changed_since');
         });
     });
 

@@ -30,6 +30,8 @@ const RecordLink = ({ row }) =>
     <Link to="/apps/submitted/">{row.title}</Link>
   );
 
+const recordNumber = (row) => row.incident_id ?? row.report_number ?? row.title;
+
 const HistoryLink = ({ row }) => {
   const { t } = useTranslation('editor');
 
@@ -87,7 +89,12 @@ const Changes = ({ userId, name, period }) => {
               render: (row) => formatDate(row.at),
             },
             { key: 'kind', title: t('Change'), render: (row) => kinds[row.kind] || row.kind },
-            { key: 'record', title: t('Record'), render: (row) => <RecordLink row={row} /> },
+            {
+              key: 'record',
+              title: t('Record'),
+              sortValue: recordNumber,
+              render: (row) => <RecordLink row={row} />,
+            },
             {
               key: 'title',
               title: t('Title'),
@@ -146,11 +153,12 @@ export const EditorActivity = () => {
             {
               key: 'name',
               title: t('Person'),
+              sortValue: (row) => row.name || row.userId,
               render: (row) => (
                 <>
                   {row.name || row.userId}
                   {!row.roles.includes('incident_editor') && !row.roles.includes('admin') && (
-                    <Badge color="gray" className="w-fit">
+                    <Badge color="gray" className="w-fit mt-1">
                       {t('Not an editor')}
                     </Badge>
                   )}
@@ -242,21 +250,29 @@ export const MostEditedRecords = () => {
           rowKey={(row) => `${row.collection}-${row.incident_id ?? row.report_number}`}
           rows={rows}
           columns={[
-            { key: 'record', title: t('Record'), render: (row) => <RecordLink row={row} /> },
+            {
+              key: 'record',
+              title: t('Record'),
+              sortValue: recordNumber,
+              render: (row) => <RecordLink row={row} />,
+            },
             { key: 'title', title: t('Title') },
             { key: 'edits', title: t('Edits') },
             {
               key: 'editors',
               title: t('Editors'),
+              sortValue: (row) => row.editors.length,
               render: (row) => row.editors.map((e) => e.name || e.userId).join(', '),
             },
             {
               key: 'back_and_forth',
               title: t('Changed back'),
+              sortValue: (row) =>
+                row.back_and_forth.reduce((sum, { count }) => sum + count, 0) || null,
               render: (row) => (
                 <div className="flex flex-wrap gap-1">
                   {row.back_and_forth.map(({ field, count }) => (
-                    <Badge key={field} color="warning" className="w-fit">
+                    <Badge key={field} color="info" className="w-fit">
                       {fields[field] || field} ×{count}
                     </Badge>
                   ))}

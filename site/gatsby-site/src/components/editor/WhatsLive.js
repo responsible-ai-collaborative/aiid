@@ -80,6 +80,9 @@ const BuildStatus = () => {
   return (
     <section className="mb-8" data-cy="build-status">
       <h3 className="text-lg font-semibold">{t('Builds')}</h3>
+      <p className="text-sm font-semibold text-red-700" data-cy="build-permission-notice">
+        {t('Do not click “Start build” without permission.')}
+      </p>
       <QueryError error={error} />
       {loading && !status && <Loading />}
       {status && !status.configured && (

@@ -434,6 +434,49 @@ test.describe('Submitted reports', () => {
         expect(updated.find((s) => s._id === submissions[0]._id)).toMatchObject({ status: 'pendingReview', rejection_reason: null });
     });
 
+    test('Filters the queue from the address and keeps the address up to date', async ({ page, login }) => {
+
+        await init();
+
+        const submissions = await getSubmissions();
+
+        await login({ customData: { first_name: 'Test', last_name: 'User', roles: ['incident_editor'] } });
+
+        const title = submissions[1].title;
+
+        const matching = submissions.filter((s) => s.title.toLowerCase().includes(title.toLowerCase()));
+
+        await page.goto(url + `?title=${encodeURIComponent(title)}`);
+
+        await expect(page.locator('[data-cy="input-filter-Title"]')).toHaveValue(title);
+
+        await expect(page.locator('[data-cy="row"]')).toHaveCount(matching.length);
+
+        await page.locator('[data-cy="clear-filters"]').click();
+
+        await expect(page.locator('[data-cy="row"]')).toHaveCount(Math.min(submissions.length, 10));
+
+        await expect(page).not.toHaveURL(/title=/);
+
+        await expect(page.locator('[data-cy="clear-filters"]')).toHaveCount(0);
+
+        // Filters set on the page are written into the address.
+        await page.locator('[data-cy="input-filter-Title"]').fill('sample');
+
+        await expect(page).toHaveURL(/title=sample/);
+
+        await expect(page.locator('[data-cy="clear-filters"]')).toBeVisible();
+
+        // A link can show rejected submissions without changing what the queue remembers.
+        await page.goto(url + '?rejected=1&sort=status');
+
+        await expect(page.locator('[data-cy="header-status"]').getByTestId('show-rejected-submissions')).toBeChecked();
+
+        await page.goto(url);
+
+        await expect(page.locator('[data-cy="header-status"]').getByTestId('show-rejected-submissions')).not.toBeChecked();
+    });
+
     test('Hides rejected submissions by default and shows them on request', async ({ page, login }) => {
 
         await init();

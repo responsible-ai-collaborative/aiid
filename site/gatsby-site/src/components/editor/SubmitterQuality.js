@@ -1,14 +1,17 @@
 import React from 'react';
 import { useMutation, useQuery } from '@apollo/client';
-import { Badge, Button, Select } from 'flowbite-react';
+import { Badge, Button } from 'flowbite-react';
 import { useTranslation } from 'react-i18next';
 import {
   EDITOR_REJECT_PENDING_SUBMISSIONS,
   EDITOR_SET_SUBMITTER_MARK,
   EDITOR_SUBMITTER_QUALITY,
 } from '../../graphql/editorConsole';
+import Link from 'components/ui/Link';
+import { submitterQueueUrl } from 'utils/submissionQueueQuery';
 import {
   DataTable,
+  EditorSelect,
   Empty,
   Loading,
   PanelHeader,
@@ -79,7 +82,7 @@ const SubmitterQuality = () => {
       <PanelHeader
         title={t('Submitter quality')}
         description={t(
-          'How each submitter’s submissions were decided in the period. Pending counts everything still in the queue. Marks are seen only by editors, next to the submitter in the review queue.'
+          'How each submitter’s submissions were decided in the period. Pending counts everything still in the queue. Choose a submitter to see their submissions in the review queue. Marks are seen only by editors, next to the submitter in the review queue.'
         )}
       >
         <PeriodSelect days={days} setDays={setDays} />
@@ -96,9 +99,17 @@ const SubmitterQuality = () => {
             {
               key: 'name',
               title: t('Submitter'),
+              sortValue: (row) => row.name || row.key,
               render: (row) => (
                 <>
-                  {row.name || row.key}
+                  <Link
+                    to={submitterQueueUrl(
+                      row.key_type === 'user' ? { account: row.key } : { name: row.name || row.key }
+                    )}
+                    data-cy="submitter-queue-link"
+                  >
+                    {row.name || row.key}
+                  </Link>
                   {row.key_type === 'name' && (
                     <div className="text-xs text-gray-600">{t('Not logged in')}</div>
                   )}
@@ -118,6 +129,7 @@ const SubmitterQuality = () => {
               key: 'rejection_reasons',
               title: t('Top rejection reasons'),
               className: 'max-w-xs',
+              sortValue: (row) => row.rejection_reasons[0]?.count,
               render: (row) => (
                 <ul className="m-0 p-0 list-none text-xs">
                   {row.rejection_reasons.map(({ reason, count }) => (
@@ -131,10 +143,11 @@ const SubmitterQuality = () => {
             {
               key: 'mark',
               title: t('Mark'),
+              sortValue: (row) => row.mark,
               render: (row) =>
                 row.can_mark ? (
                   <div>
-                    <Select
+                    <EditorSelect
                       sizing="sm"
                       value={row.mark || ''}
                       disabled={!!running}
@@ -144,7 +157,7 @@ const SubmitterQuality = () => {
                       <option value="">{t('None')}</option>
                       <option value="trusted">{t('Trusted')}</option>
                       <option value="spam">{t('Spam')}</option>
-                    </Select>
+                    </EditorSelect>
                     {row.mark && row.marked_by_name && (
                       <div className="text-xs text-gray-600">
                         {t('by {{name}}', { name: row.marked_by_name })}

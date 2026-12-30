@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
-import { Badge, Button, Select, TextInput } from 'flowbite-react';
+import { Badge, Button, TextInput } from 'flowbite-react';
 import { useTranslation } from 'react-i18next';
 import {
   EDITOR_DISMISS_DUPLICATE_CANDIDATE,
   EDITOR_DUPLICATE_CANDIDATES,
 } from '../../graphql/editorConsole';
 import {
+  EditorSelect,
   Empty,
   IncidentLink,
   Loading,
@@ -16,6 +17,7 @@ import {
   ReportLink,
   useEditorAction,
 } from './common';
+import ReportMergeModal from './ReportMergeModal';
 
 const LIMIT = 25;
 
@@ -80,6 +82,9 @@ const DuplicateCandidates = ({ onMerge }) => {
 
   const [skip, setSkip] = useState(0);
 
+  // The pair of reports being compared, as `{ a, b }` report numbers.
+  const [comparing, setComparing] = useState(null);
+
   const { data, loading, error, refetch } = useQuery(EDITOR_DUPLICATE_CANDIDATES, {
     variables: {
       kind,
@@ -111,10 +116,10 @@ const DuplicateCandidates = ({ onMerge }) => {
       <PanelHeader
         title={t('Possible duplicates')}
         description={t(
-          'Pairs of records that may be the same. “Not duplicates” hides a pair for every editor; incident pairs already marked as not similar are left out.'
+          'Pairs of records that may be the same. “Compare…” shows two reports side by side to merge them; “Not duplicates” hides a pair for every editor; incident pairs already marked as not similar are left out.'
         )}
       >
-        <Select
+        <EditorSelect
           sizing="sm"
           value={kind}
           data-cy="duplicate-kind"
@@ -125,7 +130,7 @@ const DuplicateCandidates = ({ onMerge }) => {
         >
           <option value="incidents">{t('Incidents')}</option>
           <option value="reports">{t('Reports')}</option>
-        </Select>
+        </EditorSelect>
         {kind === 'incidents' && (
           <form
             className="flex items-center gap-2"
@@ -153,7 +158,7 @@ const DuplicateCandidates = ({ onMerge }) => {
               onChange={(e) => setThresholdInput(e.target.value)}
               className="w-24"
             />
-            <Button size="xs" type="submit" color="light">
+            <Button size="xs" type="submit" color="gray">
               {t('Apply')}
             </Button>
           </form>
@@ -203,9 +208,20 @@ const DuplicateCandidates = ({ onMerge }) => {
                     {t('Merge…')}
                   </Button>
                 )}
+                {kind === 'reports' && (
+                  <Button
+                    size="xs"
+                    data-cy="compare-candidate"
+                    onClick={() =>
+                      setComparing({ a: candidate.a.report_number, b: candidate.b.report_number })
+                    }
+                  >
+                    {t('Compare…')}
+                  </Button>
+                )}
                 <Button
                   size="xs"
-                  color="light"
+                  color="gray"
                   disabled={!!running}
                   onClick={() => doDismiss(candidate)}
                   data-cy="dismiss-candidate"
@@ -218,6 +234,14 @@ const DuplicateCandidates = ({ onMerge }) => {
           <Pager skip={skip} limit={LIMIT} total={result.total} setSkip={setSkip} />
         </>
       )}
+      <ReportMergeModal
+        pair={comparing}
+        onClose={() => setComparing(null)}
+        onMerged={async () => {
+          setComparing(null);
+          await refetch();
+        }}
+      />
     </div>
   );
 };
