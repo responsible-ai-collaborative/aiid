@@ -1,11 +1,83 @@
 import useToastContext, { SEVERITY } from 'hooks/useToast';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { Formik, useFormikContext, validateYupSchema, yupToFormErrors } from 'formik';
+import { Button } from 'flowbite-react';
 import { getCloudinaryPublicID } from 'utils/cloudinary';
-import StepOne from '../forms/SubmissionWizard/StepOne';
-import StepTwo from '../forms/SubmissionWizard/StepTwo';
-import StepThree from '../forms/SubmissionWizard/StepThree';
+import StepOne, { stepOneValidationSchema } from '../forms/SubmissionWizard/StepOne';
+import StepTwo, { stepTwoValidationSchema } from '../forms/SubmissionWizard/StepTwo';
+import StepThree, {
+  stepThreeValidationSchema,
+  withEntityLists,
+} from '../forms/SubmissionWizard/StepThree';
+import SubmissionButton from '../forms/SubmissionWizard/SubmissionButton';
 import { useUserContext } from 'contexts/UserContext';
+
+const SCHEMAS = [stepOneValidationSchema, stepTwoValidationSchema, stepThreeValidationSchema];
+
+/** Step three is about the new incident, so only a report of a new incident has it. */
+export const hasStepThree = (values) =>
+  !!values.is_incident_report && !(values.incident_ids?.length > 0);
+
+/** The steps that apply to `values`, by index */
+const stepsFor = (values) => (hasStepThree(values) ? [0, 1, 2] : [0, 1]);
+
+/** A step's validation errors for `values`, as Formik holds them */
+const stepErrors = async (step, values) => {
+  try {
+    await validateYupSchema(values, SCHEMAS[step]);
+
+    return {};
+  } catch (error) {
+    return yupToFormErrors(error);
+  }
+};
+
+const touchedFor = (errors) => Object.fromEntries(Object.keys(errors).map((key) => [key, true]));
+
+/** The single submit button of "Expand all", which checks every step at once */
+const ExpandedSubmit = ({ submit }) => {
+  const { values, validateForm, setTouched } = useFormikContext();
+
+  const [invalid, setInvalid] = useState(false);
+
+  const [submitting, setSubmitting] = useState(false);
+
+  return (
+    <div className="flex flex-col items-end gap-2 mb-6">
+      <SubmissionButton
+        data-cy="submit-expanded"
+        disabled={submitting}
+        onClick={async () => {
+          const errors = await validateForm();
+
+          setInvalid(Object.keys(errors).length > 0);
+
+          if (Object.keys(errors).length > 0) {
+            setTouched(touchedFor(errors));
+
+            return;
+          }
+
+          setSubmitting(true);
+
+          try {
+            await submit(values);
+          } catch (error) {
+            // The wizard shows the failure
+          } finally {
+            setSubmitting(false);
+          }
+        }}
+      />
+      {invalid && (
+        <div className="text-danger">
+          <Trans ns="validation">Please review. Some data is missing.</Trans>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const SubmissionWizard = ({
   submitForm,
@@ -17,11 +89,27 @@ const SubmissionWizard = ({
 }) => {
   const [data, setData] = useState(initialValues);
 
+  const addToast = useToastContext();
+
+  const { t } = useTranslation(['submit']);
+
   useEffect(() => {
     setData({ ...initialValues });
   }, [initialValues]);
 
   const [currentStep, setCurrentStep] = useState(0);
+
+  // All three steps on one page, in one form. SEE: #4051
+  const [expanded, setExpanded] = useState(false);
+
+  // The form on the page: the current step's, or the expanded one
+  const formRef = useRef(null);
+
+  // The errors of a step the visitor is sent back to on submitting, shown when it opens
+  const [revealed, setRevealed] = useState(null);
+
+  /** The submission so far, with what is in the form on the page */
+  const currentValues = () => ({ ...data, ...(formRef.current?.values || {}) });
 
   const [steps, setSteps] = useState([]);
 
@@ -35,8 +123,31 @@ const SubmissionWizard = ({
     setSubmissionFailed(false);
     setSubmissionComplete(false);
     setData((prev) => ({ ...prev, ...newData }));
+    setRevealed(null);
 
     if (final) {
+      // The steps can be visited in any order (SEE: #4066), so the ones not on the page may be
+      // incomplete. The first of those opens, with its errors shown, instead of submitting.
+      const values = { ...data, ...newData };
+
+      for (const step of stepsFor(values)) {
+        const errors = await stepErrors(step, values);
+
+        if (Object.keys(errors).length > 0) {
+          setRevealed({ step, errors, touched: touchedFor(errors) });
+          setExpanded(false);
+          setCurrentStep(step);
+          scrollToTop();
+
+          addToast({
+            message: t('Please complete this step before submitting.'),
+            severity: SEVERITY.warning,
+          });
+
+          return;
+        }
+      }
+
       try {
         await submitForm({ ...data, ...newData });
         setSubmissionComplete(true);
@@ -56,13 +167,69 @@ const SubmissionWizard = ({
 
   const handlePreviousStep = (newData) => {
     setData((prev) => ({ ...prev, ...newData }));
+    setRevealed(null);
     scrollToTop();
     setCurrentStep((prev) => prev - 1);
   };
 
-  const addToast = useToastContext();
+  /** Opens a step without checking the one on the page, keeping what was entered. SEE: #4066 */
+  const goToStep = (step) => {
+    setData(currentValues());
+    setRevealed(null);
+    setCurrentStep(step);
+  };
 
-  const { t } = useTranslation(['submit']);
+  const toggleExpanded = () => {
+    const values = currentValues();
+
+    setData(values);
+    setRevealed(null);
+
+    if (expanded) {
+      // Back to the steps, at one that applies to what was entered
+      setCurrentStep((step) => Math.min(step, stepsFor(values).length - 1));
+    }
+
+    setExpanded(!expanded);
+  };
+
+  const stepNames = [
+    t('Step 1 - main information'),
+    t('Step 2 - additional information'),
+    t('Step 3 - Tell us more about the incident'),
+  ];
+
+  const navigation = (values) => (
+    <nav
+      aria-label={t('Submission steps')}
+      className="flex flex-wrap items-center gap-2 mt-6"
+      data-cy="submission-steps"
+    >
+      {!expanded &&
+        stepNames.map((name, step) => (
+          <Button
+            key={step}
+            size="xs"
+            color={step === currentStep ? 'info' : 'light'}
+            aria-current={step === currentStep ? 'step' : undefined}
+            disabled={!stepsFor(values).includes(step)}
+            onClick={() => step !== currentStep && goToStep(step)}
+            data-cy={`go-to-step-${step + 1}`}
+          >
+            {name}
+          </Button>
+        ))}
+      <Button
+        size="xs"
+        color="light"
+        className="ml-auto"
+        onClick={toggleExpanded}
+        data-cy="expand-steps"
+      >
+        {expanded ? t('Show one step at a time') : t('Expand all')}
+      </Button>
+    </nav>
+  );
 
   const { loading, user } = useUserContext();
 
@@ -178,6 +345,9 @@ const SubmissionWizard = ({
     const steps = [
       <StepOne
         key={'submission-step-1'}
+        formRef={formRef}
+        navigation={navigation}
+        revealed={revealed?.step === 0 ? revealed : null}
         next={handleNextStep}
         data={data}
         name={t('Step 1 - main information')}
@@ -192,6 +362,9 @@ const SubmissionWizard = ({
       />,
       <StepTwo
         key={'submission-step-2'}
+        formRef={formRef}
+        navigation={navigation}
+        revealed={revealed?.step === 1 ? revealed : null}
         next={handleNextStep}
         previous={handlePreviousStep}
         data={data}
@@ -204,6 +377,9 @@ const SubmissionWizard = ({
       />,
       <StepThree
         key={'submission-step-3'}
+        formRef={formRef}
+        navigation={navigation}
+        revealed={revealed?.step === 2 ? revealed : null}
         next={handleNextStep}
         previous={handlePreviousStep}
         data={data}
@@ -217,7 +393,60 @@ const SubmissionWizard = ({
     ].filter(Boolean);
 
     setSteps(steps);
-  }, [data, submissionFailed, parsingNews, submissionComplete, submissionReset]);
+  }, [
+    data,
+    submissionFailed,
+    parsingNews,
+    submissionComplete,
+    submissionReset,
+    currentStep,
+    expanded,
+    revealed,
+  ]);
+
+  if (expanded) {
+    const shared = {
+      data,
+      validateAndSubmitForm,
+      submissionFailed,
+      submissionComplete,
+      submissionReset,
+      setSavingInLocalStorage,
+      sharedForm: true,
+    };
+
+    return (
+      <Formik
+        innerRef={formRef}
+        initialValues={withEntityLists(data)}
+        validate={async (values) => {
+          const errors = await Promise.all(
+            stepsFor(values).map((step) => stepErrors(step, values))
+          );
+
+          return Object.assign({}, ...errors);
+        }}
+        onSubmit={() => {}}
+        enableReinitialize
+      >
+        {({ values }) => (
+          <div data-cy="expanded-submission">
+            {navigation(values)}
+            <StepOne
+              {...shared}
+              name={stepNames[0]}
+              parseNewsUrl={parseNewsUrl}
+              parsingNews={parsingNews}
+              urlFromQueryString={urlFromQueryString}
+            />
+            <StepTwo {...shared} name={stepNames[1]} />
+            {hasStepThree(values) && <StepThree {...shared} name={stepNames[2]} />}
+            <ExpandedSubmit submit={(values) => handleNextStep(values, true)} />
+          </div>
+        )}
+      </Formik>
+    );
+  }
 
   return <div>{steps[currentStep]}</div>;
 };

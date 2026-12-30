@@ -45,59 +45,59 @@ const withDateDownloaded = (data) => ({
   date_downloaded: data?.date_downloaded || format(new Date(), 'yyyy-MM-dd'),
 });
 
+/**
+ * The authors field holds a list of names, and yup casts it to a comma-joined
+ * string before validating, so a `max()` on the field would cap the whole list
+ * rather than a name. Each author is bounded instead, matching
+ * `src/components/submissions/schemas.js`. SEE: #4045
+ */
+const eachAuthorIsShort = (value) =>
+  !value ||
+  String(value)
+    .split(',')
+    .every((author) => author.trim().length <= 200);
+
+export const stepOneValidationSchema = yup.object().shape({
+  title: yup
+    .string()
+    .min(6, '*Title must have at least 6 characters')
+    .max(500, "*Titles can't be longer than 500 characters")
+    .required('*Title is required')
+    .nullable(),
+  authors: yup
+    .string()
+    .required('*Author is required. Anonymous or the publication can be entered.')
+    .min(3, '*Authors must have at least 3 characters')
+    .test('author-length', "*Each author can't be longer than 200 characters", eachAuthorIsShort)
+    .nullable(),
+  date_published: yup
+    .string()
+    .matches(dateRegExp, '*Date is not valid, must be `YYYY-MM-DD`')
+    .required('*Date published is required')
+    .test(isPastDate)
+    .nullable(),
+  date_downloaded: yup
+    .string()
+    .matches(dateRegExp, '*Date is not valid, must be `YYYY-MM-DD`')
+    .required('*Date downloaded required')
+    .test(isPastDate)
+    .nullable(),
+  url: yup
+    .string()
+    .url('*Must enter URL in http://www.example.com format')
+    .required('*URL required')
+    .nullable(),
+  text: yup
+    .string()
+    .min(80, `*Text must have at least 80 characters`)
+    .max(TEXT_MAX_CHARACTERS, `*Text can’t be longer than 50000 characters`)
+    .required('*Text is required'),
+  incident_id: yup.number().positive().integer('*Must be an incident number or empty'),
+  incident_date: yup.date(),
+});
+
 const StepOne = (props) => {
   const [data, setData] = useState(() => withDateDownloaded(props.data));
-
-  /**
-   * The authors field holds a list of names, and yup casts it to a comma-joined
-   * string before validating, so a `max()` on the field would cap the whole list
-   * rather than a name. Each author is bounded instead, matching
-   * `src/components/submissions/schemas.js`. SEE: #4045
-   */
-  const eachAuthorIsShort = (value) =>
-    !value ||
-    String(value)
-      .split(',')
-      .every((author) => author.trim().length <= 200);
-
-  const stepOneValidationSchema = yup.object().shape({
-    title: yup
-      .string()
-      .min(6, '*Title must have at least 6 characters')
-      .max(500, "*Titles can't be longer than 500 characters")
-      .required('*Title is required')
-      .nullable(),
-    authors: yup
-      .string()
-      .required('*Author is required. Anonymous or the publication can be entered.')
-      .min(3, '*Authors must have at least 3 characters')
-      .test('author-length', "*Each author can't be longer than 200 characters", eachAuthorIsShort)
-      .nullable(),
-    date_published: yup
-      .string()
-      .matches(dateRegExp, '*Date is not valid, must be `YYYY-MM-DD`')
-      .required('*Date published is required')
-      .test(isPastDate)
-      .nullable(),
-    date_downloaded: yup
-      .string()
-      .matches(dateRegExp, '*Date is not valid, must be `YYYY-MM-DD`')
-      .required('*Date downloaded required')
-      .test(isPastDate)
-      .nullable(),
-    url: yup
-      .string()
-      .url('*Must enter URL in http://www.example.com format')
-      .required('*URL required')
-      .nullable(),
-    text: yup
-      .string()
-      .min(80, `*Text must have at least 80 characters`)
-      .max(TEXT_MAX_CHARACTERS, `*Text can’t be longer than 50000 characters`)
-      .required('*Text is required'),
-    incident_id: yup.number().positive().integer('*Must be an incident number or empty'),
-    incident_date: yup.date(),
-  });
 
   const handleSubmit = (values, last = false) => {
     props.next(values, last);
@@ -107,32 +107,55 @@ const StepOne = (props) => {
     setData(withDateDownloaded(props.data));
   }, [props.data]);
 
+  const details = (
+    <FormDetails
+      sharedForm={props.sharedForm}
+      parsingNews={props.parsingNews}
+      parseNewsUrl={props.parseNewsUrl}
+      schema={stepOneValidationSchema}
+      submitForm={handleSubmit}
+      validateAndSubmitForm={props.validateAndSubmitForm}
+      submissionFailed={props.submissionFailed}
+      submissionComplete={props.submissionComplete}
+      submissionReset={props.submissionReset}
+      urlFromQueryString={props.urlFromQueryString}
+      setSavingInLocalStorage={props.setSavingInLocalStorage}
+    />
+  );
+
+  // In "Expand all" the wizard holds one form for every step. SEE: SubmissionWizard.js
+  if (props.sharedForm) {
+    return (
+      <StepContainer name={props.name} childClassName="p-6">
+        {details}
+      </StepContainer>
+    );
+  }
+
   return (
-    <StepContainer name={props.name} childClassName="p-6">
-      <Formik
-        initialValues={data}
-        onSubmit={() => {}}
-        validationSchema={stepOneValidationSchema}
-        enableReinitialize
-      >
-        <FormDetails
-          parsingNews={props.parsingNews}
-          parseNewsUrl={props.parseNewsUrl}
-          schema={stepOneValidationSchema}
-          submitForm={handleSubmit}
-          validateAndSubmitForm={props.validateAndSubmitForm}
-          submissionFailed={props.submissionFailed}
-          submissionComplete={props.submissionComplete}
-          submissionReset={props.submissionReset}
-          urlFromQueryString={props.urlFromQueryString}
-          setSavingInLocalStorage={props.setSavingInLocalStorage}
-        />
-      </Formik>
-    </StepContainer>
+    <Formik
+      innerRef={props.formRef}
+      initialValues={data}
+      initialErrors={props.revealed?.errors}
+      initialTouched={props.revealed?.touched}
+      onSubmit={() => {}}
+      validationSchema={stepOneValidationSchema}
+      enableReinitialize
+    >
+      {({ values }) => (
+        <>
+          {props.navigation?.(values)}
+          <StepContainer name={props.name} childClassName="p-6">
+            {details}
+          </StepContainer>
+        </>
+      )}
+    </Formik>
   );
 };
 
 const FormDetails = ({
+  sharedForm,
   parsingNews,
   parseNewsUrl,
   schema,
@@ -465,61 +488,66 @@ const FormDetails = ({
           </FieldContainer>
         )}
 
-        <div className="flex justify-end mt-8 gap-2">
-          <Button
-            data-cy="to-step-2"
-            color={'light'}
-            disabled={isSubmitting || parsingNews}
-            onClick={() => {
-              setSubmitCount(submitCount + 1);
-              validateAndSubmitForm(
-                false,
-                setIsSubmitting,
-                isValid,
-                validateForm,
-                setFieldTouched,
-                values,
-                submitForm
-              );
-            }}
-          >
-            <Trans>Add more info</Trans>
-            <svg
-              aria-hidden="true"
-              className="ml-2 w-5 h-5"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                fillRule="evenodd"
-                d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z"
-                clipRule="evenodd"
-              ></path>
-            </svg>
-          </Button>
-        </div>
-        <div className="flex justify-end mt-4 gap-2">
-          <SubmissionButton
-            data-cy="submit-step-1"
-            disabled={isSubmitting || parsingNews}
-            onClick={() => {
-              setSubmitCount(submitCount + 1);
-              validateAndSubmitForm(
-                true,
-                setIsSubmitting,
-                isValid,
-                validateForm,
-                setFieldTouched,
-                values,
-                submitForm
-              );
-            }}
-          />
-        </div>
+        {/* The wizard's own submit button replaces these in "Expand all" */}
+        {!sharedForm && (
+          <>
+            <div className="flex justify-end mt-8 gap-2">
+              <Button
+                data-cy="to-step-2"
+                color={'light'}
+                disabled={isSubmitting || parsingNews}
+                onClick={() => {
+                  setSubmitCount(submitCount + 1);
+                  validateAndSubmitForm(
+                    false,
+                    setIsSubmitting,
+                    isValid,
+                    validateForm,
+                    setFieldTouched,
+                    values,
+                    submitForm
+                  );
+                }}
+              >
+                <Trans>Add more info</Trans>
+                <svg
+                  aria-hidden="true"
+                  className="ml-2 w-5 h-5"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z"
+                    clipRule="evenodd"
+                  ></path>
+                </svg>
+              </Button>
+            </div>
+            <div className="flex justify-end mt-4 gap-2">
+              <SubmissionButton
+                data-cy="submit-step-1"
+                disabled={isSubmitting || parsingNews}
+                onClick={() => {
+                  setSubmitCount(submitCount + 1);
+                  validateAndSubmitForm(
+                    true,
+                    setIsSubmitting,
+                    isValid,
+                    validateForm,
+                    setFieldTouched,
+                    values,
+                    submitForm
+                  );
+                }}
+              />
+            </div>
+          </>
+        )}
       </Form>
 
-      {!isValid && submitCount > 0 && (
+      {!sharedForm && !isValid && submitCount > 0 && (
         <div className="text-danger text-right">
           <Trans ns="validation">Please review. Some data is missing.</Trans>
         </div>

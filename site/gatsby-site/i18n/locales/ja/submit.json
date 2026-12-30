@@ -84,5 +84,9 @@
   "Incident Title": "インシデントタイトル",
   "Incident title": "インシデントのタイトル",
   "Related News Digest": "関連ニュースダイジェスト",
-  "This summary features AI-related news, identified and matched to our database via NLP for textual similarity, including potential incidents and highlighted harm keywords.": "この要約には、AI関連のニュースが含まれており、テキストの類似性に基づいてデータベースに特定され、一致させられた潜在的なインシデントと強調された危害キーワードが含まれています。"
+  "This summary features AI-related news, identified and matched to our database via NLP for textual similarity, including potential incidents and highlighted harm keywords.": "この要約には、AI関連のニュースが含まれており、テキストの類似性に基づいてデータベースに特定され、一致させられた潜在的なインシデントと強調された危害キーワードが含まれています。",
+  "Expand all": "すべて表示",
+  "Show one step at a time": "1ステップずつ表示",
+  "Submission steps": "投稿の手順",
+  "Please complete this step before submitting.": "送信する前にこのステップを完了してください。"
 }

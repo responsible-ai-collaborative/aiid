@@ -138,6 +138,140 @@ test.describe('The Submit form', () => {
         });
     });
 
+    test('Should move between steps in any order, keeping what was entered', async ({ page }) => {
+
+        // SEE: #4066
+        await page.goto(url);
+
+        await page.locator('input[name="title"]').fill('A title still being written');
+
+        await page.locator('[data-cy="go-to-step-2"]').click();
+
+        await expect(page.locator('[data-cy="go-to-step-2"]')).toHaveAttribute('aria-current', 'step');
+
+        await page.locator('input[name="submitters"]').fill('Jane Doe');
+
+        await page.keyboard.press('Enter');
+
+        await page.locator('[data-cy="go-to-step-3"]').click();
+
+        await page.locator('textarea[name="description"]').fill('A description');
+
+        await page.locator('[data-cy="go-to-step-1"]').click();
+
+        await expect(page.locator('input[name="title"]')).toHaveValue('A title still being written');
+
+        // Nothing on step one is flagged for leaving it incomplete
+        await expect(page.getByText('*URL required')).toHaveCount(0);
+
+        await page.locator('[data-cy="go-to-step-2"]').click();
+
+        await expect(page.locator('.rbt-token', { hasText: 'Jane Doe' })).toBeVisible();
+
+        await page.locator('[data-cy="go-to-step-3"]').click();
+
+        await expect(page.locator('textarea[name="description"]')).toHaveValue('A description');
+    });
+
+    test('Should open an incomplete step instead of submitting', async ({ page }) => {
+
+        let inserts = 0;
+
+        page.on('request', (req) => {
+            if (req.url().includes('graphql') && req.postDataJSON()?.operationName === 'InsertSubmission') inserts++;
+        });
+
+        await page.goto(url);
+
+        await page.locator('[data-cy="go-to-step-3"]').click();
+
+        await page.locator('[data-cy="submit-step-3"]').click();
+
+        await expect(page.locator('[data-cy="toast"]').first()).toContainText('Please complete this step before submitting.');
+
+        await expect(page.locator('[data-cy="go-to-step-1"]')).toHaveAttribute('aria-current', 'step');
+
+        await expect(page.getByText('*URL required')).toBeVisible();
+
+        await expect(page.getByText('*Title is required')).toBeVisible();
+
+        expect(inserts).toBe(0);
+    });
+
+    test('Should show and submit all steps at once with Expand all', async ({ page }) => {
+
+        // SEE: #4051
+        await conditionalIntercept(page, '**/parseNews**', () => true, parseNews, 'parseNews');
+
+        await page.goto(url);
+
+        await page.locator('[data-cy="expand-steps"]').click();
+
+        const expanded = page.locator('[data-cy="expanded-submission"]');
+
+        await expect(expanded).toBeVisible();
+
+        // No step-by-step buttons, one submit button
+        await expect(page.locator('[data-cy="to-step-2"]')).toHaveCount(0);
+
+        await expect(page.locator('[data-cy="submit-expanded"]')).toHaveCount(1);
+
+        await page.locator('[data-cy="submit-expanded"]').click();
+
+        await expect(page.getByText('*URL required')).toBeVisible();
+
+        // Still all on one page, and nothing was submitted
+        await expect(expanded).toBeVisible();
+
+        // The button asks for confirmation on each click; the first was accepted above
+        page.on('dialog', (dialog) => dialog.accept());
+
+        await page.locator('input[name="url"]').fill(
+            `https://www.arstechnica.com/gadgets/2017/11/youtube-to-crack-down-on-inappropriate-content-masked-as-kids-cartoons/`
+        );
+
+        await page.locator('button:has-text("Fetch info")').click();
+
+        await waitForRequest('parseNews');
+
+        await page.locator('input[name="submitters"]').fill('Jane Doe');
+
+        await page.keyboard.press('Enter');
+
+        await page.locator('textarea[name="description"]').fill('Described with every step on the page');
+
+        // Back to one step at a time and out again keeps the values
+        await page.locator('[data-cy="expand-steps"]').click();
+
+        await expect(page.locator('[data-cy="go-to-step-1"]')).toBeVisible();
+
+        await page.locator('[data-cy="expand-steps"]').click();
+
+        await expect(page.locator('textarea[name="description"]')).toHaveValue('Described with every step on the page');
+
+        await page.locator('[data-cy="submit-expanded"]').click();
+
+        await expect(page.locator('.tw-toast:has-text("Report successfully added to review queue. You can see your submission")')).toBeVisible();
+
+        const { data } = await query({
+            query: gql`
+              query {
+                submission(sort: { _id: DESC }) {
+                    title
+                    submitters
+                    description
+                }
+              }
+            `,
+        });
+
+        expect(data.submission).toMatchObject({
+            title: "YouTube to crack down on inappropriate content masked as kids’ cartoons",
+            submitters: ['Jane Doe'],
+            description: 'Described with every step on the page',
+        });
+    });
+
     test('Should autocomplete entities', async ({ page, skipOnEmptyEnvironment }) => {
 
         await conditionalIntercept(
