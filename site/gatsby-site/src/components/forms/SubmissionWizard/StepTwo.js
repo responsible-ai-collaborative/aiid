@@ -24,29 +24,29 @@ import SubmissionButton from './SubmissionButton';
 import TextInputGroup from '../TextInputGroup';
 import { writeStoredJSON } from 'utils/storage';
 
+// Schema for yup
+export const stepTwoValidationSchema = yup.object().shape({
+  submitters: yup
+    .string()
+    .matches(/^.{3,}$/, {
+      excludeEmptyString: true,
+      message: '*Submitter must have at least 3 characters',
+    })
+    .matches(/^.{3,200}$/, {
+      excludeEmptyString: true,
+      message: "*Submitter list can't be longer than 200 characters",
+    }),
+  image_url: yup
+    .string()
+    .matches(
+      /((https?):\/\/)(\S)*$/,
+      '*Must enter URL in http://www.example.com/images/preview.png format'
+    ),
+  editor_notes: yup.string(),
+});
+
 const StepTwo = (props) => {
   const [data, setData] = useState(props.data);
-
-  // Schema for yup
-  const stepTwoValidationSchema = yup.object().shape({
-    submitters: yup
-      .string()
-      .matches(/^.{3,}$/, {
-        excludeEmptyString: true,
-        message: '*Submitter must have at least 3 characters',
-      })
-      .matches(/^.{3,200}$/, {
-        excludeEmptyString: true,
-        message: "*Submitter list can't be longer than 200 characters",
-      }),
-    image_url: yup
-      .string()
-      .matches(
-        /((https?):\/\/)(\S)*$/,
-        '*Must enter URL in http://www.example.com/images/preview.png format'
-      ),
-    editor_notes: yup.string(),
-  });
 
   const handleSubmit = (values, last) => {
     props.next(values, last);
@@ -56,31 +56,54 @@ const StepTwo = (props) => {
     setData({ ...props.data });
   }, [props.data]);
 
+  const details = (
+    <FormDetails
+      sharedForm={props.sharedForm}
+      data={data}
+      previous={props.previous}
+      schema={stepTwoValidationSchema}
+      submitForm={handleSubmit}
+      validateAndSubmitForm={props.validateAndSubmitForm}
+      submissionFailed={props.submissionFailed}
+      setSavingInLocalStorage={props.setSavingInLocalStorage}
+      submissionComplete={props.submissionComplete}
+      submissionReset={props.submissionReset}
+    />
+  );
+
+  // In "Expand all" the wizard holds one form for every step. SEE: SubmissionWizard.js
+  if (props.sharedForm) {
+    return (
+      <StepContainer name={props.name} childClassName="p-6">
+        {details}
+      </StepContainer>
+    );
+  }
+
   return (
-    <StepContainer name={props.name} childClassName="p-6">
-      <Formik
-        initialValues={data}
-        onSubmit={() => {}}
-        validationSchema={stepTwoValidationSchema}
-        enableReinitialize
-      >
-        <FormDetails
-          data={data}
-          previous={props.previous}
-          schema={stepTwoValidationSchema}
-          submitForm={handleSubmit}
-          validateAndSubmitForm={props.validateAndSubmitForm}
-          submissionFailed={props.submissionFailed}
-          setSavingInLocalStorage={props.setSavingInLocalStorage}
-          submissionComplete={props.submissionComplete}
-          submissionReset={props.submissionReset}
-        />
-      </Formik>
-    </StepContainer>
+    <Formik
+      innerRef={props.formRef}
+      initialValues={data}
+      initialErrors={props.revealed?.errors}
+      initialTouched={props.revealed?.touched}
+      onSubmit={() => {}}
+      validationSchema={stepTwoValidationSchema}
+      enableReinitialize
+    >
+      {({ values }) => (
+        <>
+          {props.navigation?.(values)}
+          <StepContainer name={props.name} childClassName="p-6">
+            {details}
+          </StepContainer>
+        </>
+      )}
+    </Formik>
   );
 };
 
 const FormDetails = ({
+  sharedForm,
   data,
   previous,
   schema,
@@ -113,9 +136,12 @@ const FormDetails = ({
   } = useFormikContext();
 
   useEffect(() => {
-    Object.keys(errors).map((key) => {
-      setFieldTouched(key, true);
-    });
+    // Only this step's fields: in "Expand all" the form holds the other steps' too.
+    Object.keys(errors)
+      .filter((key) => key in schema.fields)
+      .map((key) => {
+        setFieldTouched(key, true);
+      });
   }, [data, errors]);
 
   useEffect(() => {
@@ -232,100 +258,105 @@ const FormDetails = ({
           />
         </FieldContainer>
 
-        <div
-          className={`flex ${
-            data.is_incident_report && data.incident_ids.length == 0
-              ? 'flex-col'
-              : 'justify-between'
-          } mt-8`}
-        >
-          <div className="flex justify-between">
-            <Button type="button" color={'light'} onClick={() => previous(values)}>
-              <svg
-                aria-hidden="true"
-                className="mr-2 w-5 h-5"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M7.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l2.293 2.293a1 1 0 010 1.414z"
-                  clipRule="evenodd"
-                ></path>
-              </svg>
-              <Trans>Previous</Trans>
-            </Button>
+        {/* The wizard's own submit button replaces these in "Expand all" */}
+        {!sharedForm && (
+          <>
+            <div
+              className={`flex ${
+                data.is_incident_report && data.incident_ids.length == 0
+                  ? 'flex-col'
+                  : 'justify-between'
+              } mt-8`}
+            >
+              <div className="flex justify-between">
+                <Button type="button" color={'light'} onClick={() => previous(values)}>
+                  <svg
+                    aria-hidden="true"
+                    className="mr-2 w-5 h-5"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M7.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l2.293 2.293a1 1 0 010 1.414z"
+                      clipRule="evenodd"
+                    ></path>
+                  </svg>
+                  <Trans>Previous</Trans>
+                </Button>
 
-            {data.is_incident_report && data.incident_ids.length == 0 && (
-              <Button
-                data-cy="to-step-3"
-                color={'light'}
-                disabled={isSubmitting}
-                onClick={() => {
-                  setSubmitCount(submitCount + 1);
-                  validateAndSubmitForm(
-                    false,
-                    setIsSubmitting,
-                    isValid,
-                    validateForm,
-                    setFieldTouched,
-                    values,
-                    submitForm
-                  );
-                }}
-              >
-                <span className="lg:hidden">
-                  <Trans>More</Trans>
-                </span>
-                <span className="hidden lg:inline">
-                  <Trans>Add more info</Trans>
-                </span>
-                <svg
-                  aria-hidden="true"
-                  className="ml-2 w-5 h-5"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z"
-                    clipRule="evenodd"
-                  ></path>
-                </svg>
-              </Button>
-            )}
-          </div>
+                {data.is_incident_report && data.incident_ids.length == 0 && (
+                  <Button
+                    data-cy="to-step-3"
+                    color={'light'}
+                    disabled={isSubmitting}
+                    onClick={() => {
+                      setSubmitCount(submitCount + 1);
+                      validateAndSubmitForm(
+                        false,
+                        setIsSubmitting,
+                        isValid,
+                        validateForm,
+                        setFieldTouched,
+                        values,
+                        submitForm
+                      );
+                    }}
+                  >
+                    <span className="lg:hidden">
+                      <Trans>More</Trans>
+                    </span>
+                    <span className="hidden lg:inline">
+                      <Trans>Add more info</Trans>
+                    </span>
+                    <svg
+                      aria-hidden="true"
+                      className="ml-2 w-5 h-5"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z"
+                        clipRule="evenodd"
+                      ></path>
+                    </svg>
+                  </Button>
+                )}
+              </div>
 
-          <div
-            className={`flex ${
-              data.is_incident_report && data.incident_ids.length == 0
-                ? 'justify-end mt-4'
-                : 'justify-between'
-            }`}
-          >
-            <SubmissionButton
-              data-cy="submit-step-2"
-              disabled={isSubmitting}
-              onClick={() => {
-                setSubmitCount(submitCount + 1);
-                validateAndSubmitForm(
-                  true,
-                  setIsSubmitting,
-                  isValid,
-                  validateForm,
-                  setFieldTouched,
-                  values,
-                  submitForm
-                );
-              }}
-            />
-          </div>
-        </div>
+              <div
+                className={`flex ${
+                  data.is_incident_report && data.incident_ids.length == 0
+                    ? 'justify-end mt-4'
+                    : 'justify-between'
+                }`}
+              >
+                <SubmissionButton
+                  data-cy="submit-step-2"
+                  disabled={isSubmitting}
+                  onClick={() => {
+                    setSubmitCount(submitCount + 1);
+                    validateAndSubmitForm(
+                      true,
+                      setIsSubmitting,
+                      isValid,
+                      validateForm,
+                      setFieldTouched,
+                      values,
+                      submitForm
+                    );
+                  }}
+                />
+              </div>
+            </div>
+          </>
+        )}
       </Form>
 
-      {!isValid && submitCount > 0 && (
+      {!sharedForm && !isValid && submitCount > 0 && (
         <div className="text-danger">
           <Trans ns="validation">Please review. Some data is missing.</Trans>
         </div>

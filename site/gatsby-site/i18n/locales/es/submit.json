@@ -84,5 +84,9 @@
   "Incident Title": "Título del Incidente",
   "Incident title": "Título del incidente",
   "Related News Digest": "Resumen de noticias relacionadas",
-  "This summary features AI-related news, identified and matched to our database via NLP for textual similarity, including potential incidents and highlighted harm keywords.": "Este resumen presenta noticias relacionadas con la IA, identificadas y emparejadas con nuestra base de datos mediante PNL para similitud textual, incluyendo incidentes potenciales y palabras clave de daño destacadas."
+  "This summary features AI-related news, identified and matched to our database via NLP for textual similarity, including potential incidents and highlighted harm keywords.": "Este resumen presenta noticias relacionadas con la IA, identificadas y emparejadas con nuestra base de datos mediante PNL para similitud textual, incluyendo incidentes potenciales y palabras clave de daño destacadas.",
+  "Expand all": "Mostrar todo",
+  "Show one step at a time": "Mostrar un paso a la vez",
+  "Submission steps": "Pasos del envío",
+  "Please complete this step before submitting.": "Complete este paso antes de enviar."
 }
