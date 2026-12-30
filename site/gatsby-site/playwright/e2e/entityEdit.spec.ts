@@ -31,6 +31,9 @@ test.describe('Edit Entity', () => {
       await page.locator(`[name=${key}]`).fill(values[key]);
     }
 
+    // Keeps the entity at its address. Moving it is tested below.
+    await page.locator('[data-cy="entity-move-address"]').uncheck();
+
     await page.getByText("Save", { exact: true }).click();
 
     const now = new Date();
@@ -79,6 +82,8 @@ test.describe('Edit Entity', () => {
         await page.locator(`[name=${key}]`).fill(values[key]);
       }
 
+      await page.locator('[data-cy="entity-move-address"]').uncheck();
+
       await conditionalIntercept(
         page,
         '**/graphql',
@@ -103,6 +108,97 @@ test.describe('Edit Entity', () => {
       await expect(page.locator('.tw-toast')).toContainText('Error updating Entity.');
     }
   );
+
+  test('Should move an Entity to the address its new name gives', async ({ page, login, skipOnEmptyEnvironment }) => {
+
+    // SEE: #4067
+
+    await init();
+
+    await login();
+
+    await page.goto(url);
+
+    await page.locator('[name=name]').fill('Entity One');
+
+    await expect(page.locator('[data-cy="entity-move-address"]')).toBeChecked();
+
+    await expect(page.getByText('Move it to /entities/entity-one')).toBeVisible();
+
+    await page.getByText("Save", { exact: true }).click();
+
+    await expect(page.locator('[data-cy="toast"]').first()).toContainText('Its address is now /entities/entity-one');
+
+    await expect(page).toHaveURL(/entities\/edit\/?\?entity_id=entity-one$/);
+
+    await expect(page.locator('[name=name]')).toHaveValue('Entity One');
+
+    await expect(page.locator('[data-cy="entity-move-address"]')).toHaveCount(0);
+
+    const { data } = await query({
+      query: gql`{
+        old: entity(filter: { entity_id: { EQ: "entity-1" } }) { entity_id }
+        moved: entity(filter: { entity_id: { EQ: "entity-one" } }) { entity_id name }
+        incident(filter: { incident_id: { EQ: 1 } }) { AllegedDeployerOfAISystem { entity_id } }
+      }`,
+    });
+
+    expect(data.old).toBeNull();
+
+    expect(data.moved).toEqual({ entity_id: 'entity-one', name: 'Entity One' });
+
+    expect(data.incident.AllegedDeployerOfAISystem.map((e: { entity_id: string }) => e.entity_id)).toContain('entity-one');
+  });
+
+  test('Should add an Entity to many incidents after reviewing the changes', async ({ page, login, skipOnEmptyEnvironment }) => {
+
+    // SEE: #4093
+
+    await init();
+
+    await login();
+
+    await page.goto('/entities/edit?entity_id=kronos');
+
+    await page.locator('[data-cy="add-to-incidents-field"]').selectOption('developer');
+
+    await page.locator('[data-cy="add-to-incidents-ids"]').fill('1-3, 999, abc');
+
+    await expect(page.locator('[data-cy="add-to-incidents-invalid"]')).toContainText('abc');
+
+    await expect(page.locator('[data-cy="add-to-incidents-review"]')).toBeDisabled();
+
+    await page.locator('[data-cy="add-to-incidents-ids"]').fill('1-3, 999');
+
+    await page.locator('[data-cy="add-to-incidents-review"]').click();
+
+    const preview = page.locator('[data-cy="add-to-incidents-preview"]');
+
+    await expect(preview.locator('li')).toHaveCount(2);
+
+    await expect(preview).toContainText('Already listed it: #3');
+
+    await expect(preview).toContainText('Not found: #999');
+
+    await page.locator('[data-cy="add-to-incidents-button"]').click();
+
+    await expect(page.locator('[data-cy="toast"]').first()).toContainText('Added to 2 incidents.');
+
+    await expect(page.locator('[data-cy="add-to-incidents-result"]')).toContainText('#1, #2');
+
+    const { data } = await query({
+      query: gql`{
+        incidents(filter: { incident_id: { IN: [1, 2, 3] } }) {
+          incident_id
+          AllegedDeveloperOfAISystem { entity_id }
+        }
+      }`,
+    });
+
+    for (const incident of data.incidents) {
+      expect(incident.AllegedDeveloperOfAISystem.filter((e: { entity_id: string }) => e.entity_id === 'kronos')).toHaveLength(1);
+    }
+  });
 
   test('Should delete an Entity and remove it from the incidents that referred to it', async ({ page, login, skipOnEmptyEnvironment }) => {
 

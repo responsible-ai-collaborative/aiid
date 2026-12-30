@@ -1,11 +1,23 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { navigate } from 'gatsby';
 import HeadContent from 'components/HeadContent';
 import Link from 'components/ui/Link';
-import { getCanonicalUrl } from 'utils/getCanonicalUrl';
+import useLocalizePath from 'components/i18n/useLocalizePath';
 import Container from 'elements/Container';
 
-const EntityCite = ({ pageContext }) => {
+/**
+ * The old address of an entity that was merged into another or renamed. The server redirects it
+ * (SEE: page-creators/createEntitiesPages.js); this page sends on browsers that reach it from a link
+ * inside the site.
+ */
+const EntityDuplicate = ({ pageContext }) => {
   const { duplicate_entity_id, true_entity_id } = pageContext;
+
+  const localizePath = useLocalizePath();
+
+  useEffect(() => {
+    navigate(localizePath({ path: `/entities/${true_entity_id}/` }), { replace: true });
+  }, [true_entity_id]);
 
   return (
     <>
@@ -14,8 +26,7 @@ const EntityCite = ({ pageContext }) => {
       </div>
       <div className="styled-main-wrapper">
         <Container>
-          This entity was a duplicate of{' '}
-          <Link to={`/entities/${true_entity_id}`}>{true_entity_id}</Link>.
+          This entity is now at <Link to={`/entities/${true_entity_id}/`}>{true_entity_id}</Link>.
         </Container>
       </div>
     </>
@@ -33,9 +44,10 @@ export const Head = (props) => {
 
   const metaDescription = 'Entity ' + duplicate_entity_id;
 
-  const canonicalUrl = getCanonicalUrl(true_entity_id);
+  // The canonical address is the entity's current one, in the same language.
+  const path = pathname.replace(`/entities/${duplicate_entity_id}`, `/entities/${true_entity_id}`);
 
-  return <HeadContent path={pathname} {...{ metaTitle, metaDescription, canonicalUrl }} />;
+  return <HeadContent path={path} {...{ metaTitle, metaDescription }} />;
 };
 
-export default EntityCite;
+export default EntityDuplicate;

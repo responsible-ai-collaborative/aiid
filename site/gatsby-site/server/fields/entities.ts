@@ -1,11 +1,13 @@
-import { GraphQLFieldConfigMap, GraphQLInputObjectType, GraphQLList, GraphQLNonNull, GraphQLObjectType, GraphQLString, GraphQLInt, GraphQLFloat, GraphQLBoolean } from "graphql";
+import { GraphQLEnumType, GraphQLFieldConfigMap, GraphQLInputObjectType, GraphQLList, GraphQLNonNull, GraphQLObjectType, GraphQLString, GraphQLInt, GraphQLFloat, GraphQLBoolean } from "graphql";
 import { allow } from "graphql-shield";
 import { isRole } from "../rules";
 import { generateMutationFields, generateQueryFields } from "../utils";
 import { Context } from "../interfaces";
 import { EntityType } from "../types/entity";
 import { GraphQLDateTime, GraphQLJSONObject } from "graphql-scalars";
-import { mergeEntities, deleteEntity, findSimilarEntities, SimilarEntityPair } from "../shared/entities";
+import { mergeEntities, deleteEntity, findSimilarEntities, SimilarEntityPair, renameEntity, INCIDENT_ENTITY_FIELDS } from "../shared/entities";
+import { createNotificationsOnUpdatedIncident, logIncidentHistory } from "./common";
+import { DBIncident } from "../interfaces";
 import { Entity } from "../generated/graphql";
 
 const SimilarEntityPairType = new GraphQLObjectType({
@@ -108,7 +110,114 @@ const UpdateOneEntityInput = new GraphQLInputObjectType({
   },
 });
 
+const RenameEntityPayload = new GraphQLObjectType({
+  name: 'RenameEntityPayload',
+  fields: {
+    entity_id: { type: new GraphQLNonNull(GraphQLString) },
+    previous_entity_id: { type: new GraphQLNonNull(GraphQLString) },
+    name: { type: new GraphQLNonNull(GraphQLString) },
+  },
+});
+
+const IncidentEntityField = new GraphQLEnumType({
+  name: 'IncidentEntityField',
+  values: Object.fromEntries(Object.keys(INCIDENT_ENTITY_FIELDS).map((key) => [key, { value: key }])),
+});
+
+const AddEntityToIncidentsPayload = new GraphQLObjectType({
+  name: 'AddEntityToIncidentsPayload',
+  fields: {
+    added: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(GraphQLInt))) },
+    already: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(GraphQLInt))) },
+    missing: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(GraphQLInt))) },
+  },
+});
+
 export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
+
+  /**
+   * Renames an entity, moving it to the address its new name gives. SEE: renameEntity in
+   * server/shared/entities.ts, #4067
+   */
+  renameEntity: {
+    type: new GraphQLNonNull(RenameEntityPayload),
+    args: {
+      entityId: { type: new GraphQLNonNull(GraphQLString) },
+      name: { type: new GraphQLNonNull(GraphQLString) },
+    },
+    resolve: async (_source, { entityId, name }, context) => renameEntity(entityId, name, context.client),
+  },
+
+  /**
+   * Adds an entity to one entity field of many incidents at once, saving each changed incident
+   * with history and notifications as the edit page does. SEE: #4093
+   */
+  addEntityToIncidents: {
+    type: new GraphQLNonNull(AddEntityToIncidentsPayload),
+    args: {
+      entityId: { type: new GraphQLNonNull(GraphQLString) },
+      field: { type: new GraphQLNonNull(IncidentEntityField) },
+      incidentIds: { type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(GraphQLInt))) },
+    },
+    resolve: async (_source, { entityId, field, incidentIds }, context) => {
+
+      const ids: number[] = [...new Set<number>(incidentIds)];
+
+      if (ids.length > 1000) {
+        throw new Error('Add an entity to at most 1,000 incidents at a time.');
+      }
+
+      const db = context.client.db('aiidprod');
+
+      if (!(await db.collection('entities').findOne({ entity_id: entityId }))) {
+        throw new Error(`Entity not found: ${entityId}`);
+      }
+
+      const dbField = INCIDENT_ENTITY_FIELDS[field];
+
+      const incidents = db.collection<DBIncident>('incidents');
+
+      const found = await incidents.find({ incident_id: { $in: ids } }).toArray();
+
+      const byId = new Map(found.map((incident) => [incident.incident_id, incident]));
+
+      const result = { added: [] as number[], already: [] as number[], missing: [] as number[] };
+
+      for (const id of ids) {
+
+        const initial = byId.get(id);
+
+        if (!initial) {
+          result.missing.push(id);
+          continue;
+        }
+
+        if (((initial as any)[dbField] || []).includes(entityId)) {
+          result.already.push(id);
+          continue;
+        }
+
+        const update: Record<string, any> = { $addToSet: { [dbField]: entityId }, $set: { date_modified: new Date() } };
+
+        if (context.user?.id) {
+          update.$addToSet.editors = context.user.id;
+        }
+
+        const updated = await incidents.findOneAndUpdate({ incident_id: id }, update, { returnDocument: 'after' });
+
+        if (updated) {
+
+          await logIncidentHistory(updated, context);
+
+          await createNotificationsOnUpdatedIncident(updated, initial, context);
+
+          result.added.push(id);
+        }
+      }
+
+      return result;
+    },
+  },
 
   ...generateMutationFields({ collectionName: 'entities', Type: EntityType, generateFields: ['updateOne', 'upsertOne'] }),
 
@@ -213,6 +322,8 @@ export const permissions = {
 
     updateOneEntity: isRole('incident_editor'),
     mergeEntities: isRole('incident_editor'),
+    renameEntity: isRole('incident_editor'),
+    addEntityToIncidents: isRole('incident_editor'),
 
     // Removing a tag from the shared taxonomy is the same class of editorial
     // action as merging; the button lives on /entities/edit, an editor page.

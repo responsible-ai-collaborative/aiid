@@ -4,5 +4,10 @@
     "{{count}} Entity": "{{count}} Entity",
     "{{count}} Entity_plural": "{{count}} Entities",
     "{{count}} Report": "{{count}} Report",
-    "{{count}} Report_plural": "{{count}} Reports"
+    "{{count}} Report_plural": "{{count}} Reports",
+    "Add to incidents": "Add to incidents",
+    "Add to {{count}} incidents": "Add to {{count}} incident",
+    "Add to {{count}} incidents_plural": "Add to {{count}} incidents",
+    "Added to {{count}} incidents.": "Added to {{count}} incident.",
+    "Added to {{count}} incidents._plural": "Added to {{count}} incidents."
 }

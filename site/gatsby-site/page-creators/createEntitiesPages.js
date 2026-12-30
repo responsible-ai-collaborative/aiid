@@ -2,7 +2,11 @@ const path = require('path');
 
 const { computeEntities } = require('../src/utils/entities');
 
-const createEntitiesPages = async (graphql, createPage) => {
+const createEntitiesPages = async (
+  graphql,
+  createPage,
+  { createRedirect, localePrefixes } = {}
+) => {
   const {
     data: { incidents, entities: entitiesData, responses, entityRelationships, entityDuplicates },
   } = await graphql(`
@@ -103,13 +107,26 @@ const createEntitiesPages = async (graphql, createPage) => {
     component: path.resolve('./src/templates/entities.js'),
   });
 
-  // create pages for duplicated entities
+  // An entity's old address, from a merge or a rename (SEE: server/shared/entities.ts), redirects
+  // to its current one. The page remains for links followed inside the site, which load it without
+  // asking the server, and sends the browser on from there.
   for (const { duplicate_entity_id, true_entity_id } of entityDuplicates.nodes) {
     createPage({
       path: `/entities/${duplicate_entity_id}`,
       component: path.resolve('./src/templates/entity-duplicate.js'),
       context: { duplicate_entity_id, true_entity_id },
     });
+
+    if (createRedirect) {
+      for (const prefix of localePrefixes) {
+        createRedirect({
+          fromPath: `${prefix}/entities/${duplicate_entity_id}/`,
+          toPath: `${prefix}/entities/${true_entity_id}/`,
+          isPermanent: true,
+          force: true,
+        });
+      }
+    }
   }
 };
 
