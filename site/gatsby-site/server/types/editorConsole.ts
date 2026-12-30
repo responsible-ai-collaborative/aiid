@@ -394,3 +394,33 @@ export const EditorReportMergePreviewType = new GraphQLObjectType({
         problems: { type: list(GraphQLString) },
     },
 });
+
+export const EditorGenerativeCoversType = new GraphQLObjectType({
+    name: 'EditorGenerativeCovers',
+    fields: {
+        manifest_url: { type: nonNull(GraphQLString) },
+        generated_at: { type: GraphQLString },
+        error: { type: GraphQLString },
+        covers: {
+            type: list(new GraphQLObjectType({
+                name: 'EditorGenerativeCover',
+                fields: {
+                    incident_id: { type: nonNull(GraphQLInt) },
+                    title: { type: GraphQLString },
+                    description: { type: GraphQLString },
+                    date: { type: GraphQLString },
+                    report_count: { type: nonNull(GraphQLInt) },
+                    cover_url: { type: nonNull(GraphQLString) },
+                    model: { type: GraphQLString },
+                    created_at: { type: GraphQLString },
+                    width: { type: GraphQLInt },
+                    height: { type: GraphQLInt },
+                    // needs_image, report_image, has_image, cover_in_use or missing_incident
+                    status: { type: nonNull(GraphQLString) },
+                    image_url: { type: GraphQLString },
+                    cloudinary_id: { type: GraphQLString },
+                },
+            })),
+        },
+    },
+});

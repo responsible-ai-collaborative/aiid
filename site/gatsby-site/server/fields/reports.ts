@@ -4,6 +4,7 @@ import { generateMutationFields, generateQueryFields, getQueryResolver } from ".
 import { isRole } from "../rules";
 import { assertTranslationFilled, linkReportsToIncidents, logReportHistory, toUnixTime, translationDirtyUpdate } from "./common";
 import { ReportType } from "../types/report";
+import { fillMissingIncidentImages, hasImage } from "../incidentImage";
 import { Context, DBReport } from "../interfaces";
 
 
@@ -91,6 +92,12 @@ export const mutationFields: GraphQLFieldConfigMap<any, any> = {
             if (operation === 'updateOne' || operation === 'insertOne') {
 
                 await logReportHistory(result, context)
+
+                // A report given an image gives it to its incidents that have none.
+                if (hasImage(result)) {
+
+                    await fillMissingIncidentImages(context.client, { reports: result.report_number });
+                }
             }
 
             return result;

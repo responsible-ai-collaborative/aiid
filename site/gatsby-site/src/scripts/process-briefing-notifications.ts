@@ -7,6 +7,7 @@ import { UserCacheManager } from "../../server/fields/userCacheManager";
 import { handleNotificationError, markNotificationsAsProcessed } from '../utils/notificationUtils';
 import { Collection } from "mongodb";
 import { isNotifiableIssueReport } from "../../server/fields/common";
+import { isRealImage } from "../../server/incidentImage";
 
 const ISSUE_REPORT_DESCRIPTION_MAX_LENGTH = 500;
 
@@ -95,7 +96,8 @@ async function notificationsToBriefingIncidents(context: Context) {
       return null;
     }
 
-    const reportImageUrl = firstReport?.image_url;
+    // The incident's own image first. SEE: server/incidentImage.ts
+    const reportImageUrl = isRealImage(i.image_url) ? i.image_url : firstReport?.image_url;
     return {
       id: i.incident_id,
       title: i.title,

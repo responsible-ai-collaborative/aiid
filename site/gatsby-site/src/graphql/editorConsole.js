@@ -485,3 +485,48 @@ export const EDITOR_MERGE_REPORTS = gql(`
     }
   }
 `);
+
+export const EDITOR_GENERATIVE_COVERS = gql(`
+  query EditorGenerativeCovers($fresh: Boolean) {
+    editorGenerativeCovers(fresh: $fresh) {
+      manifest_url
+      generated_at
+      error
+      covers {
+        incident_id
+        title
+        description
+        date
+        report_count
+        cover_url
+        model
+        created_at
+        width
+        height
+        status
+        image_url
+        cloudinary_id
+      }
+    }
+  }
+`);
+
+export const EDITOR_USE_GENERATIVE_COVER = gql(`
+  mutation EditorUseGenerativeCover($incident_id: Int!) {
+    editorUseGenerativeCover(incident_id: $incident_id) {
+      ok
+      message
+      incident_id
+    }
+  }
+`);
+
+export const EDITOR_REMOVE_GENERATIVE_COVER = gql(`
+  mutation EditorRemoveGenerativeCover($incident_id: Int!) {
+    editorRemoveGenerativeCover(incident_id: $incident_id) {
+      ok
+      message
+      incident_id
+    }
+  }
+`);

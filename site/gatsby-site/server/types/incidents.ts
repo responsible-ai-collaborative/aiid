@@ -26,6 +26,9 @@ export const IncidentType = new GraphQLObjectType({
         description: { type: GraphQLString },
         editor_notes: { type: new GraphQLNonNull(GraphQLString) },
         date_modified: { type: GraphQLDateTime },
+        // The incident's own image, from its reports or set by an editor. SEE: server/incidentImage.ts
+        image_url: { type: GraphQLString },
+        cloudinary_id: { type: GraphQLString },
         incident_id: { type: new GraphQLNonNull(GraphQLInt) },
         title: { type: new GraphQLNonNull(GraphQLString) },
         AllegedDeployerOfAISystem: {

@@ -2,6 +2,7 @@ import { MongoClient } from "mongodb";
 import { Context, DBIncident, DBIncidentHistory, DBNotification, DBReport, DBReportHistory } from "../interfaces";
 import _ from "lodash";
 import { GraphQLError } from "graphql";
+import { fillMissingIncidentImages } from "../incidentImage";
 
 /**
  * Seconds since 1970 for a report date, refusing anything that is not a date.
@@ -102,6 +103,9 @@ export const linkReportsToIncidents = async (client: MongoClient, report_numbers
 
             await incidentsCollection.updateOne({ incident_id: incident.incident_id }, operation);
         }
+
+        // An incident without an image takes one from its reports, such as the first report of a new incident.
+        await fillMissingIncidentImages(client, { incident_id: { $in: incident_ids } });
     }
 
     //

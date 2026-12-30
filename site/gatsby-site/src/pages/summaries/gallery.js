@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import HeadContent from 'components/HeadContent';
 import { graphql } from 'gatsby';
-import md5 from 'md5';
+import { incidentPublicID } from 'utils/cloudinary';
 import config from '../../../config';
 import { Trans, useTranslation } from 'react-i18next';
 import { LocalizedLink } from 'plugins/gatsby-theme-i18n';
@@ -34,9 +34,7 @@ const Thumb = ({ incident }) => {
 
   const largeRef = useRef(null);
 
-  const report = incident.reports[0];
-
-  const publicID = report.cloudinary_id || `legacy/${md5(report.image_url)}`;
+  const publicID = incidentPublicID(incident);
 
   const thumbSrc = cloudinaryUrl(publicID, THUMB_PX);
 
@@ -114,7 +112,7 @@ const Thumb = ({ incident }) => {
 
 export default function SummariesGallery({ data }) {
   const incidents = [...data.allMongodbAiidprodIncidents.nodes]
-    .filter((incident) => incident.reports?.[0]?.cloudinary_id || incident.reports?.[0]?.image_url)
+    .filter((incident) => incidentPublicID(incident))
     .sort((a, b) => a.incident_id - b.incident_id);
 
   return (
@@ -171,6 +169,8 @@ export const pageQuery = graphql`
       nodes {
         incident_id
         title
+        image_url
+        cloudinary_id
         reports {
           image_url
           cloudinary_id

@@ -3,6 +3,7 @@ import { Context, DBReport } from "../interfaces";
 import { logReportHistory } from "../fields/common";
 import { db } from "./common";
 import { recomputeIncidentEmbedding, saveIncident } from "./incidentSave";
+import { fillMissingIncidentImages } from "../incidentImage";
 
 /**
  * Merging two duplicate reports, for the editor console's possible duplicates.
@@ -264,6 +265,9 @@ export const mergeReports = async (context: Context, args: { keep_report_number:
     }
 
     await collections.reports.deleteOne({ report_number: discardNumber });
+
+    // The kept report may bring an image to incidents that had none.
+    await fillMissingIncidentImages(context.client, { incident_id: { $in: operation.incident_ids } });
 
     await collections.incidentOperations.updateOne({ _id: insertedId }, { $set: { status: 'done' } });
 

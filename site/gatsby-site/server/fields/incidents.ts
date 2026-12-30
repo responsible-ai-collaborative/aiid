@@ -5,6 +5,7 @@ import { Context, DBIncident } from "../interfaces";
 import { isRole } from "../rules";
 import { assertTranslationFilled, createNotificationsOnNewIncident, createNotificationsOnUpdatedIncident, hasRelevantUpdates, linkReportsToIncidents, logIncidentHistory, incidentEmbedding, translationDirtyUpdate } from './common';
 import { IncidentType } from "../types/incidents";
+import { fillMissingIncidentImages } from "../incidentImage";
 import { GraphQLDateTime } from "graphql-scalars";
 
 export const queryFields: GraphQLFieldConfigMap<any, Context> = {
@@ -56,6 +57,16 @@ export const mutationFields: GraphQLFieldConfigMap<any, Context> = {
                             .updateOne({ _id: result._id }, { $set: { embedding } });
 
                         result.embedding = embedding;
+                    }
+
+                    const [filled] = await fillMissingIncidentImages(context.client, { _id: result._id });
+
+                    if (filled !== undefined) {
+
+                        Object.assign(result, await context.client.db('aiidprod').collection('incidents').findOne(
+                            { _id: result._id },
+                            { projection: { image_url: 1, cloudinary_id: 1 } }
+                        ));
                     }
                 }
 

@@ -21,6 +21,7 @@ import {
 } from '../../src/utils/embeddings/provider';
 import { Context, DBIncident } from '../interfaces';
 import { IncidentType } from '../types/incidents';
+import { hasImage } from '../incidentImage';
 
 const EMBEDDING_SCHEMA_VERSION = 2;
 const MAX_QUERY_CHARS = 500;
@@ -49,7 +50,7 @@ const SemanticSearchStatusType = new GraphQLEnumType({
 const SemanticSearchImageType = new GraphQLObjectType({
   name: 'SemanticSearchImage',
   description:
-    'The picture shown for an incident, taken from the earliest of its reports that has one.',
+    "The picture shown for an incident: its own, else the earliest of its reports that has one.",
   fields: {
     cloudinary_id: { type: GraphQLString },
     image_url: { type: GraphQLString },
@@ -66,7 +67,7 @@ const SemanticSearchResultType = new GraphQLObjectType({
     incident: { type: new GraphQLNonNull(IncidentType) },
     image: {
       type: SemanticSearchImageType,
-      description: "Null when none of the incident's reports has a picture.",
+      description: "Null when neither the incident nor any of its reports has a picture.",
     },
   },
 });
@@ -341,6 +342,14 @@ const findImages = async (context: Context, incidents: DBIncident[]) => {
 
   return new Map(
     incidents.map((incident): [number, ResultImage | null] => {
+      // The incident's own image first. SEE: server/incidentImage.ts
+      if (hasImage(incident)) {
+        return [
+          incident.incident_id,
+          { cloudinary_id: incident.cloudinary_id || null, image_url: incident.image_url || null },
+        ];
+      }
+
       const earliest = [...(incident.reports ?? [])]
         .sort((left, right) => left - right)
         .map((reportNumber) => withImage.get(reportNumber))

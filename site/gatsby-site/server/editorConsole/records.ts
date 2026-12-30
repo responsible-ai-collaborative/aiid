@@ -1,5 +1,6 @@
 import { MongoClient } from "mongodb";
 import { db, getDuplicateIncidentIds } from "./common";
+import { hasImage } from "../incidentImage";
 
 /**
  * Incomplete incidents and reports: records missing information editors usually fill in.
@@ -130,6 +131,8 @@ export const findIncompleteIncidents = async (client: MongoClient, args: { gaps?
                     title: 1,
                     date: 1,
                     reports: 1,
+                    image_url: 1,
+                    cloudinary_id: 1,
                     has_description: nonBlankString('$description'),
                     has_date: nonBlankString('$date'),
                     deployers: listSize('$Alleged deployer of AI system'),
@@ -145,12 +148,13 @@ export const findIncompleteIncidents = async (client: MongoClient, args: { gaps?
                 },
             },
         ]).toArray(),
-        collections.reports.distinct('report_number', { image_url: { $type: 'string', $nin: ['', null] } }),
+        collections.reports.find({}, { projection: { _id: 0, report_number: 1, image_url: 1, cloudinary_id: 1 } }).toArray(),
         collections.classifications.distinct('incidents'),
         getDuplicateIncidentIds(client),
     ]);
 
-    const withImages = new Set(reportsWithImages.map(Number));
+    // A report image counts until the incident has its own. SEE: server/incidentImage.ts
+    const withImages = new Set(reportsWithImages.filter(hasImage).map((report) => Number(report.report_number)));
 
     const classifiedIds = new Set(classified.map(Number));
 
@@ -167,7 +171,7 @@ export const findIncompleteIncidents = async (client: MongoClient, args: { gaps?
             if (!incident.developers) found.push('developer');
             if (!incident.harmed) found.push('harmed');
             if (!incident.has_date) found.push('date');
-            if (!reports.some((number) => withImages.has(number))) found.push('image');
+            if (!hasImage(incident) && !reports.some((number) => withImages.has(number))) found.push('image');
             if (reports.length === 1) found.push('single_report');
             if (!classifiedIds.has(incident.incident_id)) found.push('classifications');
             if (incident.has_todo) found.push('todo');
