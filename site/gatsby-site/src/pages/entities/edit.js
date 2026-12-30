@@ -1,9 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import TextInputGroup from '../../components/forms/TextInputGroup';
 import { StringParam, useQueryParam, withDefault } from 'use-query-params';
 import useToastContext, { SEVERITY } from '../../hooks/useToast';
-import { Button, Spinner } from 'flowbite-react';
-import { DELETE_ENTITY, FIND_ENTITIES, FIND_ENTITY, UPDATE_ENTITY } from '../../graphql/entities';
+import { Button, Checkbox, Label as FlowbiteLabel, Spinner } from 'flowbite-react';
+import {
+  DELETE_ENTITY,
+  FIND_ENTITIES,
+  FIND_ENTITY,
+  RENAME_ENTITY,
+  UPDATE_ENTITY,
+} from '../../graphql/entities';
+import { getEntityId } from '../../utils/entities';
+import AddEntityToIncidents from '../../components/entities/AddEntityToIncidents';
 import { useMutation, useQuery } from '@apollo/client/react/hooks';
 import { Form, Formik } from 'formik';
 import { useTranslation, Trans } from 'react-i18next';
@@ -40,6 +48,20 @@ function EditEntityPage(props) {
 
   const [updatedEntityRelationships, setUpdatedEntityRelationships] = useState([]);
 
+  // Whether saving moves the entity to the address its name gives. Unset, it follows the name:
+  // a new name moves it, and saving an entity whose name already differs from its address (from a
+  // rename made before addresses could change) does not. SEE: #4067
+  const [moveAddressChoice, setMoveAddressChoice] = useState(null);
+
+  const newAddressFor = (name) => {
+    const id = name?.trim() ? getEntityId(name.trim()) : '';
+
+    return id && id !== entityId ? id : null;
+  };
+
+  const movesAddress = (name) =>
+    !!newAddressFor(name) && (moveAddressChoice ?? name.trim() !== entity?.name);
+
   const { data: entitiesData, loading: loadingEntities } = useQuery(FIND_ENTITIES, {
     skip: !hasApiAccess,
   });
@@ -56,6 +78,8 @@ function EditEntityPage(props) {
   const loading = apiAccessLoading || loadingEntity;
 
   const [updateEntityMutation] = useMutation(UPDATE_ENTITY);
+
+  const [renameEntityMutation] = useMutation(RENAME_ENTITY);
 
   const [deleteEntityMutation, { loading: deleting }] = useMutation(DELETE_ENTITY);
 
@@ -157,6 +181,16 @@ function EditEntityPage(props) {
 
   const addToast = useToastContext();
 
+  const movedToast = useRef(null);
+
+  useEffect(() => {
+    if (movedToast.current) {
+      addToast(movedToast.current);
+
+      movedToast.current = null;
+    }
+  }, [entityId]);
+
   useEffect(() => {
     if (entityData?.entity) {
       setEntity({
@@ -176,18 +210,46 @@ function EditEntityPage(props) {
         (er) => !updatedEntityRelationships.some((rel) => rel.id === er.id)
       );
 
+      const name = values.name.trim();
+
+      let targetId = entityId;
+
+      // Moving to a new address goes first, and the rest is saved at the new address.
+      if (movesAddress(values.name)) {
+        const { data } = await renameEntityMutation({ variables: { entityId, name } });
+
+        targetId = data.renameEntity.entity_id;
+      }
+
       await updateEntityMutation({
         variables: {
           input: {
-            entity_id: entityId,
+            entity_id: targetId,
             created_at: values.created_at,
-            name: values.name,
+            name,
             date_modified: new Date().toISOString(),
             entity_relationships_to_add: relationshipsToAdd,
             entity_relationships_to_remove: relationshipsToRemove,
           },
         },
       });
+
+      if (targetId !== entityId) {
+        // Shown once the page is at the new address: changing pages clears the messages.
+        movedToast.current = {
+          message: t(
+            'Entity renamed. Its address is now /entities/{{id}}, and the old address will link there after the next build.',
+            { ns: 'entities', id: targetId }
+          ),
+          severity: SEVERITY.success,
+        };
+
+        setMoveAddressChoice(null);
+
+        navigate(localizePath({ path: `/entities/edit?entity_id=${targetId}` }), { replace: true });
+
+        return;
+      }
 
       refetch();
       refetchEntityRelationships();
@@ -276,6 +338,30 @@ function EditEntityPage(props) {
                       handleBlur={handleBlur}
                     />
 
+                    {newAddressFor(values.name) && (
+                      <div className="flex items-start gap-2 text-sm -mt-1">
+                        <Checkbox
+                          id="move-address"
+                          data-cy="entity-move-address"
+                          className="mt-0.5"
+                          checked={movesAddress(values.name)}
+                          onChange={(e) => setMoveAddressChoice(e.target.checked)}
+                        />
+                        <FlowbiteLabel htmlFor="move-address" className="font-normal">
+                          {t('Move it to /entities/{{id}}', {
+                            ns: 'entities',
+                            id: newAddressFor(values.name),
+                          })}
+                          <span className="block text-gray-600">
+                            {t(
+                              'Its incidents, relationships and followers move with it, and the old address will link to the new one after the next build.',
+                              { ns: 'entities' }
+                            )}
+                          </span>
+                        </FlowbiteLabel>
+                      </div>
+                    )}
+
                     <TextInputGroup
                       name="created_at"
                       label={t('Creation Date')}
@@ -343,6 +429,7 @@ function EditEntityPage(props) {
                     <Trans>Save</Trans>
                   )}
                 </Button>
+                <AddEntityToIncidents entityId={entityId} name={entity.name} />
                 <div className="mt-8 pt-4 border-t border-gray-200">
                   <Button
                     color="failure"

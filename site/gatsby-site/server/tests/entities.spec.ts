@@ -145,7 +145,20 @@ describe(`Entities`, () => {
   it(`Merge Entities`, async () => {
 
     await seedFixture({
-      customData: { users: [{ userId: "123", roles: ["incident_editor"] }] },
+      customData: {
+        users: [{ userId: "123", roles: ["incident_editor"] }],
+        // Subscriptions live in customData. user2 already follows entityA, so their
+        // subscription to entityB is dropped rather than duplicated.
+        subscriptions: [
+          { _id: new ObjectId("bbbbbbbbbbbbbbbbbbbbbbb1"), type: "entity", entityId: "entityB", userId: "user1" }, // Should be updated
+          { _id: new ObjectId("bbbbbbbbbbbbbbbbbbbbbbb2"), type: "entity", entityId: "entityA", userId: "user2" }, // Should remain
+          { _id: new ObjectId("bbbbbbbbbbbbbbbbbbbbbbb3"), type: "incident", incident_id: 1, userId: "user1" }, // Should remain
+          { _id: new ObjectId("bbbbbbbbbbbbbbbbbbbbbbb4"), type: "entity", entityId: "entityB", userId: "user2" }, // Should be removed
+        ],
+        notifications: [
+          { type: "entity", entity_id: "entityB", incident_id: 1, processed: false },
+        ],
+      },
       aiidprod: {
         entities: [
           { entity_id: "entityA", name: "Entity A" },
@@ -165,11 +178,6 @@ describe(`Entities`, () => {
           { _id: new ObjectId("aaaaaaaaaaaaaaaaaaaaaaa1"), date_submitted: "2024-01-01", url: "http://example.com/sub1", source_domain: "example.com", title: "Sub 1", text: "Text 1", authors: [], submitters: [], tags: [], developers: ["entityB"], harmed_parties: ["entityC"] },
           { _id: new ObjectId("aaaaaaaaaaaaaaaaaaaaaaa2"), date_submitted: "2024-01-02", url: "http://example.com/sub2", source_domain: "example.com", title: "Sub 2", text: "Text 2", authors: [], submitters: [], tags: [], deployers: ["entityA", "entityB"] },
         ],
-        subscriptions: [
-          { _id: new ObjectId("bbbbbbbbbbbbbbbbbbbbbbb1"), type: "entity", entityId: "entityB", userId: "user1" }, // Should be updated
-          { _id: new ObjectId("bbbbbbbbbbbbbbbbbbbbbbb2"), type: "entity", entityId: "entityA", userId: "user2" }, // Should remain
-          { _id: new ObjectId("bbbbbbbbbbbbbbbbbbbbbbb3"), type: "incident", incident_id: 1, userId: "user1" } // Should remain
-        ]
       }
     });
 
@@ -291,11 +299,13 @@ describe(`Entities`, () => {
     );
     expect(sub2Resp.body.data.submission.deployers.map((e: any) => e.entity_id).sort()).toEqual(["entityA"]); // Was ["entityA", "entityB"] - should now only contain A once
 
-    // Verify subscriptions were updated using direct DB check due to GraphQL query resolution issues
-
-    const subscriptionsColl = getCollection('aiidprod', 'subscriptions');
+    const subscriptionsColl = getCollection('customData', 'subscriptions');
     const updatedSubscr1 = await subscriptionsColl.findOne({ _id: new ObjectId("bbbbbbbbbbbbbbbbbbbbbbb1") });
     expect(updatedSubscr1?.entityId).toEqual("entityA"); // Was "entityB"
+    expect(await subscriptionsColl.countDocuments({ type: "entity", entityId: "entityA", userId: "user2" })).toBe(1);
+    expect(await subscriptionsColl.countDocuments({ entityId: "entityB" })).toBe(0);
+
+    expect(await getCollection('customData', 'notifications').findOne({ type: "entity" })).toMatchObject({ entity_id: "entityA" });
 
     // Verify duplicate record was added
     const duplicatesColl = getCollection('aiidprod', 'entity_duplicates');

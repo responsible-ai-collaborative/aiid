@@ -18,6 +18,16 @@ test.describe('Individual Entity page', () => {
     await expectPageToLoad(page, url, page.getByRole('heading', { level: 1, name: entity.name, exact: true }));
   });
 
+  test('Should send an old entity address on to the current one', async ({ page, skipOnEmptyEnvironment }) => {
+
+    // From a merge or a rename. The server redirects too (SEE: page-creators/createEntitiesPages.js).
+    await page.goto('/entities/starbucs-typo/');
+
+    await expect(page).toHaveURL(/\/entities\/starbucks\/$/);
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Starbucks', exact: true })).toBeVisible();
+  });
+
   test('Should subscribe to new Entity incidents (authenticated user)', async ({ page, login }) => {
 
     await login();

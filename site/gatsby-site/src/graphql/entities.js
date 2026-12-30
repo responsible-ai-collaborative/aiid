@@ -50,6 +50,51 @@ export const DELETE_ENTITY = gql(`
   }
 `);
 
+export const RENAME_ENTITY = gql(`
+  mutation RenameEntity($entityId: String!, $name: String!) {
+    renameEntity(entityId: $entityId, name: $name) {
+      entity_id
+      previous_entity_id
+      name
+    }
+  }
+`);
+
+export const ADD_ENTITY_TO_INCIDENTS = gql(`
+  mutation AddEntityToIncidents(
+    $entityId: String!
+    $field: IncidentEntityField!
+    $incidentIds: [Int!]!
+  ) {
+    addEntityToIncidents(entityId: $entityId, field: $field, incidentIds: $incidentIds) {
+      added
+      already
+      missing
+    }
+  }
+`);
+
+export const ADD_ENTITY_TO_INCIDENTS_PREVIEW = gql(`
+  query AddEntityToIncidentsPreview($filter: IncidentFilterType) {
+    incidents(filter: $filter) {
+      incident_id
+      title
+      AllegedDeployerOfAISystem {
+        entity_id
+      }
+      AllegedDeveloperOfAISystem {
+        entity_id
+      }
+      AllegedHarmedOrNearlyHarmedParties {
+        entity_id
+      }
+      implicated_systems {
+        entity_id
+      }
+    }
+  }
+`);
+
 export const MERGE_ENTITIES = gql(`
   mutation MergeEntities($primaryId: String!, $secondaryId: String!, $keepEntity: Int!) {
     mergeEntities(primaryId: $primaryId, secondaryId: $secondaryId, keepEntity: $keepEntity){

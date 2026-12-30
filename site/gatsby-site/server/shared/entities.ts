@@ -1,5 +1,6 @@
 import { Db, Collection, MongoClient } from 'mongodb';
 import * as natural from 'natural';
+import slugify from 'slugify';
 import { Entity } from '../generated/graphql';
 
 type FieldType = 'string' | 'array';
@@ -129,6 +130,26 @@ async function updateReferences(
     }
 }
 
+/**
+ * Moves the subscriptions to an entity, and its notifications not yet sent, to another entity.
+ * Both live in `customData`. A user who already follows `toId` keeps one subscription.
+ */
+async function moveFollowers(client: MongoClient, toId: string, fromId: string): Promise<void> {
+
+    const subscriptions = client.db('customData').collection('subscriptions');
+
+    const following = new Set((await subscriptions.find({ type: 'entity', entityId: toId }, { projection: { userId: 1 } }).toArray()).map((s) => s.userId));
+
+    if (following.size > 0) {
+        await subscriptions.deleteMany({ type: 'entity', entityId: fromId, userId: { $in: [...following] } });
+    }
+
+    await subscriptions.updateMany({ type: 'entity', entityId: fromId }, { $set: { entityId: toId } });
+
+    await client.db('customData').collection('notifications')
+        .updateMany({ type: 'entity', entity_id: fromId, processed: false }, { $set: { entity_id: toId } });
+}
+
 export async function mergeEntities(
     entityId1: string,
     entityId2: string,
@@ -172,16 +193,13 @@ export async function mergeEntities(
                 { dbField: 'implicated_systems', fieldType: 'array' },
             ]
         },
-        {
-            name: 'subscriptions', fields: [
-                { dbField: 'entityId', fieldType: 'string' },
-            ]
-        },
     ];
 
     for (const ref of references) {
         await updateReferences(db, primaryIdToKeep, secondaryIdToDelete, ref);
     }
+
+    await moveFollowers(client, primaryIdToKeep, secondaryIdToDelete);
 
     await db.collection('entity_duplicates').insertOne({
         duplicate_entity_id: secondaryIdToDelete,
@@ -190,6 +208,81 @@ export async function mergeEntities(
 
     await entitiesCollection.deleteOne({ entity_id: secondaryIdToDelete });
 }
+
+/** The address (`entity_id`) an entity name gets, as `getEntityId` in src/utils/entities.js. */
+export const entityIdFor = (name: string) => slugify(name, { lower: true });
+
+/**
+ * Renames an entity. When the new name gives a different address, the entity moves there: every
+ * reference moves with it, as in a merge, and the old address becomes a duplicate that the next
+ * build turns into a page linking to the new one. SEE: #4067
+ *
+ * Refuses an address another entity holds, or that is the old address of another entity: those
+ * are merges, not renames. Renaming back to an old address of the same entity is allowed.
+ */
+export async function renameEntity(entityId: string, name: string, client: MongoClient): Promise<{ entity_id: string, previous_entity_id: string, name: string }> {
+
+    const db: Db = client.db('aiidprod');
+    const entities: Collection = db.collection('entities');
+    const duplicates: Collection = db.collection('entity_duplicates');
+
+    const trimmed = name.trim();
+
+    const newId = entityIdFor(trimmed);
+
+    if (!trimmed || !newId) {
+        throw new Error('An entity needs a name.');
+    }
+
+    const entity = await entities.findOne({ entity_id: entityId });
+
+    if (!entity) {
+        throw new Error(`Entity not found: ${entityId}`);
+    }
+
+    const date_modified = new Date();
+
+    if (newId === entityId) {
+
+        await entities.updateOne({ entity_id: entityId }, { $set: { name: trimmed, date_modified } });
+
+        return { entity_id: entityId, previous_entity_id: entityId, name: trimmed };
+    }
+
+    const holder = await entities.findOne({ entity_id: newId });
+
+    if (holder) {
+        throw new Error(`The address /entities/${newId} belongs to "${holder.name}". Merge the two entities instead.`);
+    }
+
+    const alias = await duplicates.findOne({ duplicate_entity_id: newId });
+
+    if (alias && alias.true_entity_id !== entityId) {
+        throw new Error(`The address /entities/${newId} is an old address of /entities/${alias.true_entity_id}. Merge the two entities instead.`);
+    }
+
+    // Renaming back to an earlier name: the old address stops being a duplicate.
+    await duplicates.deleteMany({ duplicate_entity_id: newId });
+
+    const { _id, ...fields } = entity;
+
+    await entities.insertOne({ ...fields, entity_id: newId, name: trimmed, date_modified });
+
+    await mergeEntities(newId, entityId, 1, client);
+
+    // Addresses that already pointed to the old one point to the new one.
+    await duplicates.updateMany({ true_entity_id: entityId }, { $set: { true_entity_id: newId } });
+
+    return { entity_id: newId, previous_entity_id: entityId, name: trimmed };
+}
+
+/** The incident fields an entity can be added to, by the names the API uses for them. */
+export const INCIDENT_ENTITY_FIELDS: Record<string, string> = {
+    deployer: 'Alleged deployer of AI system',
+    developer: 'Alleged developer of AI system',
+    harmed: 'Alleged harmed or nearly harmed parties',
+    implicated_system: 'implicated_systems',
+};
 
 export interface DeleteEntitySummary {
     entity_id: string;
