@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import filterLimit from 'async/filterLimit';
 import HeadContent from '../../components/HeadContent';
 import { ObjectId } from 'bson';
 import { useMutation, useQuery } from '@apollo/client';
@@ -27,6 +28,10 @@ const SubmittedIncidentsPage = () => {
 
   const [quickAdds, setQuickAdds] = useState([]);
 
+  const [selectedIds, setSelectedIds] = useState(new Set());
+
+  const [deleting, setDeleting] = useState(false);
+
   const [deleteQuickAdd] = useMutation(DELETE_QUICKADD);
 
   const { hasApiAccess, loading: apiAccessLoading } = useApiAccess();
@@ -36,6 +41,7 @@ const SubmittedIncidentsPage = () => {
   const { loading, error, data } = useQuery(FIND_QUICKADD, {
     variables: { filter: {} },
     skip: !hasApiAccess,
+    fetchPolicy: 'network-only',
   });
 
   const { t, i18n } = useTranslation(['submitted']);
@@ -67,33 +73,44 @@ const SubmittedIncidentsPage = () => {
     }
   }, [id, loading, data, error, apiAccessLoading]);
 
-  const submitDeleteQuickAdd = async (id) => {
-    const bsonID = new ObjectId(id);
+  const deleteQuickAdds = async (ids) => {
+    if (!isAdmin || deleting || !ids.length) {
+      return;
+    }
 
+    setDeleting(true);
     try {
-      await deleteQuickAdd({
-        variables: {
-          filter: {
-            _id: { EQ: bsonID },
-          },
-        },
-      });
+      // The API returns only a count. Delete by ID with bounded concurrency so
+      // a partial failure leaves exactly the unsuccessful rows available for retry.
+      const removed = new Set(
+        await filterLimit(ids, 4, async (id) => {
+          try {
+            const { data } = await deleteQuickAdd({
+              variables: { filter: { _id: { EQ: new ObjectId(id) } } },
+            });
 
-      const result = quickAdds.filter(function (x) {
-        return x['_id'] !== id;
-      });
+            return data?.deleteManyQuickadds?.deletedCount === 1;
+          } catch {
+            return false;
+          }
+        })
+      );
 
-      setQuickAdds(result);
+      setQuickAdds((rows) => rows.filter(({ _id }) => !removed.has(_id)));
+      setSelectedIds((current) => new Set([...current].filter((id) => !removed.has(id))));
+
+      const failed = ids.length - removed.size;
+
       addToast({
-        message: <>Removed quick-added URL from database</>,
-        severity: SEVERITY.info,
+        message: failed
+          ? t('Could not remove all Quick Add URLs ({{count}} failed). Please try again.', {
+              count: failed,
+            })
+          : t('Removed Quick Add URLs ({{count}})', { count: removed.size }),
+        severity: failed ? SEVERITY.danger : SEVERITY.info,
       });
-    } catch (e) {
-      addToast({
-        message: <>Error deleting quick added incident: {e.message}</>,
-        severity: SEVERITY.danger,
-        error: e,
-      });
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -101,6 +118,10 @@ const SubmittedIncidentsPage = () => {
   const sortedQuickAdds = [...quickAdds].sort(function (a, b) {
     return a['date_submitted'] - b['date_submitted'];
   });
+
+  const visibleIds = sortedQuickAdds.map(({ _id }) => _id);
+
+  const selected = visibleIds.filter((id) => selectedIds.has(id));
 
   // The whole page is built from API reads, so there is nothing to show a
   // logged-out visitor but the reason. SEE: server/apiAccess.ts
@@ -137,6 +158,44 @@ const SubmittedIncidentsPage = () => {
                       landing page
                     </Trans>
                   </p>
+                  {isAdmin && visibleIds.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-4 mb-3">
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          disabled={deleting}
+                          checked={selected.length === visibleIds.length}
+                          ref={(input) => {
+                            if (input) {
+                              input.indeterminate =
+                                selected.length > 0 && selected.length < visibleIds.length;
+                            }
+                          }}
+                          onChange={(event) =>
+                            setSelectedIds(new Set(event.target.checked ? visibleIds : []))
+                          }
+                        />
+                        {t('Select all visible')}
+                      </label>
+                      <Button
+                        color="failure"
+                        disabled={deleting || !selected.length}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              t('Permanently delete the selected Quick Add URLs ({{count}})?', {
+                                count: selected.length,
+                              })
+                            )
+                          ) {
+                            deleteQuickAdds(selected);
+                          }
+                        }}
+                      >
+                        {t('Reject selected ({{count}})', { count: selected.length })}
+                      </Button>
+                    </div>
+                  )}
                   {sortedQuickAdds.length < 1 ? (
                     <p data-cy="no-results">
                       <Trans>No reports found</Trans>
@@ -149,17 +208,35 @@ const SubmittedIncidentsPage = () => {
                           className="flex flex-row md:flex-wrap flex-nowrap border-b last:border-none m-0 p-2"
                         >
                           <div className="flex">
-                            <div className="flex items-center mr-10">
+                            <div className="flex items-center gap-3 mr-4">
+                              {isAdmin && (
+                                <input
+                                  type="checkbox"
+                                  aria-label={t('Select {{url}}', { url })}
+                                  checked={selectedIds.has(_id)}
+                                  disabled={deleting}
+                                  onChange={(event) => {
+                                    const next = new Set(selectedIds);
+
+                                    if (event.target.checked) {
+                                      next.add(_id);
+                                    } else {
+                                      next.delete(_id);
+                                    }
+                                    setSelectedIds(next);
+                                  }}
+                                />
+                              )}
                               <Button
                                 variant="outline-secondary"
-                                disabled={!isAdmin}
+                                disabled={!isAdmin || deleting}
                                 onClick={() => {
                                   if (
                                     window.confirm(
                                       t('Are you sure you want to delete “{{url}}”?', { url })
                                     )
                                   ) {
-                                    submitDeleteQuickAdd(_id);
+                                    deleteQuickAdds([_id]);
                                   }
                                 }}
                               >
