@@ -80,8 +80,7 @@ const SubmittedIncidentsPage = () => {
 
     setDeleting(true);
     try {
-      // The API returns only a count. Delete by ID with bounded concurrency so
-      // a partial failure leaves exactly the unsuccessful rows available for retry.
+      // The API returns a count, so request each ID separately to track failures.
       const removed = new Set(
         await filterLimit(ids, 4, async (id) => {
           try {
@@ -89,7 +88,10 @@ const SubmittedIncidentsPage = () => {
               variables: { filter: { _id: { EQ: new ObjectId(id) } } },
             });
 
-            return data?.deleteManyQuickadds?.deletedCount === 1;
+            const count = data?.deleteManyQuickadds?.deletedCount;
+
+            // With an exact ID filter, zero means the URL was already gone.
+            return count === 1 || count === 0;
           } catch {
             return false;
           }
@@ -106,7 +108,7 @@ const SubmittedIncidentsPage = () => {
           ? t('Could not remove all Quick Add URLs ({{count}} failed). Please try again.', {
               count: failed,
             })
-          : t('Removed Quick Add URLs ({{count}})', { count: removed.size }),
+          : t('Quick Add queue updated.'),
         severity: failed ? SEVERITY.danger : SEVERITY.info,
       });
     } finally {

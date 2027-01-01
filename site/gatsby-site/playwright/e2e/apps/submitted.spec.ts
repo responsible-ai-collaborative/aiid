@@ -930,7 +930,7 @@ test.describe('Submitted reports', () => {
     });
 
     test('Should reject selected Quick Add URLs once and keep failed URLs selected for retry', async ({ page, login }) => {
-        const quickadd = ['remove', 'retry', 'keep'].map(path => ({
+        const quickadd = ['remove', 'retry', 'keep', 'stale'].map(path => ({
             _id: new ObjectId(),
             url: `https://example.com/${path}`,
             source_domain: 'example.com',
@@ -941,13 +941,13 @@ test.describe('Submitted reports', () => {
         await page.goto(url);
 
         const selectAll = page.getByRole('checkbox', { name: 'Select all visible' });
-        const [remove, retry, keep] = quickadd.map(({ url }) =>
+        const [remove, retry, keep, stale] = quickadd.map(({ url }) =>
             page.getByRole('checkbox', { name: `Select ${url}`, exact: true })
         );
-        const reject = page.getByRole('button', { name: 'Reject selected (2)' });
+        const reject = page.getByRole('button', { name: 'Reject selected (3)' });
         await expect(page.getByRole('button', { name: 'Reject selected (0)' })).toBeDisabled();
         await selectAll.check();
-        await expect(page.getByRole('button', { name: 'Reject selected (3)' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Reject selected (4)' })).toBeVisible();
         await keep.uncheck();
         await expect(reject).toBeEnabled();
 
@@ -956,7 +956,9 @@ test.describe('Submitted reports', () => {
         await expect(remove).toBeChecked();
         await expect(retry).toBeChecked();
 
-        // Let all deletes reach the database except the first attempt at the retry URL.
+        // Another admin removed the last URL after the page loaded.
+        await seedCollection({ name: 'quickadd', docs: quickadd.slice(0, 3) });
+
         let failed = false;
         await page.route('**/api/graphql', async route => {
             const body = route.request().postDataJSON();
@@ -978,6 +980,7 @@ test.describe('Submitted reports', () => {
         await expect(retryButton).toBeEnabled();
         expect(confirmations).toBe(1);
         await expect(remove).toHaveCount(0);
+        await expect(stale).toHaveCount(0);
         await expect(retry).toBeChecked();
         await expect(keep).not.toBeChecked();
 
