@@ -929,9 +929,73 @@ test.describe('Submitted reports', () => {
         await expect(page.locator('.pagination [aria-current="page"] button')).toHaveText('2');
     });
 
+    test('Should reject selected Quick Add URLs once and keep failed URLs selected for retry', async ({ page, login }) => {
+        const quickadd = ['remove', 'retry', 'keep', 'stale'].map(path => ({
+            _id: new ObjectId(),
+            url: `https://example.com/${path}`,
+            source_domain: 'example.com',
+            date_submitted: '2025-01-01',
+        }));
+        await init({ aiidprod: { quickadd } }, { drop: true });
+        await login({ customData: { roles: ['admin'] } });
+        await page.goto(url);
+
+        const selectAll = page.getByRole('checkbox', { name: 'Select all visible' });
+        const [remove, retry, keep, stale] = quickadd.map(({ url }) =>
+            page.getByRole('checkbox', { name: `Select ${url}`, exact: true })
+        );
+        const reject = page.getByRole('button', { name: 'Reject selected (3)' });
+        await expect(page.getByRole('button', { name: 'Reject selected (0)' })).toBeDisabled();
+        await selectAll.check();
+        await expect(page.getByRole('button', { name: 'Reject selected (4)' })).toBeVisible();
+        await keep.uncheck();
+        await expect(reject).toBeEnabled();
+
+        page.once('dialog', dialog => dialog.dismiss());
+        await reject.click();
+        await expect(remove).toBeChecked();
+        await expect(retry).toBeChecked();
+
+        // Another admin removed the last URL after the page loaded.
+        await seedCollection({ name: 'quickadd', docs: quickadd.slice(0, 3) });
+
+        let failed = false;
+        await page.route('**/api/graphql', async route => {
+            const body = route.request().postDataJSON();
+            if (!failed && body?.operationName === 'DeleteOneQuickAdd' &&
+                body.variables.filter._id.EQ === quickadd[1]._id.toHexString()) {
+                failed = true;
+                return route.fulfill({ json: { errors: [{ message: 'Deletion failed' }] } });
+            }
+            return route.fallback();
+        });
+
+        let confirmations = 0;
+        page.on('dialog', dialog => {
+            confirmations++;
+            return dialog.accept();
+        });
+        await reject.click();
+        const retryButton = page.getByRole('button', { name: 'Reject selected (1)' });
+        await expect(retryButton).toBeEnabled();
+        expect(confirmations).toBe(1);
+        await expect(remove).toHaveCount(0);
+        await expect(stale).toHaveCount(0);
+        await expect(retry).toBeChecked();
+        await expect(keep).not.toBeChecked();
+
+        await retryButton.click();
+        await expect(retry).toHaveCount(0);
+        expect(confirmations).toBe(2);
+        await page.reload();
+        await expect(keep).toBeVisible();
+        await expect(remove).toHaveCount(0);
+        await expect(retry).toHaveCount(0);
+    });
+
     test('Should display "No reports found" if no quick adds are found', async ({ page, login }) => {
 
-        await init({ aiidprod: { quickadds: [] } }, { drop: true });
+        await init({ aiidprod: { quickadd: [] } }, { drop: true });
 
         await login();
 
